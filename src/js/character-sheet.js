@@ -42,8 +42,10 @@ function getDefaultSheetFields() {
     // Slots SPENT per spell level (index 0 = 1st), never slots left — see spells.js's casting.
     spellSlotsUsed: { slots: [], pact: [] },
     statuses: [],    // ids from data/statuses.json the player has picked — see statuses.js
-    // Picks made on feature cards, keyed by card key ('class:<id>' / 'species:<id>') — see feature-choices.js.
+    // Picks made on feature cards, keyed by card key ('class:<id>' / 'species:<id>' / 'feat:<key>') — see feature-choices.js.
     featureChoices: {},
+    // Feats added by hand, [{ key, id }]; feats a feature grants live in featureChoices — see feats.js.
+    feats: [],
   };
 }
 
@@ -272,6 +274,7 @@ function renderCharacterSheet() {
   // registries and wants the species section settled in the same pass.
   renderSpeciesTraits();
   renderClassFeatures();
+  renderFeats();
   renderSheetProse();
 }
 

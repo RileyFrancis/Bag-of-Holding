@@ -73,11 +73,14 @@ function _getDefaultSheetLayout() {
         ],
       },
       // Bands across the bottom — a run of feature cards and the written sections
-      // want the width. Species sits beside Class Features because the two read
-      // together.
+      // want the width. Species and Feats stack beside Class Features because
+      // they read together, and both are usually short.
       {
         t: 's', dir: 'row', size: 1,
-        kids: [_createSheetWidgetNode('features'), _createSheetWidgetNode('species')],
+        kids: [
+          _createSheetWidgetNode('features'),
+          { t: 's', dir: 'col', size: 1, kids: [_createSheetWidgetNode('species'), _createSheetWidgetNode('feats')] },
+        ],
       },
       _createSheetWidgetNode('backstory'),
       _createSheetWidgetNode('appearance'),

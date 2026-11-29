@@ -78,6 +78,7 @@
   <link rel="stylesheet" href="src/css/character-setup.css">
   <link rel="stylesheet" href="src/css/sheet-layout.css">
   <link rel="stylesheet" href="src/css/class-features.css">
+  <link rel="stylesheet" href="src/css/feats.css">
   <link rel="stylesheet" href="src/css/sheet-prose.css">
   <link rel="stylesheet" href="src/css/statuses.css">
   <link rel="stylesheet" href="src/css/spells.css">
@@ -504,6 +505,19 @@
               </h3>
               <div class="widget-body">
                 <div id="sheet-species-traits" class="feature-list"></div>
+              </div>
+            </section>
+
+            <!-- The same cards again, from src/js/feats.js: the feats a feature
+                 card granted, then those added by hand. + Add opens
+                 #feat-picker-modal for the hand-added kind. -->
+            <section class="sheet-widget" data-widget="feats">
+              <h3 class="sheet-h widget-title">Feats
+                <button id="feat-add-btn" class="btn-sm widget-action" type="button"
+                        title="Add a feat, such as your background's Origin feat">+ Add</button>
+              </h3>
+              <div class="widget-body">
+                <div id="sheet-feats" class="feature-list"></div>
               </div>
             </section>
 
@@ -1272,6 +1286,28 @@
   </div>
 </div>
 
+<!-- ===== FEAT PICKER MODAL ===== -->
+<!-- Opened by src/js/feats.js: from a feature card that grants a feat, or the
+     Feats section's + Add. The rows are rebuilt on every filter change. -->
+<div id="feat-picker-modal" class="modal hidden">
+  <div class="modal-box wide" role="dialog" aria-labelledby="feat-picker-title">
+    <h2 id="feat-picker-title">Choose a Feat</h2>
+    <p id="feat-picker-note" class="modal-note"></p>
+    <div class="feat-picker-controls">
+      <input type="search" id="feat-picker-search" placeholder="Search feats" aria-label="Search feats">
+      <div id="feat-picker-categories" class="feature-choice-options"></div>
+      <label class="feat-picker-ignore">
+        <input type="checkbox" id="feat-picker-ignore-prereq">
+        <span>Ignore prerequisites</span>
+      </label>
+    </div>
+    <div id="feat-picker-list" class="feat-picker-list"></div>
+    <div class="modal-footer">
+      <button class="cancel-btn btn-sm">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== XP MODAL ===== -->
 <!-- Opened from the sheet's XP bar (character-sheet.js). Current XP sets the
      total outright; the box below adds to it, or subtracts with a minus sign. -->
@@ -2001,6 +2037,9 @@
      load time, not at render. -->
 <script src="src/js/species-traits.js"></script>
 <script src="src/js/feature-choices.js"></script>
+<!-- After feature-choices.js and the two registries: it parses data/feats.json
+     with normalizeDescription() at load, and wires the Feats section. -->
+<script src="src/js/feats.js"></script>
 <!-- A third small registry, same shape as the two above: spell slots per class
      level, and the spells each class can cast. Its own view of a character,
      alongside the inventory and the sheet — see character-tabs.js. -->

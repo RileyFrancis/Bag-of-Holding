@@ -243,6 +243,14 @@ function _getPactMagicSlots(character) {
   return _getSpellSlotsForClass('Warlock', entry.level);
 }
 
+// Whether any class gives the character Spellcasting or Pact Magic: a slot of
+// its own, or caster levels from a subclass with no table (Eldritch Knight).
+function hasSpellcastingFeature(character) {
+  if (_getSpellcastingEntries(character).some(e => e.slots.some(n => n > 0))) return true;
+  if (_getPactMagicSlots(character)?.some(n => n > 0)) return true;
+  return _getMulticlassCasterLevel(getClassEntries(character)) > 0;
+}
+
 // Whether this character's Spells view is offered (Character Setup). On unless
 // set false, so a save without the field still gets it.
 function isSpellSheetEnabled(character) {

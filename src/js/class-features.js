@@ -282,7 +282,7 @@ function _applyFeatureUnlocks() {
 
 // ─── THE SECTION ───
 
-// The key a card is folded and its choice saved under: 'class:<id>' or 'species:<id>'.
+// The key a card is folded and its choice saved under: 'class:<id>', 'species:<id>' or 'feat:<key>'.
 function getFeatureCardKey(row, scope) {
   return `${scope}:${row.id}`;
 }
@@ -369,7 +369,7 @@ function _renderFeatureDescription(el, src) {
   el.appendChild(tpl.content.cloneNode(true));
 }
 
-// Builds one feature card; shared with species-traits.js. `opts.badge: false`
+// Builds one feature card; shared with species-traits.js and feats.js. `opts.badge: false`
 // drops the level badge, `opts.scope` keys the fold state (default 'class').
 function buildFeatureCard(row, opts = {}) {
   const hasBadge = opts.badge !== false;
@@ -400,11 +400,11 @@ function buildFeatureCard(row, opts = {}) {
   nameBtn.setAttribute('aria-expanded', String(isExpanded));
   name.appendChild(nameBtn);
 
-  // The class name when multiclassed, and the subclass name whenever a feature
-  // comes from one (single class or not).
-  const tagText = row.subclassName
+  // A row's own `tag` (a feat's category and source); otherwise the class name
+  // when multiclassed, and the subclass name whenever a feature comes from one.
+  const tagText = row.tag ?? (row.subclassName
     ? (row.showClass ? `${row.className} · ${row.subclassName}` : row.subclassName)
-    : (row.showClass ? row.className : '');
+    : (row.showClass ? row.className : ''));
   if (tagText) {
     const tag = document.createElement('span');
     tag.className = 'feature-class';
@@ -490,10 +490,10 @@ document.getElementById('feature-toggle-locked').addEventListener('click', () =>
 // ─── FOLDING A CARD SHUT ───
 
 // One delegated listener per section, since the cards are rebuilt on every
-// render while the containers are static. Both are wired here because
-// `buildFeatureCard()` is shared with species traits.
+// render while the containers are static. All are wired here because
+// `buildFeatureCard()` is shared with species traits and feats.
 function _initFeatureFolding() {
-  ['sheet-features', 'sheet-species-traits'].forEach(id => {
+  ['sheet-features', 'sheet-species-traits', 'sheet-feats'].forEach(id => {
     const box = document.getElementById(id);
     if (box) box.addEventListener('click', _onFeatureCardClick);
   });

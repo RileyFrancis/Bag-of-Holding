@@ -26,6 +26,7 @@ data/
   magic-items.json      DMG magic items — overlays on items.csv bases, materialized at load
   classes.json          The classes the app knows, and the features each grants
   species.json          The species the app knows, and the traits each grants
+  feats.json            Every PHB feat: category, prerequisites, its +1, the text
   spell-slots.json      Spell slots each class grants, indexed by that class's level
   spells.json           Every spell the app knows, each tagged with its classes
   statuses.json         The statuses (conditions) a character can be under
@@ -104,7 +105,8 @@ In load order.
 | `character-sheet.js` | Page one of the 2024 sheet: abilities, skills, combat stats |
 | `class-features.js` | The class registry, and the sheet's Class Features section |
 | `species-traits.js` | The species registry, and the sheet's Species Traits section |
-| `feature-choices.js` | Picks a feature or trait asks for (options, Ability Score Improvement), and their picker on the card |
+| `feature-choices.js` | Picks a feature, trait or feat asks for (options, Ability Score Improvement, a granted feat, a feat's +1), and their picker on the card |
+| `feats.js` | The feat registry, prerequisite checks, the sheet's Feats section, and the feat picker modal |
 | `markdown.js` | Markdown to HTML for the written sections, and the sanitizer |
 | `sheet-prose.js` | Backstory & Appearance: the editor/preview swap |
 | `statuses.js` | The status registry, and the sheet's Statuses section and its picker |
@@ -140,7 +142,8 @@ that owns the element wins.
 | `character.css` | The character tabs, and page one of the 2024 sheet |
 | `character-setup.css` | The sheet's gear button, and the class rows and option picker in the setup modal |
 | `sheet-layout.css` | The sheet's split containers, resize seams, drop feedback |
-| `class-features.css` | The feature cards and badges — Class Features and Species Traits both — and a card's picker |
+| `class-features.css` | The feature cards and badges — Class Features, Species Traits and Feats — and a card's picker |
+| `feats.css` | The feat picker modal, and the Remove button on a hand-added feat |
 | `sheet-prose.css` | The written sections: the bar, the editor, and the rendered prose |
 | `statuses.css` | The Statuses section's chips, and the picker that adds them |
 | `party.css` | Party header badge, sidebar Party tab, party modal, kick |
@@ -325,6 +328,19 @@ choose one of the following" followed by **bold-named** paragraphs, or the name
 save. Picks live in `character.featureChoices`, keyed by card key
 (`class:<id>` / `species:<id>`). An Ability Score Improvement writes its +1s
 straight into `abilities` and records them, so Undo can take them back off.
+
+`data/feats.json` is `{ id, name, category, prerequisite?, requires?, repeatable?,
+abilityIncrease?, description }` per feat, generated from the PHB chapter. A
+feature grants a feat when its description says it does ("You gain an Origin
+feat", "a Fighting Style feat"; "another feat of your choice" opens every
+category), and the Ability Score Improvement offers one in place of its +1s. A
+granted feat is saved as `{ feat: id }` under the granting card's key; a feat
+added by hand (the background's Origin feat, since backgrounds carry no data
+yet) is a `{ key, id }` entry in `character.feats`. Either way the feat's own
+card is keyed `feat:<grant key or hand key>`, and its +1 is picked there like
+an ASI. The picker checks `requires` (level, a score, armor training,
+spellcasting, the Fighting Style feature) and refuses a second copy of a
+non-repeatable feat; "Ignore prerequisites" lifts the first check for a DM's grant.
 
 `data/spells.json` is `{ id, name, level, school, castingTime, range, components,
 duration, classes: [...], description }` per spell — `description` is Markdown

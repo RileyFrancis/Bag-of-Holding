@@ -148,8 +148,9 @@ A GM with nobody picked has no character, so Shop is the whole left panel (`sync
   don't (AC, HP) is an input. Scores run 0–30. Read-only when `isReadOnly()`.
 - Statuses: a stacking status stores **each level as the id repeated**; derived ones (Encumbered)
   are **never stored**. Chips redraw only on a signature change, or a sync orphans a hover card.
-- Feature picks live in `featureChoices` by card key; both feature sections' signatures **must
-  include `getFeatureChoicesSignature()`**. An ASI writes into `abilities`; Undo subtracts its picks.
+- Feature picks live in `featureChoices` by card key; class, species and feat signatures **must
+  include `getFeatureChoicesSignature()`**. An ASI or a feat's +1 writes into `abilities`. A granted
+  feat's +1 sits under `feat:<grant key>`, so **drop picks via `clearFeatureChoice()`**, never delete.
 
 ### Spells
 

@@ -327,6 +327,7 @@ function applyAccentVars() {
     if (vars[prop]) document.documentElement.style.setProperty(prop, vars[prop]);
     else document.documentElement.style.removeProperty(prop);
   });
+  schedulePaperCoverRender(); // the torn edge is painted in --desk (paper-edge.js)
 }
 
 // ─── PERSISTENCE ───

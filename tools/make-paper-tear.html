@@ -9,6 +9,8 @@
 
      A live SVG filter is re-run for every tile scrolled into view; baked into
      two 9-slice masks (`mask-border` in inventory.css) it is one decoded image.
+     Browsers without mask-border get both masks combined into one coloured
+     border-image by src/js/paper-edge.js.
 
        paper-tear.png       alpha of the torn sheet itself
        paper-tear-rim.png   the burn inside that edge plus the shadow it casts,

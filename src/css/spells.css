@@ -37,7 +37,7 @@
    content by half an inch (`.paper-sheet::before`) and the tears would meet. */
 .spell-slots-sheet {
   max-width: 1100px;
-  margin: 62px auto 120px;
+  margin: 62px auto 124px; /* two paper overhangs, so the tears never overlap */
   padding: 4px 22px 16px;
 }
 .spell-slots-sheet .sheet-h { margin-top: 16px; }
@@ -48,7 +48,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    gap: 120px;
+    gap: 124px; /* two paper overhangs, as in the stacked layout */
   }
   /* Two tiles to a row (2 × --slot-tile-w + --slot-gap + padding). Sticky, so the slots stay in sight while the spell
      list scrolls past — the count is what a cast changes. */

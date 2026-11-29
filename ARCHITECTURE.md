@@ -89,6 +89,7 @@ In load order.
 | `theme.js` | Light/dark palette switching and the settings modal |
 | `panels.js` | Side-panel resize handles, collapse, and reopen buttons |
 | `appearance.js` | The accent colour, its per-theme resolution, and the hue wheel |
+| `paper-edge.js` | Paints the torn paper edge's border-image from the live palette, for browsers without mask-border |
 | `firebase-config.js` | Parses `.env` into `FIREBASE_CONFIG` (`null` when absent) |
 | `party.js` | Firebase party sync and party UI |
 | `auth.js` | Firebase sign-in, the login modal, the Settings account row |
@@ -375,7 +376,16 @@ be wrong in one of the two themes. The single exception is the hue wheel in
   (`img/paper-tear*.png`, `mask-border` in `inventory.css`), coloured in CSS by
   `--paper-edge`, so it follows the theme without a second image. A live SVG
   filter would match it, but re-runs for every tile scrolled into view and made long
-  sheets lag; it remains only as the fallback for browsers without mask-border.
+  sheets lag; it remains only until the replacement below is ready, and on the
+  static about page.
+- Firefox has no mask-border, and repaints any CSS mask (or clip-path, or
+  drop-shadow) on every scroll, so there paper-edge.js paints one opaque
+  border-image instead: the desk outside the tear, the burn and the cast shadow,
+  laid over a plain rectangle of paper (`html.paper-cover`). It is coloured from
+  `--desk` and `--paper-edge`, so `applyAccentVars()` repaints it on every
+  palette change. Because it paints the desk, it assumes a flat `--desk` behind
+  every sheet, and no two sheets' 62px overhangs may overlap (hence the 124px
+  gaps on the spell sheet).
 - Rarity and coin colours differ per theme and are read out of CSS by JS. Any
   render path that bakes a palette colour into an inline style must be re-run
   from `_rerenderThemedContent()` on a theme switch.

@@ -131,10 +131,11 @@
      only to the paper layer (.paper-sheet::before), never to an element with
      content in it — displacing the grid or the sheet's text would be a disaster.
 
-     Browsers with mask-border draw the sheets from the same tear baked into
-     img/paper-tear*.png instead (inventory.css), since the live filter re-runs
-     for every tile scrolled into view. These defs remain for Firefox and for
-     the small option picker.
+     The sheets are really drawn from the same tear baked into
+     img/paper-tear*.png (inventory.css): through mask-border where it exists,
+     and as a border-image painted by paper-edge.js elsewhere, since the live
+     filter re-runs for every tile scrolled into view. These defs remain for the
+     moment before that image is ready and for the small option picker.
 
      The filter region is deliberately larger than the element so the displaced
      edge is not clipped flat, and `scale` must stay under twice the paper's
@@ -1969,6 +1970,7 @@
 <script src="src/js/theme.js"></script>
 <script src="src/js/panels.js"></script>
 <script src="src/js/appearance.js"></script>
+<script src="src/js/paper-edge.js"></script>
 
 <script src="src/js/firebase-config.js"></script>
 <script src="src/js/party.js"></script>

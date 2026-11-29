@@ -84,6 +84,28 @@
   }
 }
 
+/* Browsers without mask-border (Firefox) repaint a filter or mask on every
+   scroll, but draw a border-image natively. There paper-edge.js paints the
+   desk outside the tear, the burn and the cast shadow into one picture from
+   the live palette, laid over a plain rectangle of paper. The filter above
+   stands in until `html.paper-cover` arrives. The box is the same as the
+   mask-border one, so neither tear may come within 62px of another sheet. */
+html.paper-cover .paper-sheet::before,
+html.paper-cover .paper-sheet::after {
+  inset: calc(-0.5in - 14px);
+}
+html.paper-cover .paper-sheet::before {
+  box-shadow: none;
+  filter: none;
+}
+html.paper-cover .paper-sheet::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-image: var(--paper-cover) 256 fill / 128px / 14px round;
+}
+
 #grid-scroll {
   flex: 1;
   overflow-y: auto;

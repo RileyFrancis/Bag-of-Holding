@@ -59,7 +59,8 @@ function getStatusById(id) {
   return DEFAULT_STATUSES.find(s => s.id === id) ?? null;
 }
 
-function _getPickableStatuses() {
+// Every status a player can pick (the derived ones, like Encumbered, are not).
+function getPickableStatuses() {
   return DEFAULT_STATUSES.filter(s => !s.derived);
 }
 
@@ -261,7 +262,7 @@ function _renderStatusPicker() {
   const picked = _getPickedStatusIds();
   statusPickerEl.innerHTML = '';
 
-  if (!_getPickableStatuses().length) {
+  if (!getPickableStatuses().length) {
     const none = document.createElement('p');
     none.className = 'feature-note';
     none.textContent = 'No statuses loaded (data/statuses.json).';
@@ -269,7 +270,7 @@ function _renderStatusPicker() {
     return;
   }
 
-  _getPickableStatuses().forEach(s => {
+  getPickableStatuses().forEach(s => {
     const isPicked = picked.includes(s.id);
     const isLeveled = _isLeveledStatus(s);
     const level = _getStatusLevel(s.id);

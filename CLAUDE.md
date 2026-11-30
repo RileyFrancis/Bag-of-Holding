@@ -67,10 +67,8 @@ state.mode        'idle' | 'placing' | 'dragging'
   write would silently fail to replicate a deletion. The same reason puts shop stock entries and
   party homebrew in JSON string fields.
 - **Never resolve `_openCloudConflictModal` on the user's behalf**; it discards one of two saves.
-- The app is fully usable signed out. Gate entry points with `requireAuth()`; **never gate the
-  inventory itself**.
-- With no Firebase config, `FIREBASE_CONFIG` is `null` and the app must stay usable offline.
-  Preserve that guard in party code.
+- The app is fully usable signed out: gate entry points with `requireAuth()`, **never the inventory**.
+- No Firebase config means `FIREBASE_CONFIG` is `null`; keep the app usable offline (party code too).
 
 ### Characters and URLs
 
@@ -174,10 +172,12 @@ A GM with nobody picked has no character, so Shop is the whole left panel (`sync
 - Custom items are not copied into the homebrew tree; they are collected from every slot's `db` at
   render. Other kinds go through `addHomebrewEntry()`, saved in the shape their data file uses.
 - A folder's enable targets reach everything inside it. `getAllClasses()`/`getAllSpecies()`/
-  `_getAllSpells()` signature gates **must include `getHomebrewUsableKey()`**, or a toggle won't
+  `getAllSpells()` signature gates **must include `getHomebrewUsableKey()`**, or a toggle won't
   redraw.
 - `getCustomDb()` drops a `_homebrew` item **unless an instance still uses it**.
 - Party nodes count only while their uid is in the roster or is `meta.gmUid`.
+- Tags (`tags.js`): **parsing is total** (bad input becomes an `invalid` node, never a throw), and
+  **refs are kind-prefixed ids** (`@spell:mending`), never names.
 
 ### Folders and sorting
 

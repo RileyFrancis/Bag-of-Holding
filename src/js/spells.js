@@ -157,7 +157,7 @@ _loadDefaultSpells();
 
 // ─── THE REGISTRIES ───
 // The app's spells, then usable homebrew ones (homebrew-share.js).
-function _getAllSpells() {
+function getAllSpells() {
   return getSpellsWithHomebrew(DEFAULT_SPELLS);
 }
 
@@ -278,7 +278,7 @@ function getSpellChoiceShortfall(character) {
   if (!cantripLimit && !spellLimit) return { cantrips: 0, spells: 0 };
 
   // Ids whose spell is gone (homebrew switched off) count for nothing.
-  const levelById = new Map(_getAllSpells().map(s => [s.id, s.level]));
+  const levelById = new Map(getAllSpells().map(s => [s.id, s.level]));
   let cantrips = 0;
   let spells = 0;
   (Array.isArray(character?.knownSpells) ? character.knownSpells : []).forEach(id => {
@@ -445,7 +445,7 @@ function _saveSpellbookPrefs() {
 // character's own: a feat can grant a spell from a class they have no levels in.
 function _getSpellbookAllClassNames() {
   const names = new Set();
-  _getAllSpells().forEach(s => s.classes.forEach(c => names.add(c)));
+  getAllSpells().forEach(s => s.classes.forEach(c => names.add(c)));
   return [...names].sort((a, b) => a.localeCompare(b));
 }
 
@@ -494,7 +494,7 @@ function _getSpellGrantingClasses(spell, classRows) {
 // The panel's whole pool, independent of the checkboxes: they decide only what is
 // displayed (`_getSpellbookSections()`). Any spell some row grants belongs here.
 function _getSpellbookAvailableSpells(classRows) {
-  return _getAllSpells()
+  return getAllSpells()
     .filter(spell => _getSpellGrantingClasses(spell, classRows).length > 0)
     .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 }
@@ -1065,7 +1065,7 @@ function _getDefaultCastOption(options) {
 }
 
 function _findSpellById(id) {
-  return _getAllSpells().find(s => s.id === id) ?? null;
+  return getAllSpells().find(s => s.id === id) ?? null;
 }
 
 // The one write path. `opt` null on a cantrip; on a levelled spell with no

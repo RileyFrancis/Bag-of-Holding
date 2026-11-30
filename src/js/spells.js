@@ -6,23 +6,20 @@
 // Two registries, `data/spell-slots.json` (slots per spell level, indexed by a
 // class's OWN level) and `data/spells.json` (each spell tagged with the classes
 // that cast it), drawn onto the Spells view. Classes are matched by name, as in
-// class-features.js; a class with no slot table grants no spells.
+// class-features.js. A class with no table of its own borrows the standard one
+// for its caster type (`spellcasting` in the class registry), so a homebrew
+// caster gets slots and picks; a class with neither grants no spells.
 //
-// Slot totals follow the Multiclass Spellcaster table (_getMulticlassCasterLevel()).
-// Warlock's Pact Magic is its own pool, never blended into that total.
+// Slot totals follow the Multiclass Spellcaster table (_getMulticlassCasterLevel()),
+// read off each class's caster type. Pact Magic is its own pool, never blended in.
 // The view can be turned off per character (`character.spellsEnabled`, default on).
 //
 // The Available Spells panel offers every class the spell data knows, not only the
 // character's own, because a feat (Magic Initiate) can grant a spell from any class.
 
-// Multiclass Spellcaster table membership. Warlock is never matched: Pact Magic is its own pool.
-const FULL_CASTER_CLASSES = ['Bard', 'Cleric', 'Druid', 'Sorcerer', 'Wizard'];
-const HALF_CASTER_CLASSES = ['Paladin', 'Ranger', 'Artificer'];
-// The class alone grants nothing; only this exact subclass (trimmed, case-insensitive) does.
-const THIRD_CASTER_SUBCLASSES = [
-  { className: 'Fighter', subclassName: 'Eldritch Knight' },
-  { className: 'Rogue', subclassName: 'Arcane Trickster' },
-];
+// The slot table a class with none of its own borrows, by caster type: the
+// standard full, half and Pact Magic progressions.
+const BORROWED_SLOT_TABLE_CLASS = { full: 'Wizard', half: 'Paladin', pact: 'Warlock' };
 
 // Browser furniture, not a fact about any character: never saved or synced.
 const SPELLBOOK_PREFS_KEY = 'dnd_inventory_spellbook';
@@ -164,11 +161,20 @@ function _getAllSpells() {
   return getSpellsWithHomebrew(DEFAULT_SPELLS);
 }
 
-// Trimmed, case-insensitive match against the slot table's class names.
+// A class's slot table: its own (trimmed, case-insensitive name match), else the
+// standard one for its caster type, else null.
 function _findSpellSlotClass(name) {
   const key = String(name ?? '').trim().toLowerCase();
   if (!key) return null;
-  return DEFAULT_SPELL_SLOTS.find(c => c.name.toLowerCase() === key) ?? null;
+  const own = DEFAULT_SPELL_SLOTS.find(c => c.name.toLowerCase() === key);
+  if (own) return own;
+  const borrowed = BORROWED_SLOT_TABLE_CLASS[_getClassSpellcastingType(name)];
+  return borrowed ? DEFAULT_SPELL_SLOTS.find(c => c.name === borrowed) ?? null : null;
+}
+
+// 'full' | 'half' | 'pact' | 'none', from the class registry; 'none' for a class it lacks.
+function _getClassSpellcastingType(name) {
+  return findClassByName(name)?.spellcasting ?? 'none';
 }
 
 // The slots [level1..level9] for a class at a level, walking down to the nearest
@@ -202,25 +208,18 @@ function _isClassNameInList(className, names) {
 }
 
 // The PHB multiclass caster level, read off RAW `classLevels` rather than
-// `_getSpellcastingEntries()`, because Eldritch Knight/Arcane Trickster add levels
-// with no slot table of their own. Each class is floored BEFORE summing, per RAW:
-// Paladin 3/Ranger 3 is 1+1=2, not floor((3+3)/2)=3.
+// `_getSpellcastingEntries()`, because a third-caster subclass (Eldritch Knight)
+// adds levels with no slot table of its own. Each class is floored BEFORE
+// summing, per RAW: Paladin 3/Ranger 3 is 1+1=2, not floor((3+3)/2)=3.
 function _getMulticlassCasterLevel(rawEntries) {
   let level = 0;
   (rawEntries ?? []).forEach(e => {
-    const name = String(e?.name ?? '').trim();
     const lvl = Math.max(0, parseInt(e?.level, 10) || 0);
-    if (!name || !lvl) return;
-    if (_isClassNameInList(name, FULL_CASTER_CLASSES)) {
-      level += lvl;
-    } else if (_isClassNameInList(name, HALF_CASTER_CLASSES)) {
-      level += Math.floor(lvl / 2);
-    } else {
-      const third = THIRD_CASTER_SUBCLASSES.find(t => _isClassNameInList(name, [t.className]));
-      if (third && _isClassNameInList(String(e?.subclass ?? ''), [third.subclassName])) {
-        level += Math.floor(lvl / 3);
-      }
-    }
+    const def = findClassByName(e?.name);
+    if (!def || !lvl) return;
+    if (def.spellcasting === 'full') level += lvl;
+    else if (def.spellcasting === 'half') level += Math.floor(lvl / 2);
+    else if (findSubclassByName(def, e.subclass)?.spellcasting === 'third') level += Math.floor(lvl / 3);
   });
   return level;
 }
@@ -235,12 +234,12 @@ function _getMulticlassSpellSlots(casterLevel) {
   return [0, 0, 0, 0, 0, 0, 0, 0, 0];
 }
 
-// Pact Magic, read off the Warlock entry alone at its own level; never blended
-// into `_getMulticlassSpellSlots()`.
+// Pact Magic, read off the first Pact Magic class alone at its own level; never
+// blended into `_getMulticlassSpellSlots()`.
 function _getPactMagicSlots(character) {
-  const entry = getClassEntries(character).find(e => _isClassNameInList(String(e?.name ?? ''), ['Warlock']));
+  const entry = getClassEntries(character).find(e => _getClassSpellcastingType(e?.name) === 'pact');
   if (!entry || !(parseInt(entry.level, 10) > 0)) return null;
-  return _getSpellSlotsForClass('Warlock', entry.level);
+  return _getSpellSlotsForClass(entry.name, entry.level);
 }
 
 // Whether any class gives the character Spellcasting or Pact Magic: a slot of
@@ -658,8 +657,8 @@ let spellSheetSig = null;
 
 function _getSpellSheetSignature() {
   const c = state.character || {};
-  // Subclass is part of the signature — the Eldritch Knight/Arcane Trickster
-  // check in `_getMulticlassCasterLevel()` reads it, same as `classFeaturesSig`.
+  // Subclass is part of the signature — the third-caster check in
+  // `_getMulticlassCasterLevel()` reads it, same as `classFeaturesSig`.
   return getClassEntries(c).map(e => `${e.name}:${e.level}:${e.subclass}`).join('␟') +
     '‖' + getHomebrewUsableKey() + // a homebrew spell enabled or edited under the sheet
     '‖' + JSON.stringify(c.spellSlotsUsed ?? null); // a cast, synced in from whoever made it
@@ -700,8 +699,8 @@ function _drawSpellSheetContent() {
   pickerBox.textContent = '';
   _hideSpellHoverCard(); // its row is gone, and no pointerleave will say so
 
-  // Slots come from the RAW class list, not `entries`: Eldritch Knight/Arcane
-  // Trickster add slots despite having no spell-list data.
+  // Slots come from the RAW class list, not `entries`: a third-caster subclass
+  // adds slots despite having no spell-list data.
   const casterLevel = _getMulticlassCasterLevel(rawEntries);
   const totals = _getMulticlassSpellSlots(casterLevel);
   const pact = _getPactMagicSlots(character);

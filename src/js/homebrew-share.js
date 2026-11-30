@@ -165,6 +165,7 @@ function _buildHomebrewClasses(defaults) {
   getUsableHomebrewOfKind('class').forEach(e => {
     classes.push({
       id: e.id, name: e.name, source: cleanSource(e.source || 'HB'), homebrew: true,
+      ...normalizeClassBasics(e),
       subclasses: [],
       features: (e.features ?? []).map(f => sanitizeFeature(f)).filter(Boolean),
     });
@@ -175,6 +176,7 @@ function _buildHomebrewClasses(defaults) {
     if (!parent) return;
     parent.subclasses.push({
       id: e.id, name: e.name, source: cleanSource(e.source || 'HB'),
+      spellcasting: normalizeSubclassSpellcasting(e.spellcasting),
       features: (e.features ?? []).map(f => sanitizeFeature(f)).filter(Boolean),
     });
   });
@@ -184,9 +186,15 @@ function _buildHomebrewClasses(defaults) {
 // The species registry plus usable homebrew species.
 function getSpeciesWithHomebrew(defaults) {
   return _getMemoizedHomebrewRegistry('species', () => defaults.concat(getUsableHomebrewOfKind('species').map(e => ({
-    id: e.id, name: e.name, homebrew: true,
+    id: e.id, name: e.name, homebrew: true, ...normalizeSpeciesBasics(e),
     traits: (e.traits ?? []).map(t => sanitizeTrait(t)).filter(Boolean),
   }))));
+}
+
+// The feat list plus usable homebrew feats.
+function getFeatsWithHomebrew(defaults) {
+  return _getMemoizedHomebrewRegistry('feats', () => defaults.concat(
+    sanitizeFeatList(getUsableHomebrewOfKind('feat')).map(f => ({ ...f, homebrew: true }))));
 }
 
 // The spell list plus usable homebrew spells. A spell on no class's list would be

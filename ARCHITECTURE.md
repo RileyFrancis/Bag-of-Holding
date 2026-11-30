@@ -310,8 +310,14 @@ base, an overlay matching nothing, a bad shape, or two items with one name —
 run it after editing either file.
 
 `data/classes.json` and `data/species.json` are the class and species
-registries — `{ id, name, source?, features: [...], subclasses?: [...] }` and
-`{ id, name, traits: [...] }` — read at load the same blocking way. Both are
+registries — `{ id, name, source?, hitDie, savingThrows, spellcasting, features: [...],
+subclasses?: [...] }` and `{ id, name, size, speed, traits: [...] }` — read at load the
+same blocking way. `spellcasting` (`full|half|pact|none`, or `third` on a subclass)
+drives the multiclass slot total, and a caster class with no row in
+`spell-slots.json` borrows the standard table for its type (Wizard, Paladin,
+Warlock), so a homebrew caster gets slots, a spell list and picks. Character
+Setup copies the first class's hit die and saves, and the species' size and
+speed, onto the sheet only when that class or species changes. Both are
 **content, not code**: adding a class or a species should never mean a code
 change, and both files are already the shape a user-authored one will take. A
 class nests its subclasses (`{ id, name, source?, features: [...] }`); the
@@ -341,6 +347,8 @@ card is keyed `feat:<grant key or hand key>`, and its +1 is picked there like
 an ASI. The picker checks `requires` (level, a score, armor training,
 spellcasting, the Fighting Style feature) and refuses a second copy of a
 non-repeatable feat; "Ignore prerequisites" lifts the first check for a DM's grant.
+Homebrew feats are saved in this same shape (the editor writes `prerequisite`
+from `requires`) and merged in by `getFeatsWithHomebrew()`.
 
 `data/spells.json` is `{ id, name, level, school, castingTime, range, components,
 duration, classes: [...], description }` per spell — `description` is Markdown

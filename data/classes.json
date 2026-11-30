@@ -5,6 +5,9 @@
       "id": "barbarian",
       "name": "Barbarian",
       "source": "PHB",
+      "hitDie": "d12",
+      "savingThrows": ["str", "con"],
+      "spellcasting": "none",
       "features": [
         {
           "id": "barbarian-rage",
@@ -346,6 +349,9 @@
       "id": "bard",
       "name": "Bard",
       "source": "PHB",
+      "hitDie": "d8",
+      "savingThrows": ["dex", "cha"],
+      "spellcasting": "full",
       "features": [
         {
           "id": "bard-bardic-inspiration",
@@ -608,6 +614,9 @@
       "id": "cleric",
       "name": "Cleric",
       "source": "PHB",
+      "hitDie": "d8",
+      "savingThrows": ["wis", "cha"],
+      "spellcasting": "full",
       "features": [
         {
           "id": "cleric-spellcasting",
@@ -902,6 +911,9 @@
       "id": "druid",
       "name": "Druid",
       "source": "PHB",
+      "hitDie": "d8",
+      "savingThrows": ["int", "wis"],
+      "spellcasting": "full",
       "features": [
         {
           "id": "druid-spellcasting",
@@ -1239,6 +1251,9 @@
       "id": "fighter",
       "name": "Fighter",
       "source": "PHB",
+      "hitDie": "d10",
+      "savingThrows": ["str", "con"],
+      "spellcasting": "none",
       "features": [
         {
           "id": "fighter-fighting-style",
@@ -1503,6 +1518,7 @@
           "id": "fighter-eldritch-knight",
           "name": "Eldritch Knight",
           "source": "PHB",
+          "spellcasting": "third",
           "features": [
             {
               "id": "fighter-eldritch-knight-spellcasting",
@@ -1599,6 +1615,9 @@
       "id": "monk",
       "name": "Monk",
       "source": "PHB",
+      "hitDie": "d8",
+      "savingThrows": ["str", "dex"],
+      "spellcasting": "none",
       "features": [
         {
           "id": "monk-martial-arts",
@@ -1935,6 +1954,9 @@
       "id": "paladin",
       "name": "Paladin",
       "source": "PHB",
+      "hitDie": "d10",
+      "savingThrows": ["wis", "cha"],
+      "spellcasting": "half",
       "features": [
         {
           "id": "paladin-lay-on-hands",
@@ -2292,6 +2314,9 @@
       "id": "ranger",
       "name": "Ranger",
       "source": "PHB",
+      "hitDie": "d10",
+      "savingThrows": ["str", "dex"],
+      "spellcasting": "half",
       "features": [
         {
           "id": "ranger-spellcasting",
@@ -2622,6 +2647,9 @@
       "id": "rogue",
       "name": "Rogue",
       "source": "PHB",
+      "hitDie": "d8",
+      "savingThrows": ["dex", "int"],
+      "spellcasting": "none",
       "features": [
         {
           "id": "rogue-expertise",
@@ -2830,6 +2858,7 @@
           "id": "rogue-arcane-trickster",
           "name": "Arcane Trickster",
           "source": "PHB",
+          "spellcasting": "third",
           "features": [
             {
               "id": "rogue-arcane-trickster-spellcasting",
@@ -2969,6 +2998,9 @@
       "id": "sorcerer",
       "name": "Sorcerer",
       "source": "PHB",
+      "hitDie": "d6",
+      "savingThrows": ["con", "cha"],
+      "spellcasting": "full",
       "features": [
         {
           "id": "sorcerer-spellcasting",
@@ -3292,6 +3324,9 @@
       "id": "warlock",
       "name": "Warlock",
       "source": "PHB",
+      "hitDie": "d8",
+      "savingThrows": ["wis", "cha"],
+      "spellcasting": "pact",
       "features": [
         {
           "id": "warlock-eldritch-invocations",
@@ -3606,6 +3641,9 @@
       "id": "wizard",
       "name": "Wizard",
       "source": "PHB",
+      "hitDie": "d6",
+      "savingThrows": ["int", "wis"],
+      "spellcasting": "full",
       "features": [
         {
           "id": "wizard-spellcasting",

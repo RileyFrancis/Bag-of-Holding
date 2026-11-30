@@ -43,8 +43,19 @@ function _sanitizeSpeciesList(raw) {
     const traits = (Array.isArray(s.traits) ? s.traits : [])
       .map(t => sanitizeTrait(t))
       .filter(Boolean);
-    return traits.length ? { id, name, traits } : null;
+    return traits.length ? { id, name, ...normalizeSpeciesBasics(s), traits } : null;
   }).filter(Boolean);
+}
+
+// A species' size (one of SIZES, "Small or Medium", or '' when unknown) and
+// walking speed in feet (null when unknown). Shared with homebrew-share.js.
+function normalizeSpeciesBasics(raw) {
+  const size = String(raw?.size ?? '').trim();
+  const speed = parseInt(raw?.speed, 10);
+  return {
+    size: SIZES.includes(size) || size === 'Small or Medium' ? size : '',
+    speed: Number.isFinite(speed) && speed >= 0 ? speed : null,
+  };
 }
 
 // One species trait in its stored shape, or null when unusable. `level` is
@@ -72,8 +83,9 @@ function getAllSpecies() {
   return getSpeciesWithHomebrew(DEFAULT_SPECIES);
 }
 
-// Trimmed, case-insensitive; ids matched too, so a stored id survives a rename.
-function _findSpeciesByName(name) {
+// A species by its typed name, or null. Trimmed, case-insensitive; ids matched
+// too, so a stored id survives a rename.
+function findSpeciesByName(name) {
   const key = String(name ?? '').trim().toLowerCase();
   if (!key) return null;
   return getAllSpecies().find(s => s.name.toLowerCase() === key || s.id === key) ?? null;
@@ -87,7 +99,7 @@ function _getCharacterSpeciesLevel(character, _speciesDef) {
 // Everything the species offers, by level then written order. `owned` is the
 // level gate; the section chooses what to draw.
 function _getSpeciesTraitRows(character) {
-  const def = _findSpeciesByName(character?.race);
+  const def = findSpeciesByName(character?.race);
   if (!def) return [];
   const level = _getCharacterSpeciesLevel(character, def);
   return def.traits
@@ -103,7 +115,7 @@ function getOwnedSpeciesTraitRows(character) {
 // The name typed that this app has never heard of, or '' when blank or known.
 function _getUnknownSpeciesName(character) {
   const typed = String(character?.race ?? '').trim();
-  return typed && !_findSpeciesByName(typed) ? typed : '';
+  return typed && !findSpeciesByName(typed) ? typed : '';
 }
 
 // ─── UNLOCKS ───

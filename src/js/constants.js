@@ -70,6 +70,14 @@ const PROF_NONE = 0, PROF_PROFICIENT = 1, PROF_EXPERTISE = 2;
 
 const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
 
+const HIT_DIE_SIZES = ['d6', 'd8', 'd10', 'd12'];
+
+// How a class adds to the Multiclass Spellcaster table. A class is full, half,
+// pact or none; "third" belongs only to a subclass (Eldritch Knight), since the
+// class alone grants nothing.
+const CLASS_SPELLCASTING_TYPES = ['none', 'full', 'half', 'pact'];
+const SUBCLASS_SPELLCASTING_TYPES = ['none', 'third'];
+
 // The nine, in the order the rules print them. A datalist hint, never a
 // constraint — the field is free text.
 const ALIGNMENTS = [
@@ -93,7 +101,8 @@ const HOMEBREW_KINDS = [
   { id: 'subclass',   label: 'Subclass' },
   { id: 'species',    label: 'Species' },
   { id: 'background', label: 'Background' },
-  { id: 'item',       label: 'Item' },
+  { id: 'feat',       label: 'Feat' },
+  { id: 'item',      label: 'Item' },
   { id: 'spell',      label: 'Spell' },
 ];
 

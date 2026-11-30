@@ -57,10 +57,28 @@ function _sanitizeClassList(raw) {
       .map(f => sanitizeFeature(f))
       .filter(Boolean);
     return features.length
-      ? { id, name, source: cleanSource(c.source),
+      ? { id, name, source: cleanSource(c.source), ...normalizeClassBasics(c),
           subclasses: _sanitizeSubclassList(c.subclasses), features }
       : null;
   }).filter(Boolean);
+}
+
+// The class-wide facts Character Setup and the Spells view read: hit die (or ''
+// when unknown), the two save proficiencies, and the caster type. Shared with
+// homebrew-share.js.
+function normalizeClassBasics(raw) {
+  const abilityIds = ABILITIES.map(a => a.id);
+  const saves = (Array.isArray(raw?.savingThrows) ? raw.savingThrows : []).filter(a => abilityIds.includes(a));
+  return {
+    hitDie: HIT_DIE_SIZES.includes(raw?.hitDie) ? raw.hitDie : '',
+    savingThrows: [...new Set(saves)],
+    spellcasting: CLASS_SPELLCASTING_TYPES.includes(raw?.spellcasting) ? raw.spellcasting : 'none',
+  };
+}
+
+// A subclass's caster type: 'third' or 'none'. Shared with homebrew-share.js.
+function normalizeSubclassSpellcasting(raw) {
+  return SUBCLASS_SPELLCASTING_TYPES.includes(raw) ? raw : 'none';
 }
 
 // A subclass is a class in miniature: id, name, own `source`, and features gated
@@ -75,7 +93,8 @@ function _sanitizeSubclassList(raw) {
       .map(f => sanitizeFeature(f))
       .filter(Boolean);
     return features.length
-      ? { id, name, source: cleanSource(s.source), features }
+      ? { id, name, source: cleanSource(s.source),
+          spellcasting: normalizeSubclassSpellcasting(s.spellcasting), features }
       : null;
   }).filter(Boolean);
 }
@@ -155,7 +174,7 @@ function findClassByName(name) {
 
 // A character's free-text `subclass` field, matched against the subclasses of
 // whichever class they hold.
-function _findSubclassByName(classDef, name) {
+function findSubclassByName(classDef, name) {
   const key = String(name ?? '').trim().toLowerCase();
   if (!key || !classDef) return null;
   return (classDef.subclasses ?? []).find(
@@ -186,7 +205,7 @@ function _getClassFeatureRows(character) {
 
     // The chosen subclass's features: interleaved by level, after base features
     // at a shared level, always tagged with the subclass name.
-    const subclass = _findSubclassByName(def, entry.subclass);
+    const subclass = findSubclassByName(def, entry.subclass);
     if (subclass) {
       subclass.features.forEach((f, i) => rows.push({
         ...f,
@@ -248,7 +267,7 @@ function getClassUnlockKeys(classDef, subclassName, level) {
   const keys = new Set();
   const collect = f => { if (f.level <= level) f.unlocks.forEach(k => keys.add(k)); };
   classDef.features.forEach(collect);
-  _findSubclassByName(classDef, subclassName)?.features.forEach(collect);
+  findSubclassByName(classDef, subclassName)?.features.forEach(collect);
   return keys;
 }
 
@@ -457,7 +476,7 @@ function _getClassSourceSummary(character) {
     const def = findClassByName(entry.name);
     if (!def) return;
     if (def.source) parts.push(`${def.name} — ${def.source}`);
-    const subclass = _findSubclassByName(def, entry.subclass);
+    const subclass = findSubclassByName(def, entry.subclass);
     if (subclass?.source) parts.push(`${subclass.name} — ${subclass.source}`);
   });
   return parts.join(' · ');

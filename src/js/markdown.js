@@ -49,12 +49,59 @@ const MD_ALLOWED_ATTRS = {
   code: ['class'],   // the language- hint this file writes, nothing else
 };
 
+// Stands in for a lifted tag while the Markdown is parsed; printable, like `@@MD<n>@@`.
+const MD_TAG_SENTINEL_RE = /@@TAG([0-9]+)@@/g;
+
 // ─── THE ENTRY POINT ────────────────────────────────────────────────────────
 // Replaces `el`'s content with `src` rendered as sanitized Markdown.
 // Two steps, always both: text → markup, then markup → a scrubbed fragment.
+// Homebrew tags are lifted out first and come back as chips after the scrub
+// (`_restoreTagChips()`), built as DOM by tag-chips.js, never as markup.
 function renderMarkdownInto(el, src) {
   el.textContent = '';
-  el.appendChild(_convertMarkdownToFragment(src));
+  const { text, tags } = _liftTagsOut(src);
+  const fragment = _convertMarkdownToFragment(text);
+  if (tags.length) _restoreTagChips(fragment, tags);
+  el.appendChild(fragment);
+}
+
+// `src` with each tag, ref or broken tag swapped for a sentinel, and the nodes
+// it stands for. The editors under tools/ load this file without tags.js.
+function _liftTagsOut(src) {
+  const raw = String(src ?? '');
+  if (typeof parseTagString !== 'function' || !hasTagSyntax(raw)) return { text: raw, tags: [] };
+  const tags = [];
+  const text = parseTagString(raw).children
+    .map(node => (node.type === 'text' ? node.text : `@@TAG${tags.push(node) - 1}@@`))
+    .join('');
+  return { text, tags };
+}
+
+// Replaces each sentinel in the scrubbed fragment's text with its chip. Inside
+// code a tag shows as its own syntax; each sentinel is used once, so one typed
+// by hand cannot repeat another's chip.
+function _restoreTagChips(fragment, tags) {
+  const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) if (walker.currentNode.nodeValue.includes('@@TAG')) textNodes.push(walker.currentNode);
+
+  const used = new Set();
+  textNodes.forEach(textNode => {
+    const isInCode = !!textNode.parentElement?.closest('code, pre');
+    const pieces = document.createDocumentFragment();
+    let last = 0;
+    textNode.nodeValue.replace(MD_TAG_SENTINEL_RE, (match, n, at) => {
+      pieces.append(textNode.nodeValue.slice(last, at));
+      last = at + match.length;
+      const tag = tags[n];
+      if (!tag || used.has(n)) { pieces.append(match); return match; }
+      used.add(n);
+      pieces.append(isInCode ? serializeTagNode(tag) : buildTagChip(tag));
+      return match;
+    });
+    pieces.append(textNode.nodeValue.slice(last));
+    textNode.replaceWith(pieces);
+  });
 }
 
 function _convertMarkdownToFragment(src) {

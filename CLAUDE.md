@@ -176,8 +176,8 @@ A GM with nobody picked has no character, so Shop is the whole left panel (`sync
   redraw.
 - `getCustomDb()` drops a `_homebrew` item **unless an instance still uses it**.
 - Party nodes count only while their uid is in the roster or is `meta.gmUid`.
-- Tags (`tags.js`): **parsing is total** (bad input becomes an `invalid` node, never a throw), and
-  **refs are kind-prefixed ids** (`@spell:mending`), never names.
+- Tags: **parsing is total** (bad input is an `invalid` node, never a throw); **refs are kind-prefixed
+  ids** (`@spell:mending`), never names; they render only via `markdown.js`, as DOM chips (`tag-chips.js`).
 
 ### Folders and sorting
 

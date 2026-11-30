@@ -1,0 +1,68 @@
+/* ============================================================
+   tags.css — homebrew tags and refs drawn as chips in rendered text
+   ============================================================ */
+
+/* ─── CHIPS ──────────────────────────────────────────────── */
+/* Inline, so a chip wraps with the sentence around it; `clone` keeps the
+   border and padding on both halves of a wrapped chip. */
+.tag-chip {
+  display: inline;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  line-height: 1.6;
+}
+
+/* A chip inside a chip (the spell in "Gain Mending") sits a little tighter. */
+.tag-chip .tag-chip { padding: 0 3px; }
+
+/* ─── REFS ───────────────────────────────────────────────── */
+.tag-ref {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  cursor: help;
+}
+.tag-ref:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+/* Spell names are italic in the rules text, so they are here too. */
+.tag-ref[data-ref-kind="spell"] { font-style: italic; }
+
+.tag-ref.missing {
+  color: var(--text-dim);
+  background: none;
+  border-style: dashed;
+  text-decoration: line-through;
+}
+
+/* ─── EFFECT TAGS ────────────────────────────────────────── */
+.tag-effect {
+  color: var(--text);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent-soft) 15%, transparent);
+  border-color: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+.tag-effect .tag-effect { font-weight: 500; }
+
+.tag-choice-label {
+  color: var(--accent);
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+}
+
+/* Half-built: a required field is missing or holds the wrong kind of value. */
+.tag-effect.has-problems { border-style: dashed; border-color: var(--danger); }
+.tag-missing { color: var(--danger); font-weight: 700; }
+
+/* ─── BROKEN TAGS ────────────────────────────────────────── */
+/* Its own text, so nothing the author wrote vanishes; it does nothing. */
+.tag-invalid {
+  color: var(--text-dim);
+  text-decoration: underline wavy var(--danger);
+  text-underline-offset: 3px;
+}
+
+/* ─── REF HOVER CARD ─────────────────────────────────────── */
+.tag-tip-subtitle { font-style: italic; }

@@ -175,7 +175,7 @@ function _buildHomebrewClasses(defaults) {
     const parent = classes.find(c => c.name.toLowerCase() === key);
     if (!parent) return;
     parent.subclasses.push({
-      id: e.id, name: e.name, source: cleanSource(e.source || 'HB'),
+      id: e.id, name: e.name, source: cleanSource(e.source || 'HB'), homebrew: true,
       spellcasting: normalizeSubclassSpellcasting(e.spellcasting),
       features: (e.features ?? []).map(f => sanitizeFeature(f)).filter(Boolean),
     });

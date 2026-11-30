@@ -2026,6 +2026,10 @@
      campaign are on show. Only its popstate listener runs at load. -->
 <script src="src/js/router.js"></script>
 <script src="src/js/character-sheet.js"></script>
+<!-- Before markdown.js, which will lift tags out of a string before parsing it.
+     Only constants and functions at load; its ref lookups read the registries
+     when called. -->
+<script src="src/js/tags.js"></script>
 <!-- Before class-features.js, which reads MD_LIST_RE while parsing
      data/classes.json — and that parse happens at load time, not at render.
      markdown.js itself declares only functions and constants, so it is safe

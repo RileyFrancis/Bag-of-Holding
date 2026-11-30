@@ -40,6 +40,7 @@ tools/
   make-paper-tear.html  Draws img/paper-tear*.png, the torn edge of every paper sheet
   shape-editor.html     Standalone helper for drawing item shapes
   spell-editor.html     Standalone helper for authoring data/spells.json entries
+  test-tags.js          node tools/test-tags.js: round trips, hostile input and type rules for tags.js
   validate-items.py     Checks items.csv + magic-items.json (ids, bases, shapes, name clashes)
 ```
 
@@ -107,6 +108,7 @@ In load order.
 | `species-traits.js` | The species registry, and the sheet's Species Traits section |
 | `feature-choices.js` | Picks a feature, trait or feat asks for (options, Ability Score Improvement, a granted feat, a feat's +1), and their picker on the card |
 | `feats.js` | The feat registry, prerequisite checks, the sheet's Feats section, and the feat picker modal |
+| `tags.js` | The homebrew tag language: parser, serializer, tag and ref registries, type checks, `@` and `/` search (see Homebrew tags) |
 | `markdown.js` | Markdown to HTML for the written sections, and the sanitizer |
 | `sheet-prose.js` | Backstory & Appearance: the editor/preview swap |
 | `statuses.js` | The status registry, and the sheet's Statuses section and its picker |
@@ -376,6 +378,31 @@ The character sheet's written sections (Backstory, Appearance) are Markdown, and
 place in the app that turns a string into markup, so its sanitizer is what keeps
 one party member's backstory from running code in another's browser. Formatting
 survives; anything that can execute, fetch or navigate does not.
+
+## Homebrew tags
+
+Homebrew descriptions can carry **tags** (`/stat{op: add, stat: str, value: 1}`),
+which do something when taken, and **refs** (`@spell:mending`), which link to a
+thing in the app. `tags.js` parses a string into a tree and serializes it back.
+They are stored as text inside the existing Markdown strings, not as a separate
+JSON tree: one field means a description and its mechanics can't drift apart, the
+string syncs the way RTDB wants, copy/paste just works, and an older client
+still shows readable text.
+
+- A tag is only `/` + a known tag name + `{`, a ref only `@` + a known kind + `:`,
+  so ordinary prose is never mistaken for one; `tools/test-tags.js` checks every
+  shipped description stays plain. A backslash escapes one.
+- Refs store a kind-prefixed **id**, never a name: "Shield" is both a spell and
+  an item, and renaming a default item changes its slug id.
+- The serializer writes fields in schema order (`TAG_REGISTRY`), so re-saving an
+  unchanged entry gives an identical string.
+- Parsing is total and bounded (6 nested tags, 200 per string, 10,000 chars per
+  tag): anything malformed becomes an `invalid` node that keeps its raw text.
+  Field types are checked separately (`getTagProblems()`), so the editor can hold
+  a half-built tag.
+
+`homebrew-tags-plan.md` has the stages still to come (rendering, the effects
+engine, the editor).
 
 ## Theming
 

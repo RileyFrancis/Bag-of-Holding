@@ -89,6 +89,7 @@
   <link rel="stylesheet" href="src/css/equipment.css">
   <link rel="stylesheet" href="src/css/shop.css">
   <link rel="stylesheet" href="src/css/tooltip.css">
+  <link rel="stylesheet" href="src/css/tags.css">
   <link rel="stylesheet" href="src/css/item-details.css">
   <link rel="stylesheet" href="src/css/stash.css">
   <link rel="stylesheet" href="src/css/coins.css">
@@ -2030,6 +2031,9 @@
      Only constants and functions at load; its ref lookups read the registries
      when called. -->
 <script src="src/js/tags.js"></script>
+<!-- The chips markdown.js puts back in place of each tag, and the hover card a
+     ref chip opens. One delegated listener at load; the rest runs at render. -->
+<script src="src/js/tag-chips.js"></script>
 <!-- Before class-features.js, which reads MD_LIST_RE while parsing
      data/classes.json — and that parse happens at load time, not at render.
      markdown.js itself declares only functions and constants, so it is safe

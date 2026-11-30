@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- =============================================================================
+     TEST-MARKDOWN — browser checks for markdown.js's sanitizer and tag chips
+     =============================================================================
+     Open http://localhost:8787/tools/test-markdown.html (python3 tools/serve.py).
+     Runs the real markdown.js, tags.js and tag-chips.js against stubbed
+     registries; the sanitizer and the chip pass need a DOM, so this is a page,
+     not a node script like test-tags.js. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Markdown and tag chip tests</title>
+<style>
+  :root { --pass: #2c7d34; --fail: #a3291f; --text: #33281a; --bg: #fdf6e4; }
+  @media (prefers-color-scheme: dark) { :root { --pass: #7fc287; --fail: #ef8a80; --text: #eee3cc; --bg: #1f1a14; } }
+  body { font: 14px/1.5 system-ui, sans-serif; color: var(--text); background: var(--bg); margin: 24px; }
+  h1 { font-size: 18px; }
+  #summary { font-weight: 700; }
+  .pass { color: var(--pass); }
+  .fail { color: var(--fail); }
+  li { margin: 2px 0; }
+  pre { white-space: pre-wrap; margin: 2px 0 6px 18px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>markdown.js + tags</h1>
+<p id="summary">Running…</p>
+<ul id="results"></ul>
+<div id="item-tooltip" hidden></div>
+
+<script>
+'use strict';
+// Stubs for what tag-chips.js and tags.js read from the rest of the app.
+const state = { db: { rope: { id: 'rope', name: 'Rope, Hempen' } } };
+const getHomebrewUsableKey = () => 'test';
+const getUsableHomebrewOfKind = () => [];
+const getAllSpells = () => [{ id: 'mending', name: 'Mending', level: 0 }];
+const getAllFeats = () => [{ id: 'alert', name: 'Alert', category: 'origin' }];
+const getFeatCategoryLabel = id => id;
+const getAllClasses = () => [];
+const getAllSpecies = () => [];
+const getPickableStatuses = () => [];
+const registerEscapeLayer = () => {};
+</script>
+<script src="../src/js/constants.js"></script>
+<script src="../src/js/tags.js"></script>
+<script src="../src/js/tag-chips.js"></script>
+<script src="../src/js/markdown.js"></script>
+<script>
+'use strict';
+const results = document.getElementById('results');
+let passed = 0;
+let failed = 0;
+
+function render(src) {
+  const el = document.createElement('div');
+  renderMarkdownInto(el, src);
+  return el;
+}
+
+function check(isOk, label, detail = '') {
+  if (isOk) passed++; else failed++;
+  const li = document.createElement('li');
+  li.className = isOk ? 'pass' : 'fail';
+  li.textContent = `${isOk ? 'PASS' : 'FAIL'} ${label}`;
+  if (!isOk && detail) {
+    const pre = document.createElement('pre');
+    pre.textContent = detail;
+    li.appendChild(pre);
+  }
+  results.appendChild(li);
+}
+
+// ─── SANITIZER ───
+{
+  const el = render('Hi <script>window.pwned = 1<\/script> <img src="x" onerror="window.pwned = 1"> <iframe src="https://a"></iframe>');
+  check(!el.querySelector('script, iframe'), 'script and iframe are dropped', el.innerHTML);
+  check(!el.querySelector('[onerror]'), 'on* attributes are dropped', el.innerHTML);
+}
+{
+  const el = render('[a](javascript:alert(1)) [b](java&#9;script:alert(1)) <a href=" JaVaScRiPt:alert(1)">c</a> [d](https://ok.example)');
+  const hrefs = [...el.querySelectorAll('a')].map(a => a.getAttribute('href'));
+  check(hrefs.filter(Boolean).length === 1 && hrefs.includes('https://ok.example'), 'only the https link keeps its href', JSON.stringify(hrefs));
+}
+check(!render('<span style="background:url(https://x)">s</span>').querySelector('[style]'), 'style with url() is dropped');
+check(render('**bold** and _em_').querySelector('strong') && render('_em_').querySelector('em'), 'formatting survives');
+
+// ─── TAG CHIPS ───
+{
+  const el = render('You learn the @spell:mending cantrip.');
+  const chip = el.querySelector('.tag-ref');
+  check(chip && chip.textContent === 'Mending' && chip.dataset.refKind === 'spell' && chip.dataset.refId === 'mending',
+    'an @spell ref becomes a Mending chip', el.innerHTML);
+  check(el.textContent === 'You learn the Mending cantrip.', 'prose around a ref is unchanged', el.textContent);
+}
+{
+  const el = render('Gain /stat{op: add, stat: str, value: 1} now.');
+  const chip = el.querySelector('.tag-effect');
+  check(chip && chip.textContent === '+1 Strength', 'a /stat tag becomes a "+1 Strength" chip', el.innerHTML);
+}
+check(render('/stat{op: subtract, stat: ac, value: 2}').textContent === '−2 Armor Class', 'subtract reads as a minus');
+check(render('/stat{op: set, stat: speed, value: 35, max: 40}').textContent === 'Speed becomes 35 (max 40)', 'set with a max');
+check(render('/grant{what: @spell:mending, prepared: always}').textContent === 'Gain Mending (always prepared)', 'a spell grant');
+check(render('/grant{what: @item:rope, count: 2}').textContent === 'Gain 2 × Rope, Hempen', 'an item grant with a count');
+check(render('/prof{what: @skill:arcana, level: expertise}').textContent === 'Expertise in Arcana', 'expertise');
+{
+  const el = render('/choice{count: 1, options: [/stat{op: add, stat: str, value: 1}, @spell:mending]}');
+  check(el.textContent === 'Choose 1: +1 Strength or Mending', 'a choice lists its options', el.textContent);
+  check(el.querySelectorAll('.tag-chip').length === 3, 'a choice nests its option chips', el.innerHTML);
+}
+{
+  const el = render('/stat{op: add}');
+  check(el.querySelector('.has-problems') && el.querySelector('.has-problems').title.includes('needs a stat'),
+    'a half-built tag is marked with its problems', el.innerHTML);
+}
+{
+  const el = render('Lost: @spell:nonesuch');
+  check(el.querySelector('.tag-ref.missing')?.textContent === 'nonesuch', 'a ref to nothing shows its id, marked missing', el.innerHTML);
+}
+['and/or', 'mail me@example.com', 'Pay @ 5 gp', '1/2 speed'].forEach(s => {
+  const el = render(s);
+  check(!el.querySelector('.tag-chip, .tag-invalid') && el.textContent === s, `prose stays prose: ${s}`, el.innerHTML);
+});
+{
+  const el = render('**Strong /stat{op: add, stat: dex, value: 1}** and *@feat:alert*');
+  check(el.querySelector('strong .tag-effect') && el.querySelector('em .tag-ref'), 'chips sit inside Markdown formatting', el.innerHTML);
+}
+{
+  const el = render('Code: `/stat{op: add, stat: str, value: 1}`');
+  check(!el.querySelector('.tag-chip') && el.querySelector('code').textContent === '/stat{op: add, stat: str, value: 1}',
+    'a tag inside a code span shows as its own syntax', el.innerHTML);
+}
+{
+  const el = render('Broken /stat{op: add, nope} here');
+  check(el.querySelector('.tag-invalid')?.textContent === '/stat{op: add, nope}' && el.textContent === 'Broken /stat{op: add, nope} here',
+    'a broken tag shows its own text, marked', el.innerHTML);
+}
+check(render('\\/stat{op: add, stat: str, value: 1}').textContent === '/stat{op: add, stat: str, value: 1}', 'an escaped tag is plain text');
+
+// ─── HOSTILE TAG TEXT ───
+{
+  const el = render('@item:"<img src=x onerror=window.pwned=1>" /grant{what: @spell:"<script>window.pwned=1<\/script>"}');
+  check(!el.querySelector('img, script'), 'markup inside a ref id is text, never an element', el.innerHTML);
+  check(el.querySelector('.tag-ref.missing')?.textContent === '<img src=x onerror=window.pwned=1>', 'the id is shown as text', el.innerHTML);
+}
+{
+  const el = render('<b>@spell:mending</b> <a href="@spell:mending">x</a>');
+  check(el.querySelector('b .tag-ref'), 'a ref inside raw HTML still becomes a chip', el.innerHTML);
+}
+{
+  const el = render('@spell:mending and a typed @@TAG0@@ sentinel');
+  check(el.querySelectorAll('.tag-ref').length === 1, 'a hand-typed sentinel cannot repeat a chip', el.innerHTML);
+}
+check(!window.pwned, 'nothing ran');
+
+const summary = document.getElementById('summary');
+summary.textContent = `${passed} passed, ${failed} failed`;
+summary.className = failed ? 'fail' : 'pass';
+console.log(summary.textContent);
+</script>
+</body>
+</html>

@@ -378,11 +378,13 @@ function renderClassFeatures() {
 }
 
 function _renderFeatureDescription(el, src) {
-  const key = String(src ?? '');
+  const text = String(src ?? '');
+  // A chip shows its ref's current name, which changes with usable homebrew.
+  const key = hasTagSyntax(text) ? `${text}␟${getHomebrewUsableKey()}` : text;
   let tpl = featureDescCache.get(key);
   if (!tpl) {
     tpl = document.createElement('template');
-    renderMarkdownInto(tpl.content, key);
+    renderMarkdownInto(tpl.content, text);
     featureDescCache.set(key, tpl);
   }
   el.appendChild(tpl.content.cloneNode(true));

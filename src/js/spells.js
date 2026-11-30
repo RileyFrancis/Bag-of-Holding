@@ -697,7 +697,7 @@ function _drawSpellSheetContent() {
   slotsBox.textContent = '';
   listBox.textContent = '';
   pickerBox.textContent = '';
-  _hideSpellHoverCard(); // its row is gone, and no pointerleave will say so
+  hideSpellHoverCard(); // its row is gone, and no pointerleave will say so
 
   // Slots come from the RAW class list, not `entries`: a third-caster subclass
   // adds slots despite having no spell-list data.
@@ -897,11 +897,13 @@ function _createSpellLevelHeading(level) {
 const spellDescCache = new Map();
 
 function _renderSpellDesc(el, src) {
-  const key = String(src ?? '');
+  const text = String(src ?? '');
+  // A chip shows its ref's current name, which changes with usable homebrew.
+  const key = hasTagSyntax(text) ? `${text}␟${getHomebrewUsableKey()}` : text;
   let tpl = spellDescCache.get(key);
   if (!tpl) {
     tpl = document.createElement('template');
-    renderMarkdownInto(tpl.content, key);
+    renderMarkdownInto(tpl.content, text);
     spellDescCache.set(key, tpl);
   }
   el.appendChild(tpl.content.cloneNode(true));
@@ -988,7 +990,7 @@ function _createSpellPickerCard(spell, isKnown, readOnly, metaText) {
   if (icon) card.appendChild(icon);
   card.addEventListener('click', () => _toggleKnownSpell(spell.id));
   card.addEventListener('pointerenter', () => _scheduleSpellHoverCard(spell, card));
-  card.addEventListener('pointerleave', _hideSpellHoverCard);
+  card.addEventListener('pointerleave', hideSpellHoverCard);
   return card;
 }
 
@@ -1293,21 +1295,22 @@ const spellHoverEl = document.getElementById('spell-hover-card');
 let spellHoverTimer = null;
 
 function _scheduleSpellHoverCard(spell, row) {
-  _hideSpellHoverCard();
+  hideSpellHoverCard();
   spellHoverTimer = setTimeout(() => _showSpellHoverCard(spell, row), SPELL_HOVER_DELAY_MS);
 }
 
-function _hideSpellHoverCard() {
+// Hides the spell hover card, and cancels one about to open.
+function hideSpellHoverCard() {
   clearTimeout(spellHoverTimer);
   spellHoverTimer = null;
   spellHoverEl.classList.add('hidden');
   spellHoverEl.textContent = '';
 }
 
-registerEscapeLayer(ESCAPE_TIER.POPUP, () => !spellHoverEl.classList.contains('hidden'), _hideSpellHoverCard);
+registerEscapeLayer(ESCAPE_TIER.POPUP, () => !spellHoverEl.classList.contains('hidden'), hideSpellHoverCard);
 
-function _showSpellHoverCard(spell, row) {
-  if (!row.isConnected) return; // the list was redrawn under the timer
+// Fills the hover card with a spell's full card plus its level, school and classes.
+function _fillSpellHoverCard(spell) {
   const card = _createSpellCard(spell);
   const line = document.createElement('div');
   line.className = 'spell-hover-level';
@@ -1320,6 +1323,27 @@ function _showSpellHoverCard(spell, row) {
   spellHoverEl.textContent = '';
   spellHoverEl.appendChild(card);
   spellHoverEl.classList.remove('hidden');
+}
+
+// Shows a spell's hover card beside the cursor (an @spell link in a
+// description). Returns false when no usable spell has that id.
+function showSpellCardAt(spellId, x, y) {
+  const spell = _findSpellById(spellId);
+  if (!spell) return false;
+  hideSpellHoverCard();
+  _fillSpellHoverCard(spell);
+  const pad = 12;
+  const w = spellHoverEl.offsetWidth;
+  const h = spellHoverEl.offsetHeight;
+  const left = x + pad + w > window.innerWidth - pad ? x - w - pad : x + pad;
+  spellHoverEl.style.left = Math.max(pad, left) + 'px';
+  spellHoverEl.style.top = Math.max(pad, Math.min(y + pad, window.innerHeight - h - pad)) + 'px';
+  return true;
+}
+
+function _showSpellHoverCard(spell, row) {
+  if (!row.isConnected) return; // the list was redrawn under the timer
+  _fillSpellHoverCard(spell);
 
   // Left of the sidebar, tops aligned with the row, kept inside the window.
   const pad = 8;
@@ -1333,9 +1357,9 @@ function _showSpellHoverCard(spell, row) {
 
 // The card isn't anchored to anything that moves, so a scroll would leave it
 // beside the wrong row; and C/I/S can switch the view out from under it.
-document.addEventListener('scroll', _hideSpellHoverCard, { capture: true });
-document.addEventListener('keydown', _hideSpellHoverCard);
-window.addEventListener('resize', _hideSpellHoverCard);
+document.addEventListener('scroll', hideSpellHoverCard, { capture: true });
+document.addEventListener('keydown', hideSpellHoverCard);
+window.addEventListener('resize', hideSpellHoverCard);
 
 function _createSpellNote(text) {
   const p = document.createElement('p');

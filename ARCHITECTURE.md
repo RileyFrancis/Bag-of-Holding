@@ -41,6 +41,7 @@ tools/
   shape-editor.html     Standalone helper for drawing item shapes
   spell-editor.html     Standalone helper for authoring data/spells.json entries
   test-tags.js          node tools/test-tags.js: round trips, hostile input and type rules for tags.js
+  test-markdown.html    Browser checks for markdown.js's sanitizer and the tag chips (open via serve.py)
   validate-items.py     Checks items.csv + magic-items.json (ids, bases, shapes, name clashes)
 ```
 
@@ -109,6 +110,7 @@ In load order.
 | `feature-choices.js` | Picks a feature, trait or feat asks for (options, Ability Score Improvement, a granted feat, a feat's +1), and their picker on the card |
 | `feats.js` | The feat registry, prerequisite checks, the sheet's Feats section, and the feat picker modal |
 | `tags.js` | The homebrew tag language: parser, serializer, tag and ref registries, type checks, `@` and `/` search (see Homebrew tags) |
+| `tag-chips.js` | Tags and refs drawn as read-only chips for `markdown.js`, and the hover card a ref chip opens |
 | `markdown.js` | Markdown to HTML for the written sections, and the sanitizer |
 | `sheet-prose.js` | Backstory & Appearance: the editor/preview swap |
 | `statuses.js` | The status registry, and the sheet's Statuses section and its picker |
@@ -159,6 +161,7 @@ that owns the element wins.
 | `initiative.css` | The turn order panel over the board, and its group-roll dialog |
 | `equipment.css` | The equip rack, the left-panel tabs, the layout editor |
 | `shop.css` | The GM shop editor, the player shopfront, and their modals |
+| `tags.css` | Homebrew tag and ref chips in rendered text, and the ref hover card's subtitle |
 | `tooltip.css` | The hover tooltip |
 | `item-details.css` | The item details card, a larger hover card with no backdrop |
 | `stash.css` | The stash (items needing placement) and the container tabs |
@@ -401,8 +404,18 @@ still shows readable text.
   Field types are checked separately (`getTagProblems()`), so the editor can hold
   a half-built tag.
 
-`homebrew-tags-plan.md` has the stages still to come (rendering, the effects
-engine, the editor).
+Rendering goes through `markdown.js` like any other description. It lifts each
+tag out before parsing (an `@@TAG<n>@@` sentinel, the same trick as its code
+spans), so Markdown never mangles tag syntax, and after the sanitizer swaps each
+sentinel for a chip that `tag-chips.js` builds with `createElement` and
+`textContent`. Inside code a tag shows as its own syntax. A ref chip carries its
+kind and id as data attributes and one delegated listener opens its hover card,
+so chips cloned out of the feature and spell description caches still work;
+those caches add `getHomebrewUsableKey()` to the key of any text with tags,
+since a chip shows its ref's current name.
+
+`homebrew-tags-plan.md` has the stages still to come (the effects engine, the
+editor, the preview).
 
 ## Theming
 

@@ -168,6 +168,12 @@ function _isTagOrRefStart(s, i) {
   return !!(_matchTagStart(s, i) || _matchRefStart(s, i));
 }
 
+// Whether a string might hold a tag or ref; a cheap test that lets the plain
+// prose nearly every description is skip the parser.
+function hasTagSyntax(text) {
+  return /\/[a-z][a-z-]*\{|@[a-z][a-z-]*:/.test(String(text ?? ''));
+}
+
 // ─── PARSING ───
 
 // Parses a description string into a doc tree. Never throws.

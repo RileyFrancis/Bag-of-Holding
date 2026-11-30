@@ -1953,6 +1953,7 @@
       <div class="details-row hidden" id="details-damage-row"><span>Damage</span><span id="details-damage"></span></div>
       <div class="details-row" id="details-stack-row"><span>Stack</span><span id="details-stack"></span></div>
       <div class="details-row hidden" id="details-source-row"><span>Source</span><span id="details-source"></span></div>
+      <div class="details-row hidden" id="details-granted-row"><span>Granted by</span><span id="details-granted"></span></div>
     </div>
     <img id="details-image" src="" alt="" class="hidden">
   </div>
@@ -2048,6 +2049,12 @@
 <!-- After feature-choices.js and the two registries: it parses data/feats.json
      with normalizeDescription() at load, and wires the Feats section. -->
 <script src="src/js/feats.js"></script>
+<!-- After the registries and feats.js: works out what homebrew tags do to a
+     character from what it owns. Only functions and constants at load. -->
+<script src="src/js/effects.js"></script>
+<!-- The picker a /choice tag becomes on an owned card; wires the three feature
+     sections at load. -->
+<script src="src/js/tag-choices.js"></script>
 <!-- A third small registry, same shape as the two above: spell slots per class
      level, and the spells each class can cast. Its own view of a character,
      alongside the inventory and the sheet — see character-tabs.js. -->

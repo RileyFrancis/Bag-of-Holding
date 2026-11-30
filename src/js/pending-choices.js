@@ -102,10 +102,15 @@ function _addSubclassRoute(route) {
   if (_isInventoryPanelShowing('sheet-view')) route.glow.push(document.getElementById('sheet-setup-btn'));
 }
 
+// A card's own pick glows at its picker; a homebrew tag choice at its picker in
+// the description, or at its card while that is folded shut.
 function _addFeatureRoute(route, key) {
   if (!_isInventoryPanelShowing('sheet-view')) { _addViewRoute(route, 'sheet'); return; }
-  const card = document.querySelector(`#character-sheet .feature-card[data-feature-key="${CSS.escape(key)}"]`);
-  const target = card?.querySelector('.feature-choice') ?? card;
+  const tagPicker = document.querySelector(`#character-sheet .tag-choice-picker[data-choice-key="${CSS.escape(key)}"]`);
+  const card = tagPicker?.closest('.feature-card')
+    ?? document.querySelector(`#character-sheet .feature-card[data-feature-key="${CSS.escape(key)}"]`);
+  const target = tagPicker?.getClientRects().length ? tagPicker
+    : tagPicker ? card : card?.querySelector('.feature-choice') ?? card;
   if (!target) return;
   route.glow.push(target);
   route.watch.push(target);

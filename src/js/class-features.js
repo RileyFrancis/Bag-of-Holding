@@ -301,7 +301,8 @@ function _applyFeatureUnlocks() {
 
 // ─── THE SECTION ───
 
-// The key a card is folded and its choice saved under: 'class:<id>', 'species:<id>' or 'feat:<key>'.
+// The key a card is folded and its choice saved under: 'class:<id>', 'species:<id>',
+// 'feat:<key>', or 'grant:<grant key>' for a feature a homebrew tag grants.
 function getFeatureCardKey(row, scope) {
   return `${scope}:${row.id}`;
 }
@@ -323,6 +324,7 @@ function _getClassFeaturesSignature() {
     showLockedFeatures ? '1' : '0',
     getHomebrewUsableKey(), // a homebrew class enabled or edited under the sheet
     getFeatureChoicesSignature(c), // a pick made here or synced in redraws its card
+    getEffectsSignature(c),        // a tag elsewhere can grant a feature
   ].join('‖');
 }
 
@@ -364,6 +366,8 @@ function renderClassFeatures() {
     if (!row.owned && !showLockedFeatures) return;
     box.appendChild(buildFeatureCard(row));
   });
+  getGrantedFeatureRows(state.character).forEach(row =>
+    box.appendChild(buildFeatureCard(row, { badge: false, scope: 'grant' })));
 
   if (!box.children.length) box.appendChild(buildFeatureNote('Nothing unlocked at this level yet.'));
 
@@ -441,13 +445,17 @@ function buildFeatureCard(row, opts = {}) {
   desc.id = 'fd-' + key.replace(/[^\w-]/g, '-');
   nameBtn.setAttribute('aria-controls', desc.id);
   _renderFeatureDescription(desc, row.description);
+  // An owned card's tag choices are live pickers; a locked one keeps the plain chip.
+  if (row.owned) mountTagChoicePickers(desc, row.description, key);
 
   const text = document.createElement('div');
   text.className = 'feature-text';
   text.append(name, desc);
 
-  // A feature that asks the player to pick something carries its picker.
-  const choice = row.owned ? buildFeatureChoiceBlock(row, key) : null;
+  // A feature that asks the player to pick something carries its picker. A
+  // tag-granted feature's prose picks are not tracked (feats.js never sees them),
+  // so it offers none; its tag choices still work.
+  const choice = row.owned && !row.isTagGranted ? buildFeatureChoiceBlock(row, key) : null;
   if (choice) text.appendChild(choice);
 
   if (hasBadge) card.append(level, text);
@@ -527,7 +535,7 @@ function _onFeatureCardClick(e) {
   if (!card) return;
 
   // A description may hold a link, and the section's controls sit in the title.
-  if (e.target.closest('a, input, textarea, select, label, .feature-choice')) return;
+  if (e.target.closest('a, input, textarea, select, label, .feature-choice, .tag-choice-picker')) return;
   if (e.target.closest('button') && !e.target.closest('.feature-name-btn')) return;
 
   // A click that ends a drag-select is a reader highlighting a passage to copy.

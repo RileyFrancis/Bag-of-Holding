@@ -31,7 +31,7 @@ function buildGrid() {
     return;
   }
 
-  const strength = state.character.strength;
+  const strength = getCarryingStrength();
   for (let r = 0; r < totalRows; r++) {
     for (let c = 0; c < cols; c++) {
       const cell = document.createElement('div');

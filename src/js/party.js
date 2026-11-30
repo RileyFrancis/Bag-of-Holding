@@ -152,6 +152,7 @@ function _getSerializableInstances() {
       col: inst.col,
       stackCount: inst.stackCount,
       containerId: inst.containerId ?? null,
+      grantedBy: inst.grantedBy ?? null,
     }])
   );
 }

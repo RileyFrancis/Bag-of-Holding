@@ -661,7 +661,8 @@ function _getSpellSheetSignature() {
   // `_getMulticlassCasterLevel()` reads it, same as `classFeaturesSig`.
   return getClassEntries(c).map(e => `${e.name}:${e.level}:${e.subclass}`).join('␟') +
     '‖' + getHomebrewUsableKey() + // a homebrew spell enabled or edited under the sheet
-    '‖' + JSON.stringify(c.spellSlotsUsed ?? null); // a cast, synced in from whoever made it
+    '‖' + JSON.stringify(c.spellSlotsUsed ?? null) + // a cast, synced in from whoever made it
+    '‖' + getEffectsSignature(c); // a spell a homebrew tag grants
 }
 
 // Redraws the Spells view when its signature changes (classes, usable homebrew, slots spent).
@@ -718,12 +719,18 @@ function _drawSpellSheetContent() {
     slotsBox.appendChild(_createSpellNote('No spell slots yet — cantrips only.'));
   }
 
+  // Spells a homebrew tag grants: listed first, always prepared, never counted
+  // against the class tables, and shown even with no spellcasting class.
+  const granted = _getGrantedSpells(character);
+  if (granted.length) _appendGrantedSpells(listBox, granted, readOnly);
+  const grantedIds = new Set(granted.map(g => g.spell.id));
+
   if (!entries.length) {
     const names = rawEntries.map(e => e.name);
     const note = names.length
       ? `No known spellcasting class among ${names.map(n => `“${n}”`).join(', ')}.`
       : 'Add a class in Character Setup to see its spells.';
-    listBox.appendChild(_createSpellNote(note));
+    if (!granted.length) listBox.appendChild(_createSpellNote(note));
     pickerBox.appendChild(_createSpellNote(note));
     _renderSpellbookSettings([], []);
     return;
@@ -742,15 +749,16 @@ function _drawSpellSheetContent() {
   }
 
   if (!available.length) {
-    listBox.appendChild(_createSpellNote('No spells known at this level yet.'));
+    if (!granted.length) listBox.appendChild(_createSpellNote('No spells known at this level yet.'));
     pickerBox.appendChild(_createSpellNote('No spells available at this level yet.'));
     return;
   }
 
-  const known = available.filter(s => _isSpellKnown(character, s.id));
+  const known = available.filter(s => _isSpellKnown(character, s.id) && !grantedIds.has(s.id));
   if (!known.length) {
-    listBox.appendChild(_createSpellNote('Nothing picked yet — choose from Available Spells.'));
+    if (!granted.length) listBox.appendChild(_createSpellNote('Nothing picked yet — choose from Available Spells.'));
   } else {
+    if (granted.length) listBox.appendChild(_createSpellbookGroupHeading('Chosen'));
     let lastLevel = null;
     known.forEach(spell => {
       if (spell.level !== lastLevel) {
@@ -795,6 +803,27 @@ function _drawSpellSheetContent() {
       pickerBox.appendChild(card);
     });
   }
+}
+
+// The spells tags grant that still exist: [{ spell, label }], by level then name.
+function _getGrantedSpells(character) {
+  return getGrantedSpellEntries(character)
+    .map(g => ({ spell: _findSpellById(g.spellId), label: g.label }))
+    .filter(g => g.spell)
+    .sort((a, b) => a.spell.level - b.spell.level || a.spell.name.localeCompare(b.spell.name));
+}
+
+function _appendGrantedSpells(listBox, granted, readOnly) {
+  listBox.appendChild(_createSpellbookGroupHeading('Granted'));
+  granted.forEach(({ spell, label }) => {
+    const card = _createCastableSpellCard(spell, readOnly);
+    card.classList.add('granted');
+    const from = document.createElement('span');
+    from.className = 'spell-granted-by';
+    from.textContent = `From ${label}`;
+    card.querySelector('.spell-card-head').appendChild(from);
+    listBox.appendChild(card);
+  });
 }
 
 function _createSpellbookGroupHeading(text) {

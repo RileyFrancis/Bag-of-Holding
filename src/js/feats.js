@@ -114,22 +114,28 @@ function getFeatCategoryLabel(id) {
 
 // ─── THE CHARACTER'S FEATS ───
 
-// Every feat the character holds, as feature-card rows: those granted by an owned
-// feature or trait first, in sheet order, then those added by hand. A row's `id`
-// is its key, so its card key is `feat:<key>`.
+// Every feat the character holds, as feature-card rows: those picked on a card
+// or added by hand (getPickedFeatRows()), then those a homebrew tag grants.
 function getCharacterFeatRows(character) {
+  return [...getPickedFeatRows(character), ...getGrantedFeatRows(character)];
+}
+
+// The feats chosen on an owned feature or trait first, in sheet order, then
+// those added by hand. A row's `id` is its key, so its card key is `feat:<key>`.
+// Shared with effects.js, which walks these for tags.
+function getPickedFeatRows(character) {
   const rows = [];
   const addGranted = (featureRows, scope) => featureRows.forEach(row => {
     const key = getFeatureCardKey(row, scope);
     const feat = findFeatById(character?.featureChoices?.[key]?.feat);
-    if (feat) rows.push(_buildFeatRow(feat, key, _getGrantLabel(row)));
+    if (feat) rows.push(buildFeatRow(feat, key, _getGrantLabel(row)));
   });
   addGranted(getOwnedSpeciesTraitRows(character), 'species');
   addGranted(getOwnedClassFeatureRows(character), 'class');
 
   (Array.isArray(character?.feats) ? character.feats : []).forEach(entry => {
     const feat = findFeatById(entry?.id);
-    if (feat && entry.key) rows.push(_buildFeatRow(feat, entry.key, '', true));
+    if (feat && entry.key) rows.push(buildFeatRow(feat, entry.key, '', true));
   });
   return rows;
 }
@@ -140,7 +146,9 @@ function _getGrantLabel(row) {
   return `${row.className} ${row.level} · ${row.name}`;
 }
 
-function _buildFeatRow(feat, key, grantLabel, isHandAdded = false) {
+// One feat as a feature-card row under `key`; `grantLabel` says what gave it.
+// Shared with effects.js, for a feat a tag grants.
+function buildFeatRow(feat, key, grantLabel, isHandAdded = false) {
   const prereq = feat.prerequisite ? `*Prerequisite: ${feat.prerequisite}*\n\n` : '';
   const category = getFeatCategoryLabel(feat.category);
   // "Fighter 1 · Fighting Style" already says the category; don't say it twice.
@@ -174,13 +182,13 @@ function getFeatPrerequisiteProblem(feat, character) {
   const level = parseInt(character?.level, 10) || 1;
   if (req.level && level < req.level) return `Needs level ${req.level}`;
   if (req.abilities.length) {
-    const isMet = req.abilities.some(id => (character?.abilities?.[id] ?? 10) >= req.abilityMin);
+    const isMet = req.abilities.some(id => getEffectiveAbilityScore(character, id) >= req.abilityMin);
     if (!isMet) {
       const names = req.abilities.map(id => ABILITIES.find(a => a.id === id)?.label ?? id);
       return `Needs ${names.join(' or ')} ${req.abilityMin}+`;
     }
   }
-  if (req.armor && !character?.armorTraining?.[req.armor]) return `Needs ${FEAT_ARMOR_LABELS[req.armor]} Training`;
+  if (req.armor && !hasArmorTraining(character, req.armor)) return `Needs ${FEAT_ARMOR_LABELS[req.armor]} Training`;
   if (req.spellcasting && !hasSpellcastingFeature(character)) return 'Needs Spellcasting or Pact Magic';
   if (req.fightingStyle && !hasFightingStyleFeature(character)) return 'Needs the Fighting Style feature';
   return '';
@@ -198,8 +206,9 @@ function _getFeatsSignature() {
     JSON.stringify(c.feats ?? []),
     getFeatureChoicesSignature(c),
     getHomebrewUsableKey(), // a homebrew class or species can grant a feat
+    getEffectsSignature(c), // a tag can grant a feat
     // A +1 button is disabled at the cap, so the scores it offers are part of the look.
-    ABILITIES.map(a => c.abilities?.[a.id] ?? '').join(','),
+    ABILITIES.map(a => getEffectiveAbilityScore(c, a.id)).join(','),
   ].join('‖');
 }
 
@@ -240,7 +249,8 @@ function _buildFeatCard(row) {
 
 function _removeHandAddedFeat(key) {
   if (isReadOnly()) return;
-  const touchesStrength = clearFeatureChoice(getFeatureCardKey({ id: key }, 'feat'));
+  // Its +1, its tag picks, and anything those granted.
+  const touchesStrength = undoTagGrantsUnder(getFeatureCardKey({ id: key }, 'feat'));
   state.character.feats = (state.character.feats ?? []).filter(e => e.key !== key);
   commitSheetEdit(touchesStrength ? 'abilities.str' : 'feats');
 }

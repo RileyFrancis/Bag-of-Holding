@@ -116,7 +116,8 @@ function _isKnownFeatPick(saved) {
   return typeof saved?.feat === 'string' && !!findFeatById(saved.feat);
 }
 
-// Card keys of every reached feature or trait whose pick has not been made.
+// Keys of every reached pick not yet made: feature, trait and feat cards by
+// card key, then homebrew tag choices by their own key (effects.js).
 function getPendingFeatureChoiceKeys(character) {
   const pending = [];
   const collect = (rows, scope) => rows.forEach(row => {
@@ -128,6 +129,7 @@ function getPendingFeatureChoiceKeys(character) {
   collect(getOwnedSpeciesTraitRows(character), 'species');
   collect(getOwnedClassFeatureRows(character), 'class');
   collect(getCharacterFeatRows(character), 'feat');
+  pending.push(...getPendingTagChoiceKeys(character));
   return pending;
 }
 
@@ -242,7 +244,7 @@ function _fillIncreaseChoice(block, choice, saved, readOnly) {
   row.className = 'feature-choice-options';
   choice.abilities.forEach(id => {
     const ability = ABILITIES.find(a => a.id === id);
-    const isAtMax = (state.character.abilities?.[id] ?? 10) >= choice.max;
+    const isAtMax = getAbilityScore(id) >= choice.max;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'feature-choice-btn feature-choice-ability';
@@ -321,7 +323,7 @@ function _getAsiPicks(block) {
 function _getAsiPickProblem(picks) {
   if (picks.some(p => !p)) return 'Pick two scores first';
   const over = ABILITIES.find(a =>
-    (state.character.abilities?.[a.id] ?? 10) + picks.filter(p => p === a.id).length > ASI_MAX_SCORE);
+    getAbilityScore(a.id) + picks.filter(p => p === a.id).length > ASI_MAX_SCORE);
   return over ? `${over.label} can't go above ${ASI_MAX_SCORE}` : '';
 }
 
@@ -346,7 +348,8 @@ function _shiftAbilityScores(picks, step) {
 }
 
 // Takes back everything a pick wrote, then drops it: its +1s, and for a granted
-// feat that feat's own pick too. Does not commit; returns whether Strength moved.
+// feat that feat's own picks and what its tags granted. Does not commit;
+// returns whether Strength moved.
 function clearFeatureChoice(key) {
   const saved = _getSavedFeatureChoice(state.character, key);
   if (saved === undefined) return false;
@@ -356,7 +359,7 @@ function clearFeatureChoice(key) {
     touchesStrength = saved.abilities.includes('str');
   }
   if (typeof saved?.feat === 'string') {
-    touchesStrength = clearFeatureChoice(getFeatureCardKey({ id: key }, 'feat')) || touchesStrength;
+    touchesStrength = undoTagGrantsUnder(getFeatureCardKey({ id: key }, 'feat')) || touchesStrength;
   }
   const choices = { ...(state.character.featureChoices ?? {}) };
   delete choices[key];
@@ -384,7 +387,7 @@ function _onFeatureChoiceClick(e) {
   // Before `.feature-choice-btn`, which the ability buttons also carry for their look.
   if (btn.classList.contains('feature-choice-ability')) {
     const id = btn.dataset.ability;
-    if ((state.character.abilities?.[id] ?? 10) >= Number(btn.dataset.max)) return;
+    if (getAbilityScore(id) >= Number(btn.dataset.max)) return;
     _shiftAbilityScores([id], 1);
     _writeFeatureChoice(key, { abilities: [id] }, id === 'str');
   } else if (btn.classList.contains('feature-choice-btn')) {

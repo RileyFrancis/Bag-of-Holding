@@ -510,7 +510,7 @@ function getTokenSpeed(token) {
   if (!token || token.hostility !== 'party' || !token.ownerUid) return null;
   const character = getCharacterForUid(token.ownerUid);
   if (!character) return null;
-  return Number.isFinite(character.speed) ? character.speed : 30;
+  return getStatBreakdown(character, 'speed', Number.isFinite(character.speed) ? character.speed : 30).total;
 }
 
 // The initiative entry a token's movement is tracked against, or null.

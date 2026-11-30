@@ -525,6 +525,11 @@ function populateDetailsPanel(t, inst) {
     stackRow.classList.add('hidden');
   }
 
+  // An item a homebrew tag gave says which feature it came from (effects.js).
+  const grantLabel = getItemGrantLabel(inst);
+  document.getElementById('details-granted-row').classList.toggle('hidden', !grantLabel);
+  document.getElementById('details-granted').textContent = grantLabel;
+
   const damageRow = document.getElementById('details-damage-row');
   if (t.damage) {
     damageRow.classList.remove('hidden');

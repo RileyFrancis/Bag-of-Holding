@@ -113,7 +113,8 @@ function _fillGrantChip(chip, f) {
   if (extras.length) chip.append(` (${extras.join(', ')})`);
 }
 
-// "Choose 1: +1 Strength or +1 Dexterity". Read-only here; picking is Stage 4.
+// "Choose 1: +1 Strength or +1 Dexterity". Read-only; an owned card swaps it
+// for the picker in tag-choices.js.
 function _fillChoiceChip(chip, f) {
   const count = f.count?.value;
   const options = f.options?.items ?? [];
@@ -177,7 +178,7 @@ function _getRefCardInfo(kind, id) {
   const info = { title: entry.name, subtitle: entry.detail ? `${what} · ${entry.detail}` : what, description: '' };
   switch (kind) {
     case 'feat':       return { ...info, ..._getFeatCardInfo(id) };
-    case 'feature':    return { ...info, description: _findTagFeatureById(id)?.description ?? '' };
+    case 'feature':    return { ...info, description: findFeatureById(id)?.description ?? '' };
     case 'condition':  return { ...info, description: getStatusById(id)?.description ?? '' };
     case 'class':      return { ...info, subtitle: _getClassCardSubtitle(findClassByName(id)) };
     case 'species':    return { ...info, ..._getSpeciesCardInfo(findSpeciesByName(id)) };
@@ -208,23 +209,6 @@ function _getSpeciesCardInfo(def) {
     subtitle: ['Species', def.size, def.speed != null ? `${def.speed} ft.` : ''].filter(Boolean).join(' · '),
     description: def.traits.map(t => `- ${t.name}`).join('\n'),
   };
-}
-
-// A class or subclass feature, or a species trait, by id.
-function _findTagFeatureById(id) {
-  for (const c of getAllClasses()) {
-    const own = c.features.find(f => f.id === id);
-    if (own) return own;
-    for (const sc of c.subclasses ?? []) {
-      const sub = sc.features.find(f => f.id === id);
-      if (sub) return sub;
-    }
-  }
-  for (const s of getAllSpecies()) {
-    const trait = s.traits.find(t => t.id === id);
-    if (trait) return trait;
-  }
-  return null;
 }
 
 function _renderRefInfoCard({ title, subtitle, description }, x, y) {

@@ -10,6 +10,20 @@
 
 const PROF_TITLES = ['Not proficient', 'Proficient', 'Expertise'];
 
+// The typed inputs a `/stat` tag can add to, by the stat id tags.js names them.
+const SHEET_STAT_INPUTS = [
+  { stat: 'ac', path: 'ac' },
+  { stat: 'speed', path: 'speed' },
+  { stat: 'hp-max', path: 'hp.max' },
+];
+
+// The free-text proficiency fields, and the ref kind whose granted entries each lists.
+const SHEET_GRANTED_PROF_NOTES = [
+  { path: 'weaponProf', refKind: 'weapon' },
+  { path: 'toolProf', refKind: 'tool' },
+  { path: 'languages', refKind: 'language' },
+];
+
 // Total XP needed to reach each level (index 0 = level 1), from the 2024 rules.
 const XP_LEVEL_THRESHOLDS = [
   0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000,
@@ -46,6 +60,8 @@ function getDefaultSheetFields() {
     featureChoices: {},
     // Feats added by hand, [{ key, id }]; feats a feature grants live in featureChoices — see feats.js.
     feats: [],
+    // Item grants already given, { [effectKey]: true }, so one is never given twice — see effects.js.
+    grantLedger: {},
   };
 }
 
@@ -72,8 +88,9 @@ function _getSkillsOfAbility(abilityId) {
 
 // ─── DERIVATION ───
 
-// The live character's score for one ability (10 when unset).
-function getAbilityScore(id) { return state.character.abilities?.[id] ?? 10; }
+// The live character's score for one ability: the typed base plus what homebrew
+// tags add (effects.js). The score box edits only the base.
+function getAbilityScore(id) { return getEffectiveAbilityScore(state.character, id); }
 
 // The live character's modifier for one ability.
 function getAbilityModifier(id)   { return Math.floor((getAbilityScore(id) - 10) / 2); }
@@ -84,11 +101,17 @@ function getProficiencyBonus() {
   return 2 + Math.floor((level - 1) / 4);
 }
 
-// A skill's proficiency level: PROF_NONE, PROF_PROFICIENT or PROF_EXPERTISE.
-function getSkillProficiency(skillId) { return state.character.skillProf?.[skillId] ?? PROF_NONE; }
+// A skill's proficiency level: PROF_NONE, PROF_PROFICIENT or PROF_EXPERTISE,
+// the higher of the dot and what a tag grants.
+function getSkillProficiency(skillId) {
+  const typed = state.character.skillProf?.[skillId] ?? PROF_NONE;
+  return Math.max(typed, getEffectProficiency(state.character, 'skill', skillId).level);
+}
 
-// Whether the character is proficient in an ability's saving throw.
-function hasSaveProficiency(abilityId) { return !!state.character.saveProf?.[abilityId]; }
+// Whether the character is proficient in an ability's saving throw, by the dot or a tag.
+function hasSaveProficiency(abilityId) {
+  return !!state.character.saveProf?.[abilityId] || getEffectProficiency(state.character, 'save', abilityId).level > 0;
+}
 
 // A skill's total modifier; takes the SKILLS entry, not its id.
 function getSkillModifier(skill) {
@@ -101,11 +124,14 @@ function getSaveModifier(abilityId) {
 }
 
 function _getPassivePerception() {
-  return 10 + getSkillModifier(SKILLS.find(s => s.id === 'perception'));
+  const base = 10 + getSkillModifier(SKILLS.find(s => s.id === 'perception'));
+  return getStatBreakdown(state.character, 'passive-perception', base).total;
 }
 
 // The live character's initiative modifier.
-function getInitiativeBonus() { return getAbilityModifier('dex'); }
+function getInitiativeBonus() {
+  return getStatBreakdown(state.character, 'initiative', getAbilityModifier('dex')).total;
+}
 
 function _formatModifier(n) { return (n >= 0 ? '+' : '-') + Math.abs(n); }
 
@@ -120,6 +146,7 @@ function _buildCharacterSheet() {
 
   const abilBox = document.getElementById('sheet-abilities');
   ABILITIES.forEach(a => abilBox.appendChild(_buildAbilityGroup(a)));
+  _buildEffectReadouts();
 
   // The section layout is put together once too (sheet-layout.js).
   ensureSheetLayout();
@@ -153,9 +180,14 @@ function _buildAbilityGroup(a) {
 
   const scoreBox = document.createElement('label');
   scoreBox.className = 'ability-score-box';
+  scoreBox.id = `sheet-score-box-${a.id}`;
   const scoreCap = document.createElement('span');
   scoreCap.textContent = 'Score';
-  scoreBox.append(scoreCap, score);
+  // The score with tags applied, shown only when it differs from the typed base.
+  const total = document.createElement('span');
+  total.className = 'ability-total hidden';
+  total.id = `sheet-total-${a.id}`;
+  scoreBox.append(scoreCap, score, total);
 
   const head = document.createElement('div');
   head.className = 'ability-head';
@@ -218,6 +250,27 @@ function _buildProfRow({ dot, label, valueId, roll }) {
   return row;
 }
 
+// The spots that say what tags add: a total under each typed stat a `/stat`
+// can change, and a granted list under each free-text proficiency field.
+function _buildEffectReadouts() {
+  SHEET_STAT_INPUTS.forEach(({ stat, path }) => {
+    const input = document.querySelector(`#character-sheet [data-sheet="${path}"]`);
+    if (!input) return;
+    const total = document.createElement('span');
+    total.className = 'stat-effect-total hidden';
+    total.dataset.effectStat = stat;
+    input.after(total);
+  });
+  SHEET_GRANTED_PROF_NOTES.forEach(({ path, refKind }) => {
+    const field = document.querySelector(`#character-sheet [data-sheet="${path}"]`);
+    if (!field) return;
+    const note = document.createElement('span');
+    note.className = 'sheet-granted-note hidden';
+    note.dataset.grantedKind = refKind;
+    field.after(note);
+  });
+}
+
 // ─── RENDERING ───
 
 // Writes current values into the sheet. Called from `syncCharacterViewUI()`,
@@ -240,7 +293,7 @@ function renderCharacterSheet() {
       return;
     }
     el.disabled = readOnly;
-    if (kind === 'check') { el.checked = !!readSheetPath(el.dataset.sheet); return; }
+    if (kind === 'check') { _renderSheetCheck(el, readOnly); return; }
     if (el === document.activeElement) return; // being typed into
     const v = readSheetPath(el.dataset.sheet);
     el.value = v === null || v === undefined ? '' : v;
@@ -258,6 +311,7 @@ function renderCharacterSheet() {
   document.getElementById('sheet-prof-bonus').textContent = _formatModifier(getProficiencyBonus());
   document.getElementById('sheet-initiative').textContent = _formatModifier(getInitiativeBonus());
   document.getElementById('sheet-passive').textContent    = _getPassivePerception();
+  _renderEffectReadouts(c);
 
   // The identity block under the name — the readout of what the gear edits.
   _renderSheetIdentity(c);
@@ -395,14 +449,58 @@ function _applyXpDelta(sign) {
   deltaInput.focus();
 }
 
+// A dot shows the higher of what it holds and what a tag grants; a granted one
+// is marked and names its source. Clicking still cycles only the typed value.
 function _renderProfDot(el, kind) {
-  const level = kind === 'bool'
+  const typed = kind === 'bool'
     ? (readSheetPath(el.dataset.sheet) ? PROF_PROFICIENT : PROF_NONE)
     : (readSheetPath(el.dataset.sheet) || PROF_NONE);
+  const [group, id] = el.dataset.sheet.split('.');
+  const granted = getEffectProficiency(state.character, group === 'saveProf' ? 'save' : 'skill', id);
+  const level = Math.max(typed, granted.level);
   el.dataset.level = level;
-  el.title = kind === 'bool'
-    ? (level ? 'Proficient' : 'Not proficient')
-    : PROF_TITLES[level];
+  el.classList.toggle('granted', granted.level > 0);
+  const title = kind === 'bool' ? (level ? 'Proficient' : 'Not proficient') : PROF_TITLES[level];
+  el.title = granted.level > 0 ? `${title} · from ${granted.labels.join(', ')}` : title;
+}
+
+// A checkbox; an armor training a tag grants is checked, locked, and says why.
+function _renderSheetCheck(el, readOnly) {
+  const [group, id] = el.dataset.sheet.split('.');
+  const granted = group === 'armorTraining' ? getEffectProficiency(state.character, 'armor', id) : null;
+  const isGranted = !!granted?.level;
+  el.checked = isGranted || !!readSheetPath(el.dataset.sheet);
+  el.disabled = readOnly || isGranted;
+  const label = el.closest('label');
+  if (label) label.title = isGranted ? `From ${granted.labels.join(', ')}` : '';
+}
+
+// The totals tags make of the scores and typed stats, each hidden when it adds
+// nothing and listing every source on hover; then the granted proficiency lists.
+function _renderEffectReadouts(c) {
+  ABILITIES.forEach(a => {
+    const breakdown = getStatBreakdown(c, a.id, c.abilities?.[a.id] ?? 10);
+    const total = document.getElementById(`sheet-total-${a.id}`);
+    total.textContent = `→ ${breakdown.total}`;
+    total.classList.toggle('hidden', !breakdown.lines.length);
+    document.getElementById(`sheet-score-box-${a.id}`).title = breakdown.lines.length
+      ? [`Base ${breakdown.base}`, ...breakdown.lines].join('\n') : '';
+  });
+
+  document.querySelectorAll('#character-sheet [data-effect-stat]').forEach(el => {
+    const path = SHEET_STAT_INPUTS.find(s => s.stat === el.dataset.effectStat).path;
+    const breakdown = getStatBreakdown(c, el.dataset.effectStat, parseInt(readSheetPath(path), 10) || 0);
+    el.textContent = `→ ${breakdown.total}`;
+    el.title = [`Base ${breakdown.base}`, ...breakdown.lines].join('\n');
+    el.classList.toggle('hidden', !breakdown.lines.length);
+  });
+
+  document.querySelectorAll('#character-sheet [data-granted-kind]').forEach(el => {
+    const granted = getEffectProficiencies(c, el.dataset.grantedKind);
+    el.textContent = granted.length ? `Also: ${granted.map(g => g.name).join(', ')}` : '';
+    el.title = granted.map(g => `${g.name} · from ${g.labels.join(', ')}`).join('\n');
+    el.classList.toggle('hidden', !granted.length);
+  });
 }
 
 // Three pips a side, filled left to right.
@@ -507,6 +605,7 @@ function commitSheetEdit(path) {
     state.character.strength = state.character.abilities.str;
     markGridSizeDirty();
   }
+  syncTagItemGrants(); // a pick, or a level reached, may be owed an item
   updateWeightDisplay();
   if (path === 'level' || path === 'name') syncCharacterViewUI();
   renderCharacterSheet(); // the derived numbers move with almost everything

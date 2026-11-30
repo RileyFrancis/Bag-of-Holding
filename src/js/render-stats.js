@@ -5,7 +5,7 @@
 
 // Encumbrance from placement alone: 0 none, 1 below row Str, 2 below row 2×Str.
 function _getZoneEncumbranceLevel() {
-  const str = state.character.strength;
+  const str = getCarryingStrength();
   let status = 0; // 0 = none, 1 = enc, 2 = heavy
   Object.values(state.instances).forEach(inst => {
     if (inst.containerId) return; // skip items stored inside containers
@@ -27,7 +27,7 @@ function _getZoneEncumbranceLevel() {
 // weight-based encumbrance upward. The inventory's readout and the sheet's
 // Statuses section (statuses.js) both ask here, so they can never disagree.
 function getEncumbranceLevel() {
-  const str = state.character.strength;
+  const str = getCarryingStrength();
   const carried = Math.round(getTotalCarriedWeight() * 100) / 100;
   const zoneStatus = _getZoneEncumbranceLevel();
   if (carried > str * 30 || zoneStatus >= 2) return 2;
@@ -39,7 +39,7 @@ function getEncumbranceLevel() {
 // before Encumbered. Its hover card (CSS-shown, so no timer) lists what each
 // level costs and marks the one the character is at.
 function updateWeightDisplay() {
-  const str = state.character.strength;
+  const str = getCarryingStrength();
   const normal = str * 15;
   const carried = Math.round(getTotalCarriedWeight() * 100) / 100;
   const level = getEncumbranceLevel();

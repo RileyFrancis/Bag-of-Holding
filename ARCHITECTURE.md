@@ -41,6 +41,7 @@ tools/
   shape-editor.html     Standalone helper for drawing item shapes
   spell-editor.html     Standalone helper for authoring data/spells.json entries
   test-tags.js          node tools/test-tags.js: round trips, hostile input and type rules for tags.js
+  test-effects.js       node tools/test-effects.js: choices, nesting, stale picks and stat sums in effects.js
   test-markdown.html    Browser checks for markdown.js's sanitizer and the tag chips (open via serve.py)
   validate-items.py     Checks items.csv + magic-items.json (ids, bases, shapes, name clashes)
 ```
@@ -109,6 +110,8 @@ In load order.
 | `species-traits.js` | The species registry, and the sheet's Species Traits section |
 | `feature-choices.js` | Picks a feature, trait or feat asks for (options, Ability Score Improvement, a granted feat, a feat's +1), and their picker on the card |
 | `feats.js` | The feat registry, prerequisite checks, the sheet's Feats section, and the feat picker modal |
+| `effects.js` | What homebrew tags do to a character: the effects walk, stat totals, granted proficiencies, spells, feats and features, and item grants (see Homebrew tags) |
+| `tag-choices.js` | The picker a `/choice` tag becomes on an owned card, and making or undoing a pick |
 | `tags.js` | The homebrew tag language: parser, serializer, tag and ref registries, type checks, `@` and `/` search (see Homebrew tags) |
 | `tag-chips.js` | Tags and refs drawn as read-only chips for `markdown.js`, and the hover card a ref chip opens |
 | `markdown.js` | Markdown to HTML for the written sections, and the sanitizer |
@@ -174,7 +177,7 @@ that owns the element wins.
 
 ## The grid
 
-- 15 columns fixed (`GRID_COLS`), rows = `strength × 3` — three equal zones:
+- 15 columns fixed (`GRID_COLS`), rows = Strength × 3 (`getCarryingStrength()`, tags included) — three equal zones:
   normal carry, encumbered, heavily encumbered.
 - Cell size is 44px (`CELL`).
 - `state.grid` is the authoritative occupancy map. The placed-item `<div>`s are
@@ -414,8 +417,49 @@ so chips cloned out of the feature and spell description caches still work;
 those caches add `getHomebrewUsableKey()` to the key of any text with tags,
 since a chip shows its ref's current name.
 
-`homebrew-tags-plan.md` has the stages still to come (the effects engine, the
-editor, the preview).
+### Effects
+
+`effects.js` turns tags into what they do. `getCharacterEffects()` walks every
+source the character owns (species traits and class features at level, picked
+and hand-added feats, a homebrew background its free-text background names),
+resolves each `/choice` against the saved picks, and returns a flat list of
+`stat`, `prof` and `grant` effects, memoised on `getEffectsSignature()`. A
+granted feat or feature is walked as a source of its own, and a feat granting
+itself stops at once. A tag with any problem does nothing.
+
+**Effects are derived, never written into the save.** Losing a level, changing
+a pick, swapping species or disabling homebrew then undoes itself with no
+bookkeeping, and nothing drifts in `abilities`. The cost is that base and total
+are both visible: the score box edits the base, the total sits under it, and its
+hover lists every source. The built-in ASI and feat +1s predate this and still
+write into `abilities`.
+
+- **Keys.** A top-level tag is its card key plus its child index in the
+  description (`species:hb_x:0`), and option j of a choice adds `.j`. A choice
+  saves `{ picks, fp }` under its own key in `featureChoices`; `fp` hashes its
+  count and options, so editing the homebrew turns an old pick stale ("choose
+  again") rather than pointing it at another option. A tag-granted feat's card
+  key is `feat:<grant key>`, a feature's `grant:<grant key>`.
+- **Consumers.** Ability totals (Strength's sizes the pack, via
+  `getCarryingStrength()`), AC/Speed/HP max totals, initiative and passive
+  Perception; skill and save dots, armor training and weapon/tool/language
+  notes; a Granted group in the spell list (always prepared, not counted against
+  the class tables); granted feats in Feats, granted features in Class Features.
+- **Items** are real state, so they are the exception: `syncTagItemGrants()`
+  (owner's client only) drops each reached item grant into the stash once,
+  records its key in `character.grantLedger`, and stamps each instance with
+  `grantedBy`. Undoing the pick (`undoTagGrantsUnder()`) removes the instances
+  still carrying that key and clears the ledger; selling or dropping one is not
+  an undo, and the ledger stops it coming back. Losing the level does not take
+  an item back.
+
+`tag-choices.js` swaps an owned card's choice chips (marked with their path by
+`markdown.js`) for pickers; a picked option that is a choice opens its own
+picker beneath. Unmade, partial and stale choices join
+`getPendingFeatureChoiceKeys()`, so the reminder glow finds them.
+
+`homebrew-tags-plan.md` has the stages still to come (the editor, the preview,
+backgrounds).
 
 ## Theming
 

@@ -42,7 +42,7 @@ function _initApp() {
   loadFolders();     // Browse-list folders, stored per browser, not in the save file
   loadItemSort();    // Browse-list sort order, likewise per browser
   loadSlotConfig();  // migrate old config or apply defaults if layout not yet set
-  rebuildGrid();     // sizes grid from restored character.strength, places saved instances
+  rebuildGrid();     // sizes grid from the restored Strength, places saved instances
   renderItemList();
   renderEquipPanel();
   syncCharacterViewUI(); // character tabs; solo, that is the one own-tab

@@ -215,6 +215,8 @@ function syncCharacterViewUI() {
   // Arriving back at the inventory is where a Strength typed on the sheet
   // finally resizes the grid (the deferred resize in grid.js) — costs nothing
   // when nothing was edited.
+  // A level or species change reaches here, and may have reached an item grant.
+  syncTagItemGrants();
   if (!showSheet && !showSpells && !showMap) rebuildGridIfSizeDirty();
   if (showSheet) renderCharacterSheet();
   if (showSpells) renderSpellSheet();

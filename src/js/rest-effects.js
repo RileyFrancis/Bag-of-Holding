@@ -23,7 +23,8 @@ function applyShortRestRecovery() {
 function applyLongRestRecovery() {
   const c = state.character;
   const hp = c.hp ?? (c.hp = { current: 0, max: 0, temp: 0 });
-  if (hp.max > 0) hp.current = hp.max;
+  const max = getEffectiveHpMax(c);
+  if (max > 0) hp.current = max;
   hp.temp = 0;
   c.hitDice = { ...(c.hitDice ?? {}), spent: 0 };
   c.deathSaves = { successes: 0, failures: 0 };
@@ -52,8 +53,8 @@ function getHitDiceStatus() {
 // Whether the live character is already at full HP. An unset maximum (0)
 // never counts as full, so healing still works on a sheet without one.
 function isAtFullHp() {
-  const hp = state.character.hp ?? {};
-  return hp.max > 0 && (hp.current ?? 0) >= hp.max;
+  const max = getEffectiveHpMax(state.character);
+  return max > 0 && (state.character.hp?.current ?? 0) >= max;
 }
 
 // Rolls `count` Hit Dice as one roll at the table and heals by it: each die
@@ -77,7 +78,8 @@ function spendHitDice(count) {
   const c = state.character;
   const hp = c.hp ?? (c.hp = { current: 0, max: 0, temp: 0 });
   const before = hp.current ?? 0;
-  hp.current = hp.max > 0 ? Math.min(hp.max, before + healed) : before + healed;
+  const max = getEffectiveHpMax(c);
+  hp.current = max > 0 ? Math.min(max, before + healed) : before + healed;
   if (hp.current > 0) c.deathSaves = { successes: 0, failures: 0 };
   c.hitDice = { ...(c.hitDice ?? {}), spent: status.spent + n };
   commitSheetEdit('hp.current');

@@ -592,3 +592,29 @@
   opacity: 0.35;
 }
 
+
+/* ─── WHAT HOMEBREW TAGS ADD ─── */
+/* The score or stat with tags applied, under the typed base it starts from
+   (src/js/effects.js). Its title lists every source. */
+.ability-total,
+.stat-effect-total {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  cursor: help;
+}
+.stat-effect-total { font-size: 11px; }
+
+/* A proficiency a tag grants: a dotted ring outside the dot, whatever its level. */
+.prof-dot.granted { outline: 1px dotted var(--accent); outline-offset: 2px; }
+
+/* Granted weapons, tools or languages, under the field typed by hand. */
+.sheet-granted-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-dim);
+  cursor: help;
+}

@@ -59,28 +59,35 @@ const MD_TAG_SENTINEL_RE = /@@TAG([0-9]+)@@/g;
 // (`_restoreTagChips()`), built as DOM by tag-chips.js, never as markup.
 function renderMarkdownInto(el, src) {
   el.textContent = '';
-  const { text, tags } = _liftTagsOut(src);
+  const { text, tags, paths } = _liftTagsOut(src);
   const fragment = _convertMarkdownToFragment(text);
-  if (tags.length) _restoreTagChips(fragment, tags);
+  if (tags.length) _restoreTagChips(fragment, tags, paths);
   el.appendChild(fragment);
 }
 
-// `src` with each tag, ref or broken tag swapped for a sentinel, and the nodes
-// it stands for. The editors under tools/ load this file without tags.js.
+// `src` with each tag, ref or broken tag swapped for a sentinel, the nodes it
+// stands for, and each one's child index in the parsed doc (the path effects.js
+// keys a tag by). The editors under tools/ load this file without tags.js.
 function _liftTagsOut(src) {
   const raw = String(src ?? '');
-  if (typeof parseTagString !== 'function' || !hasTagSyntax(raw)) return { text: raw, tags: [] };
+  if (typeof parseTagString !== 'function' || !hasTagSyntax(raw)) return { text: raw, tags: [], paths: [] };
   const tags = [];
+  const paths = [];
   const text = parseTagString(raw).children
-    .map(node => (node.type === 'text' ? node.text : `@@TAG${tags.push(node) - 1}@@`))
+    .map((node, i) => {
+      if (node.type === 'text') return node.text;
+      paths.push(i);
+      return `@@TAG${tags.push(node) - 1}@@`;
+    })
     .join('');
-  return { text, tags };
+  return { text, tags, paths };
 }
 
-// Replaces each sentinel in the scrubbed fragment's text with its chip. Inside
-// code a tag shows as its own syntax; each sentinel is used once, so one typed
-// by hand cannot repeat another's chip.
-function _restoreTagChips(fragment, tags) {
+// Replaces each sentinel in the scrubbed fragment's text with its chip, marked
+// with its path so a card can swap a choice chip for its picker. Inside code a
+// tag shows as its own syntax; each sentinel is used once, so one typed by hand
+// cannot repeat another's chip.
+function _restoreTagChips(fragment, tags, paths) {
   const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
   const textNodes = [];
   while (walker.nextNode()) if (walker.currentNode.nodeValue.includes('@@TAG')) textNodes.push(walker.currentNode);
@@ -96,7 +103,10 @@ function _restoreTagChips(fragment, tags) {
       const tag = tags[n];
       if (!tag || used.has(n)) { pieces.append(match); return match; }
       used.add(n);
-      pieces.append(isInCode ? serializeTagNode(tag) : buildTagChip(tag));
+      if (isInCode) { pieces.append(serializeTagNode(tag)); return match; }
+      const chip = buildTagChip(tag);
+      if (chip.dataset) chip.dataset.tagPath = String(paths[n]);
+      pieces.append(chip);
       return match;
     });
     pieces.append(textNode.nodeValue.slice(last));

@@ -167,8 +167,8 @@ Consumers read that list:
 - **Items are the exception.** The inventory is real mutable state, so an item
   grant happens once, when the pick is made or the feature is first reached: the
   item drops into the stash, and `character.grantLedger[effectKey]` records that
-  it was given so it's never given twice. Undoing the pick offers to take it back
-  only if that instance is still untouched.
+  it was given so it's never given twice. Each instance carries `grantedBy`, and
+  undoing the pick removes the instances still carrying it.
 
 Why derived: losing a level, changing a pick, swapping a species, or disabling a
 homebrew folder all undo themselves with no Undo bookkeeping, and nothing in
@@ -468,8 +468,9 @@ signature. Keep it under 200 lines.
 1. **Derived or written-in stats?** Decided: derived (§2.5), with a hover listing
    every source. Built-in ASI and feat +1s move over in Stage 8 (one-time
    migration out of `abilities`); until then they stay write-through.
-2. **Item grants**: drop into the stash once when taken (recommended)? And on
-   Undo, take the item back only if it's untouched, or always leave it?
+2. **Item grants**: decided. Each granted instance carries `grantedBy` (its effect
+   key). Undoing the pick removes whatever instances still carry it; selling or
+   dropping the item is never an undo, and the ledger stops it being given again.
 3. **Should built-in content be converted to tags** (Stage 8), or keep
    the current detectors for built-ins and use tags only for homebrew?
 4. **Is "Show source" (the raw syntax) wanted**, or should the editor be

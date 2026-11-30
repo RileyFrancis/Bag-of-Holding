@@ -14,9 +14,11 @@ let nextInstanceNumber = 1;
 // Flags the grid for a resize on the next return to the inventory.
 function markGridSizeDirty() { isGridSizeDirty = true; }
 
-// Rebuilds the grid if a Strength edit left its size stale.
+// Rebuilds the grid if a Strength edit left its size stale. A tag can move
+// Strength with no edit to mark (a level reached, a pick synced in), so a grid
+// whose row count no longer matches counts as stale too.
 function rebuildGridIfSizeDirty() {
-  if (!isGridSizeDirty) return;
+  if (!isGridSizeDirty && state.grid.length === getGridRows()) return;
   rebuildGrid();   // clears the flag by way of initGrid()
 }
 

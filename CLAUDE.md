@@ -44,8 +44,8 @@ state.mode        'idle' | 'placing' | 'dragging'
 - `state.grid` is authoritative; placed-item `<div>`s are only visual, rebuilt by `renderAllItems()`.
 - **The grid can shrink under its items.** `rebuildGrid()` must unplace (clear `row`/`col`)
   whatever no longer fits, or the item stays invisibly clipped and still charged for weight.
-- A Strength edit resizes the grid only on return to the inventory (`markGridSizeDirty()` /
-  `rebuildGridIfSizeDirty()`), so a number box passing through 0 doesn't eject the pack.
+- Strength resizes the grid only on return to the inventory (`rebuildGridIfSizeDirty()`), so a box
+  passing through 0 doesn't eject the pack.
 - Read stack data through `getItemStackSize`/`isStackable`/`getItemUnitWeight` (`helpers.js`),
   never off the template; they also translate the old saves' `stackable`+`weightEach` pair.
 - **A variant is never a top-level Browse entry** (`renderItemList()` filters `variantOf`); a card
@@ -171,29 +171,29 @@ A GM with nobody picked has no character, so Shop is the whole left panel (`sync
 
 - Custom items are not copied into the homebrew tree; they are collected from every slot's `db` at
   render. Other kinds go through `addHomebrewEntry()`, saved in the shape their data file uses.
-- A folder's enable targets reach everything inside it. `getAllClasses()`/`getAllSpecies()`/
-  `getAllSpells()` signature gates **must include `getHomebrewUsableKey()`**, or a toggle won't
-  redraw.
-- `getCustomDb()` drops a `_homebrew` item **unless an instance still uses it**.
-- Party nodes count only while their uid is in the roster or is `meta.gmUid`.
+- A folder's enable targets reach everything inside it. Registry signature gates **must include
+  `getHomebrewUsableKey()`**, or a toggle won't redraw.
+- `getCustomDb()` drops a `_homebrew` item **unless an instance still uses it**. Party nodes count
+  only while their uid is in the roster or is `meta.gmUid`.
 - Tags: **parsing is total** (bad input is an `invalid` node, never a throw); **refs are kind-prefixed
   ids** (`@spell:mending`), never names; they render only via `markdown.js`, as DOM chips (`tag-chips.js`).
+- Tag effects (`effects.js`) are **derived, never saved**; their sections **must include
+  `getEffectsSignature()`**. Scores via `getAbilityScore()` (base + effects), never `abilities`.
+- Item grants are the exception: given once (`grantLedger`), each instance carrying `grantedBy`.
+  **Only undoing the pick removes them** (`undoTagGrantsUnder()`); selling one is not an undo.
 
 ### Folders and sorting
 
-`state.folderAssign` holds only overrides. Rules run in `DEFAULT_FOLDER_MATCH_ORDER`, not display
-order. Changing the default set means bumping `FOLDER_LAYOUT_VERSION` and teaching
-`_upgradeFolderLayout()` the step; it renames only folders still carrying their default name.
+`state.folderAssign` holds only overrides; rules run in `DEFAULT_FOLDER_MATCH_ORDER`. Changing the
+defaults means bumping `FOLDER_LAYOUT_VERSION` and teaching `_upgradeFolderLayout()` the step.
 
 ### Markdown
 
-**`markdown.js` is the only place that turns a string into markup, and its sanitizer is not
-optional**: synced sheets render in every member's browser, so a `<script>` in a backstory would
-run in the GM's signed-in session. `on*` attributes are dropped before the allowlist, and URLs are
-checked after invisible characters are stripped (`java&#9;script:`).
+**`markdown.js` is the only string-to-markup path; its sanitizer is not optional** (synced sheets render
+for everyone). `on*` attributes go before the allowlist; URLs are checked after invisibles are stripped.
 
 ### Theming
 
-- `_getCritColorSwaps()`/`_getCrowdedColorSwap()` re-point `--crit`/`--fumble`/`--pending`/`--spoiled`
-  when a custom colour is too close. Never override the `-main`/`-alt` tokens; they are what the check reads.
+- `_getCritColorSwaps()`/`_getCrowdedColorSwap()` re-point `--crit` and friends when a custom colour
+  is too close; never override the `-main`/`-alt` tokens they check.
 - **Any render path that inlines a palette colour must re-run from `_rerenderThemedContent()`.**

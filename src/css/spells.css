@@ -654,3 +654,11 @@
   font-weight: 600;
   color: var(--text);
 }
+
+/* ─── GRANTED SPELLS ─── */
+/* A spell a homebrew tag grants says where from (src/js/spells.js). */
+.spell-granted-by {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--accent);
+}

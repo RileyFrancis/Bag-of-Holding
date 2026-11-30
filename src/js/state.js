@@ -68,10 +68,16 @@ const state = {
 
 // ─── CONVENIENCE ACCESSORS ───────────────────────────────────────────────────
 
+// The Strength the pack is sized by: the score with homebrew tags applied
+// (effects.js), not the `strength` mirror, which holds only the typed base.
+function getCarryingStrength() {
+  return getEffectiveAbilityScore(state.character, 'str');
+}
+
 // Main inventory row count: three rows per point of Strength.
-function getGridRows() { return state.character.strength * 3; }
+function getGridRows() { return getCarryingStrength() * 3; }
 // Rows that carry no encumbrance: one per point of Strength.
-function getNormalRows() { return state.character.strength; }
+function getNormalRows() { return getCarryingStrength(); }
 
 // Returns the grid on screen: the open container's interior, or the main inventory.
 function getActiveGrid() {

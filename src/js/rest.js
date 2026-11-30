@@ -228,7 +228,7 @@ function _getHitDiceModel() {
   return {
     title: 'Short rest',
     text: 'Spend Hit Dice to heal? Each die heals its roll plus your Constitution modifier. Roll as many times as you like.',
-    sig: [hp.current, hp.max, status.left, n, healedText].join('|'),
+    sig: [hp.current, getEffectiveHpMax(state.character), status.left, n, healedText].join('|'),
     body: () => _buildHitDiceBody(status, hp, n, healedText),
     actions: [
       { label: 'Done', onClick: _closeHitDice },
@@ -242,7 +242,7 @@ function _buildHitDiceBody(status, hp, n, healedText) {
   const stats = document.createElement('div');
   stats.className = 'rest-prompt-stats';
   stats.append(
-    _buildRestStat('HP', `${hp.current ?? 0} / ${hp.max ?? 0}`),
+    _buildRestStat('HP', `${hp.current ?? 0} / ${getEffectiveHpMax(state.character)}`),
     _buildRestStat('Hit Dice', `${status.left} / ${status.max} d${status.faces}`),
   );
 

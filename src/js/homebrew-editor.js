@@ -6,8 +6,9 @@
 // One panel, two faces: the kind picker and the editor for the picked kind. Each
 // kind is a list of field specs (`HB_FORMS`) drawn by one form builder. A saved
 // entry is shaped like its data file (class `features` as in data/classes.json,
-// species `traits` as in data/species.json, spells as data/spells.json, items as
-// item templates), so the registries read it without translation. Saves go
+// species `traits` as in data/species.json, spells as data/spells.json, feats as
+// data/feats.json, items as item templates), so the registries read it without
+// translation. Saves go
 // through homebrew.js; nothing here touches `state.homebrew` itself.
 
 const HB_LEVELS = 20; // character levels a class progression spans
@@ -17,6 +18,7 @@ const HB_PICKER_BLURBS = {
   subclass:   'A path within a class, with its own level-by-level features',
   species:    'Size, speed, and the traits it grants',
   background: 'Ability scores, skills, a feat, and starting gear',
+  feat:       'Prerequisites, an ability score increase, and what it does',
   item:       'Gear, weapons, and wondrous things for the grid',
   spell:      'Level, school, casting details, and who can learn it',
 };
@@ -44,9 +46,10 @@ const HB_FORMS = {
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Chronomancer' },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
     { key: 'description', type: 'textarea', label: 'Description', rows: 3, placeholder: 'What this class is, in a paragraph. Markdown works.' },
-    { key: 'hitDie', type: 'select', label: 'Hit Die', half: true, options: ['d6', 'd8', 'd10', 'd12'], value: 'd8' },
+    { key: 'hitDie', type: 'select', label: 'Hit Die', half: true, options: HIT_DIE_SIZES, value: 'd8' },
+    // A caster with no slot table of its own borrows the standard one for its type (spells.js).
     { key: 'spellcasting', type: 'select', label: 'Spellcasting', half: true, value: 'none',
-      options: [['none', 'None'], ['full', 'Full caster'], ['half', 'Half caster'], ['third', 'Third caster'], ['pact', 'Pact Magic']] },
+      options: [['none', 'None'], ['full', 'Full caster'], ['half', 'Half caster'], ['pact', 'Pact Magic']] },
     { key: 'spellcastingAbility', type: 'select', label: 'Spellcasting Ability', half: true,
       options: () => _getHomebrewAbilityOptions(), value: 'int', showIf: v => v.spellcasting !== 'none' },
     { key: 'primaryAbility', type: 'checks', label: 'Primary Ability', options: () => _getHomebrewAbilityOptions() },
@@ -63,6 +66,9 @@ const HB_FORMS = {
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Path of the Storm' },
     { key: 'className', type: 'select', label: 'Class', half: true, options: () => _getHomebrewClassNames(), required: true },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
+    // A third caster adds a third of its class level to the Multiclass Spellcaster table.
+    { key: 'spellcasting', type: 'select', label: 'Spellcasting', half: true, value: 'none',
+      options: [['none', 'None'], ['third', 'Third caster']] },
     { key: 'description', type: 'textarea', label: 'Description', rows: 3 },
     { key: 'features', type: 'levels', label: 'Features by Level' },
   ],
@@ -87,6 +93,27 @@ const HB_FORMS = {
     { key: 'feat', type: 'text', label: 'Feat', half: true, placeholder: 'e.g. Alert' },
     { key: 'tools', type: 'text', label: 'Tool Proficiency', half: true, placeholder: "e.g. Navigator's Tools" },
     { key: 'equipment', type: 'textarea', label: 'Equipment', rows: 2, placeholder: 'Choose A or B: (A) … ; or (B) 50 GP' },
+  ],
+
+  feat: () => [
+    { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Storm Caller' },
+    { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
+    { key: 'category', type: 'select', label: 'Category', half: true, value: 'general',
+      options: () => FEAT_CATEGORIES.map(c => [c.id, c.label]) },
+    { key: 'reqLevel', type: 'number', label: 'Minimum Level', half: true, min: 0, placeholder: 'None' },
+    { key: 'description', type: 'textarea', label: 'Description', rows: 5, placeholder: 'What the feat does. Markdown works.' },
+    { key: 'repeatable', type: 'toggle', label: 'Can be taken more than once' },
+    { key: 'hasAbilityIncrease', type: 'toggle', label: 'Increases an ability score by 1' },
+    { key: 'increaseAbilities', type: 'checks', label: 'Which Abilities (none ticked means any)',
+      options: () => _getHomebrewAbilityOptions(), showIf: v => v.hasAbilityIncrease },
+    { key: 'increaseMax', type: 'number', label: 'To a Maximum Of', value: 20, min: 1, showIf: v => v.hasAbilityIncrease },
+    { key: 'reqAbilities', type: 'checks', label: 'Prerequisite: Ability Score (any one of)',
+      options: () => _getHomebrewAbilityOptions() },
+    { key: 'reqAbilityMin', type: 'number', label: 'Minimum Score', value: 13, min: 1, showIf: v => v.reqAbilities.length > 0 },
+    { key: 'reqArmor', type: 'select', label: 'Prerequisite: Armor Training', value: '',
+      options: () => [['', 'None'], ...Object.entries(FEAT_ARMOR_LABELS)] },
+    { key: 'reqSpellcasting', type: 'toggle', label: 'Prerequisite: Spellcasting or Pact Magic' },
+    { key: 'reqFightingStyle', type: 'toggle', label: 'Prerequisite: the Fighting Style feature' },
   ],
 
   item: () => [
@@ -127,7 +154,7 @@ const HB_FORMS = {
 
 // Entry ⇄ form values, where the two differ. An item is saved as a real item
 // template (the shape `state.db` holds), a spell gains the `components` string
-// the spell data carries.
+// the spell data carries, and a feat folds its prerequisite fields into `requires`.
 const HB_TO_ENTRY = {
   item(v) {
     const t = {
@@ -151,7 +178,49 @@ const HB_TO_ENTRY = {
     const parts = flags.map(f => (f === 'M' && v.material ? `M (${v.material})` : f));
     return { ...v, level: parseInt(v.level, 10) || 0, components: parts.join(', ') };
   },
+  // Only the keys data/feats.json uses: the flat prerequisite fields fold into
+  // `requires`, and the prerequisite text is written from them.
+  feat(v) {
+    const inAbilityOrder = ids => ABILITIES.map(a => a.id).filter(id => ids.includes(id));
+    const requires = {};
+    const level = parseInt(v.reqLevel, 10) || 0;
+    if (level > 0) requires.level = level;
+    if (v.reqAbilities.length) {
+      requires.abilities = inAbilityOrder(v.reqAbilities);
+      requires.abilityMin = parseInt(v.reqAbilityMin, 10) || 13;
+    }
+    if (v.reqArmor) requires.armor = v.reqArmor;
+    if (v.reqSpellcasting) requires.spellcasting = true;
+    if (v.reqFightingStyle) requires.fightingStyle = true;
+
+    const feat = { name: v.name, source: v.source || 'HB', category: v.category, description: v.description };
+    if (Object.keys(requires).length) {
+      feat.prerequisite = _getHomebrewFeatPrerequisiteText(requires);
+      feat.requires = requires;
+    }
+    if (v.repeatable) feat.repeatable = true;
+    if (v.hasAbilityIncrease) {
+      feat.abilityIncrease = { abilities: inAbilityOrder(v.increaseAbilities), max: parseInt(v.increaseMax, 10) || 20 };
+    }
+    return feat;
+  },
 };
+
+// "Level 4+, Strength or Dexterity 13+", worded the way data/feats.json words one.
+function _getHomebrewFeatPrerequisiteText(requires) {
+  const parts = [];
+  if (requires.level) parts.push(`Level ${requires.level}+`);
+  if (requires.abilities) {
+    const names = requires.abilities.map(id => ABILITIES.find(a => a.id === id)?.label ?? id);
+    const joined = names.length < 3 ? names.join(' or ')
+      : `${names.slice(0, -1).join(', ')}, or ${names[names.length - 1]}`;
+    parts.push(`${joined} ${requires.abilityMin}+`);
+  }
+  if (requires.armor) parts.push(`${FEAT_ARMOR_LABELS[requires.armor]} Training`);
+  if (requires.spellcasting) parts.push('Spellcasting or Pact Magic Feature');
+  if (requires.fightingStyle) parts.push('Fighting Style Feature');
+  return parts.join(', ');
+}
 
 const HB_FROM_ENTRY = {
   item(e) {
@@ -167,6 +236,22 @@ const HB_FROM_ENTRY = {
   },
   spell(e) {
     return { ...e, level: String(e.level ?? 0) };
+  },
+  feat(e) {
+    const req = e.requires ?? {};
+    return {
+      ...e,
+      reqLevel: req.level || '',
+      reqAbilities: req.abilities ?? [],
+      reqAbilityMin: req.abilityMin || 13,
+      reqArmor: req.armor ?? '',
+      reqSpellcasting: !!req.spellcasting,
+      reqFightingStyle: !!req.fightingStyle,
+      repeatable: !!e.repeatable,
+      hasAbilityIncrease: !!e.abilityIncrease,
+      increaseAbilities: e.abilityIncrease?.abilities ?? [],
+      increaseMax: e.abilityIncrease?.max ?? 20,
+    };
   },
 };
 

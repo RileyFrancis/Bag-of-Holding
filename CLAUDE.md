@@ -154,9 +154,9 @@ A GM with nobody picked has no character, so Shop is the whole left panel (`sync
 
 ### Spells
 
-- **Spell slots follow the Multiclass Spellcaster table**: half-casters floored by 2, Eldritch
-  Knight/Arcane Trickster by 3, **each class floored before summing**. It reads RAW `classLevels`,
-  not the registry-filtered list, because EK/AT have no spell-list data but still add slots.
+- **Spell slots follow the Multiclass Spellcaster table**, read off each class's registry
+  `spellcasting` (`third` is a subclass's): half floored by 2, third by 3, **each class floored
+  before summing**. It reads RAW `classLevels`, because a third caster has no spell list but adds slots.
 - **Pact Magic is never blended into that total** (`_getPactMagicSlots()`).
 - `character.spellSlotsUsed` stores slots **spent**, never slots left, so a level-up's new slot
   arrives fresh. It is in `_getSpellSheetSignature()` so a synced cast redraws for viewers.

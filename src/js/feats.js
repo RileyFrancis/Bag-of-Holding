@@ -42,13 +42,15 @@ function _loadDefaultFeats() {
     // made of HTML — the guard class-features.js uses.
     const body = xhr.responseText.trim();
     if (body.startsWith('<')) throw new Error('not JSON');
-    DEFAULT_FEATS = _sanitizeFeatList(JSON.parse(body).feats);
+    DEFAULT_FEATS = sanitizeFeatList(JSON.parse(body).feats);
   } catch (e) {
     DEFAULT_FEATS = []; // not fatal — the sheet is usable with no feats known
   }
 }
 
-function _sanitizeFeatList(raw) {
+// Cleans a raw feat list into the registry's shape, dropping entries with no id
+// or name. Shared with homebrew-share.js.
+function sanitizeFeatList(raw) {
   if (!Array.isArray(raw)) return [];
   const categoryIds = FEAT_CATEGORIES.map(c => c.id);
   return raw.map(f => {
@@ -95,9 +97,9 @@ _loadDefaultFeats();
 
 // ─── THE REGISTRY ───
 
-// Every feat the app knows.
+// Every usable feat: the defaults, then usable homebrew (homebrew-share.js).
 function getAllFeats() {
-  return DEFAULT_FEATS;
+  return getFeatsWithHomebrew(DEFAULT_FEATS);
 }
 
 // A feat by id, or null.
@@ -342,7 +344,8 @@ function _buildFeatPickerRow({ feat, problem }) {
 
   const meta = document.createElement('span');
   meta.className = 'feat-option-meta';
-  meta.textContent = [getFeatCategoryLabel(feat.category), feat.prerequisite, feat.isRepeatable ? 'Repeatable' : '']
+  meta.textContent = [getFeatCategoryLabel(feat.category), feat.prerequisite, feat.isRepeatable ? 'Repeatable' : '',
+    feat.homebrew ? 'Homebrew' : '']
     .filter(Boolean).join(' · ');
 
   const take = document.createElement('button');

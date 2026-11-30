@@ -143,10 +143,11 @@ Nesting is just `effect`/`option` fields holding tags: a `/stat` inside a
 it"), a `/grant` with an `@feat`. The type check rules out nonsense like a
 `/choice` in a `/stat` value field or an `@spell` in a `/prof`.
 
-### 2.5 Applying effects: derived, not written in (needs your call)
+### 2.5 Applying effects: derived, not written in (decided)
 
-**Recommendation: derive effects at render time from what the character owns,
-and never write them into the saved character.**
+**Decided: derive effects at render time from what the character owns, and
+never write them into the saved character.** Hovering an ability score lists
+every source modifying it.
 
 `getCharacterEffects(character)` walks every owned source (class features at
 level, subclass features, species traits, feats, background) and parses the tags
@@ -155,8 +156,9 @@ a flat list such as `{ source, kind: 'stat', stat: 'str', op: 'add', value: 1 }`
 Consumers read that list:
 
 - **Ability scores**: the box edits the **base** score; the sheet shows base +
-  effects, with the source on hover ("15 + 1 Actor"). Modifiers, saves and skills
-  follow from the total.
+  effects. Hovering the score lists the base and **every** source modifying it,
+  one line each ("Base 15 · +1 Actor · +2 Ability Score Improvement (Fighter 4)").
+  Modifiers, saves and skills follow from the total.
 - **Proficiencies** are OR'd into `skillProf`/`saveProf`/`armorTraining` for
   display, drawn as a locked dot with its source on hover.
 - **Spells** granted by a tag show up in the spell sheet as "Granted" (always
@@ -463,9 +465,9 @@ signature. Keep it under 200 lines.
 
 ## 6. Open questions for you
 
-1. **Derived or written-in stats?** Recommended: derived (§2.5), with the sheet
-   showing base + bonus. Should the built-in ASI and feat +1s move over too
-   (Stage 8), or stay write-through?
+1. **Derived or written-in stats?** Decided: derived (§2.5), with a hover listing
+   every source. Built-in ASI and feat +1s move over in Stage 8 (one-time
+   migration out of `abilities`); until then they stay write-through.
 2. **Item grants**: drop into the stash once when taken (recommended)? And on
    Undo, take the item back only if it's untouched, or always leave it?
 3. **Should built-in content be converted to tags** (Stage 8), or keep

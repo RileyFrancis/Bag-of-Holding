@@ -3,7 +3,7 @@
     "The species the app knows, and what each one hands out. Read by",
     "src/js/species-traits.js, which is the only file that may touch this.",
     "",
-    "A species is { id, name, traits[] }; a trait is",
+    "A species is { id, name, size, speed, traits[] }; a trait is",
     "{ id, level, name, description, unlocks?, options? }. `options` lists the",
     "picks a trait asks for in prose (\"Choose Drow, High Elf or Wood Elf\"); the",
     "sheet offers them as buttons and reminds the player until one is chosen.",
@@ -11,6 +11,9 @@
     "  id          stable, and never derived from position. A default item's id",
     "              is its CSV row number and that has bitten this project before",
     "              (see the coin purse) - so ids here are written, not counted.",
+    "  size        Tiny..Gargantuan, or \"Small or Medium\" (the player picks).",
+    "  speed       walking speed in feet. Character Setup copies size and speed",
+    "              onto the sheet when the species is picked.",
     "  level       optional, defaults to 1. Most species traits arrive at level",
     "              1; the few that scale (Draconic Flight, Large Form) say so.",
     "  unlocks     optional. Names one or more parts of the character sheet that",
@@ -38,6 +41,8 @@
     {
       "id": "aasimar",
       "name": "Aasimar",
+      "size": "Small or Medium",
+      "speed": 30,
       "traits": [
         {
           "id": "aasimar-celestial-resistance",
@@ -70,6 +75,8 @@
     {
       "id": "dragonborn",
       "name": "Dragonborn",
+      "size": "Medium",
+      "speed": 30,
       "traits": [
         {
           "id": "dragonborn-draconic-ancestry",
@@ -103,6 +110,8 @@
     {
       "id": "dwarf",
       "name": "Dwarf",
+      "size": "Medium",
+      "speed": 30,
       "traits": [
         {
           "id": "dwarf-darkvision",
@@ -129,6 +138,8 @@
     {
       "id": "elf",
       "name": "Elf",
+      "size": "Medium",
+      "speed": 30,
       "traits": [
         {
           "id": "elf-darkvision",
@@ -161,6 +172,8 @@
     {
       "id": "gnome",
       "name": "Gnome",
+      "size": "Small",
+      "speed": 30,
       "traits": [
         {
           "id": "gnome-darkvision",
@@ -183,6 +196,8 @@
     {
       "id": "goliath",
       "name": "Goliath",
+      "size": "Medium",
+      "speed": 35,
       "traits": [
         {
           "id": "goliath-giant-ancestry",
@@ -206,6 +221,8 @@
     {
       "id": "halfling",
       "name": "Halfling",
+      "size": "Small",
+      "speed": 30,
       "traits": [
         {
           "id": "halfling-brave",
@@ -232,6 +249,8 @@
     {
       "id": "human",
       "name": "Human",
+      "size": "Small or Medium",
+      "speed": 30,
       "traits": [
         {
           "id": "human-resourceful",
@@ -253,6 +272,8 @@
     {
       "id": "orc",
       "name": "Orc",
+      "size": "Medium",
+      "speed": 30,
       "traits": [
         {
           "id": "orc-adrenaline-rush",
@@ -274,6 +295,8 @@
     {
       "id": "tiefling",
       "name": "Tiefling",
+      "size": "Small or Medium",
+      "speed": 30,
       "traits": [
         {
           "id": "tiefling-darkvision",

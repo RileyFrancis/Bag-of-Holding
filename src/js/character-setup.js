@@ -6,7 +6,8 @@
 // One dialog, three jobs: the sheet's gear, a roster card's Edit, New Character.
 // It edits what describes a character — name, species, background, alignment, and
 // the classes they have taken levels in — never what the sheet owns (ability
-// scores, which all start at 10). `charModalTargetId` names the roster slot to
+// scores, which all start at 10), except the few fields a class or species
+// settles (`_getSetupFilledFields()`). `charModalTargetId` names the roster slot to
 // edit; null means the character on screen, which is not always one of yours (a
 // GM editing a player via the gear).
 
@@ -93,11 +94,45 @@ function _readCharModalFields(current) {
   };
 }
 
+// The sheet fields Setup fills from the registries when the first class or the
+// species changes: hit die and saves from the first class (a multiclass grants
+// no saves), size and speed from the species. Only on a change, so a hand edit
+// made afterwards sticks.
+function _getSetupFilledFields(current, fields) {
+  const base = current ?? getDefaultSheetFields();
+  const out = {};
+
+  // First class: swap the old class's saves for the new one's, and take its hit die.
+  const oldClass = current ? findClassByName(getClassEntries(current)[0]?.name) : null;
+  const newClass = findClassByName(fields.classLevels[0]?.name);
+  if (newClass && newClass.id !== oldClass?.id) {
+    if (newClass.hitDie) out.hitDice = { ...base.hitDice, die: newClass.hitDie };
+    const saveProf = { ...base.saveProf };
+    (oldClass?.savingThrows ?? []).forEach(a => { delete saveProf[a]; });
+    newClass.savingThrows.forEach(a => { saveProf[a] = true; });
+    out.saveProf = saveProf;
+  }
+
+  // Species: size and speed, unless the sheet holds something other than the
+  // blank default or the old species' value (a hand edit). "Small or Medium" is
+  // left for the player to pick.
+  const oldSpecies = current ? findSpeciesByName(current.race) : null;
+  const newSpecies = findSpeciesByName(fields.race);
+  if (newSpecies && newSpecies.id !== oldSpecies?.id) {
+    const defaults = getDefaultSheetFields();
+    const isUnedited = (key, oldValue) => base[key] === defaults[key] || (oldValue != null && base[key] === oldValue);
+    if (newSpecies.speed != null && isUnedited('speed', oldSpecies?.speed)) out.speed = newSpecies.speed;
+    if (SIZES.includes(newSpecies.size) && isUnedited('size', oldSpecies?.size)) out.size = newSpecies.size;
+  }
+  return out;
+}
+
 saveCharBtnEl.addEventListener('click', () => {
   if (_hasDuplicateCharClass()) return;
   const current = charModalIsNew ? null
     : (charModalTargetId ? state.characters[charModalTargetId]?.character : state.character);
   const fields = _readCharModalFields(current);
+  Object.assign(fields, _getSetupFilledFields(current, fields));
   _closeCharPicker();
   hideModal('character-modal');
 

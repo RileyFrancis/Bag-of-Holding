@@ -41,11 +41,12 @@ const _getHomebrewSkillOptions   = () => SKILLS.map(s => [s.id, s.label]);
 // ─── THE FORMS ─────────────────────────────────────────────────────────────
 // Field spec: { key, type, label, … }. `half: true` pairs a field with the next
 // half-width one in a two-column row. `showIf(values)` hides a field while false.
+// `tags: true` on a textarea makes it the tag editor (tag-editor.js).
 const HB_FORMS = {
   class: () => [
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Chronomancer' },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
-    { key: 'description', type: 'textarea', label: 'Description', rows: 3, placeholder: 'What this class is, in a paragraph. Markdown works.' },
+    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3, placeholder: 'What this class is, in a paragraph. Markdown works.' },
     { key: 'hitDie', type: 'select', label: 'Hit Die', half: true, options: HIT_DIE_SIZES, value: 'd8' },
     // A caster with no slot table of its own borrows the standard one for its type (spells.js).
     { key: 'spellcasting', type: 'select', label: 'Spellcasting', half: true, value: 'none',
@@ -69,7 +70,7 @@ const HB_FORMS = {
     // A third caster adds a third of its class level to the Multiclass Spellcaster table.
     { key: 'spellcasting', type: 'select', label: 'Spellcasting', half: true, value: 'none',
       options: [['none', 'None'], ['third', 'Third caster']] },
-    { key: 'description', type: 'textarea', label: 'Description', rows: 3 },
+    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3 },
     { key: 'features', type: 'levels', label: 'Features by Level' },
   ],
 
@@ -80,14 +81,14 @@ const HB_FORMS = {
     { key: 'size', type: 'select', label: 'Size', half: true, value: 'Medium',
       options: () => SIZES.concat('Small or Medium') },
     { key: 'speed', type: 'number', label: 'Speed (ft.)', half: true, value: 30, min: 0, step: 5 },
-    { key: 'description', type: 'textarea', label: 'Description', rows: 3 },
+    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3 },
     { key: 'traits', type: 'traits', label: 'Traits' },
   ],
 
   background: () => [
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Lighthouse Keeper' },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
-    { key: 'description', type: 'textarea', label: 'Description', rows: 3 },
+    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3 },
     { key: 'abilityScores', type: 'checks', label: 'Ability Scores', options: () => _getHomebrewAbilityOptions(), max: 3 },
     { key: 'skills', type: 'checks', label: 'Skill Proficiencies', options: () => _getHomebrewSkillOptions(), max: 2 },
     { key: 'feat', type: 'text', label: 'Feat', half: true, placeholder: 'e.g. Alert' },
@@ -101,7 +102,7 @@ const HB_FORMS = {
     { key: 'category', type: 'select', label: 'Category', half: true, value: 'general',
       options: () => FEAT_CATEGORIES.map(c => [c.id, c.label]) },
     { key: 'reqLevel', type: 'number', label: 'Minimum Level', half: true, min: 0, placeholder: 'None' },
-    { key: 'description', type: 'textarea', label: 'Description', rows: 5, placeholder: 'What the feat does. Markdown works.' },
+    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 5, placeholder: 'What the feat does. Markdown works.' },
     { key: 'repeatable', type: 'toggle', label: 'Can be taken more than once' },
     { key: 'hasAbilityIncrease', type: 'toggle', label: 'Increases an ability score by 1' },
     { key: 'increaseAbilities', type: 'checks', label: 'Which Abilities (none ticked means any)',
@@ -121,7 +122,7 @@ const HB_FORMS = {
     { key: 'rarity', type: 'select', label: 'Rarity', half: true, options: HB_RARITIES, value: 'common' },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
     { key: 'tags', type: 'text', label: 'Tags (comma separated)', half: true, placeholder: 'weapon, melee, …' },
-    { key: 'description', type: 'textarea', label: 'Description', rows: 3 },
+    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3 },
     { key: 'cost', type: 'cost', label: 'Cost' },
     { key: 'damage', type: 'text', label: 'Damage', half: true, placeholder: 'e.g. 1d8, 2d6+3' },
     { key: 'damageType', type: 'select', label: 'Damage Type', half: true,
@@ -146,7 +147,7 @@ const HB_FORMS = {
     { key: 'componentFlags', type: 'checks', label: 'Components', options: [['V', 'Verbal'], ['S', 'Somatic'], ['M', 'Material']], value: ['V', 'S'] },
     { key: 'material', type: 'text', label: 'Material', placeholder: 'e.g. a sliver of ice', showIf: v => v.componentFlags.includes('M') },
     { key: 'duration', type: 'text', label: 'Duration', half: true, value: 'Instantaneous' },
-    { key: 'description', type: 'textarea', label: 'Description', rows: 5,
+    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 5,
       placeholder: 'What the spell does. Markdown works — put upcasting under **_Using a Higher-Level Spell Slot._**' },
     { key: 'classes', type: 'checks', label: 'Spell Lists', options: () => _getHomebrewClassNames() },
   ],
@@ -381,7 +382,10 @@ function renderHomebrewForm() {
 }
 
 function _buildHomebrewFieldEl(f) {
-  const wrap = document.createElement(['text', 'number', 'textarea', 'select'].includes(f.type) ? 'label' : 'div');
+  // Not a <label> around the tag editor: a click anywhere in a label is passed
+  // to its first control, which there is the Show source button.
+  const isLabel = ['text', 'number', 'textarea', 'select'].includes(f.type) && !f.tags;
+  const wrap = document.createElement(isLabel ? 'label' : 'div');
   wrap.className = 'field hb-field hb-field-' + f.type;
   wrap.dataset.hbField = f.key;
 
@@ -410,6 +414,11 @@ function _buildHomebrewFieldEl(f) {
       break;
     }
     case 'textarea': {
+      if (f.tags) {
+        wrap.appendChild(createTagEditor({ value: v[f.key] ?? '', placeholder: f.placeholder ?? '',
+          rows: f.rows ?? 3, onChange: setValue }).el);
+        break;
+      }
       const ta = document.createElement('textarea');
       ta.rows = f.rows ?? 3;
       ta.placeholder = f.placeholder ?? '';
@@ -603,13 +612,14 @@ function _buildHomebrewPartEl(part, list, { onRemove, levelBox, subclassToggle }
   });
   head.appendChild(remove);
 
-  const desc = document.createElement('textarea');
-  desc.rows = 2;
-  desc.placeholder = 'What it does. Markdown works.';
-  desc.value = part.description ?? '';
-  desc.addEventListener('input', () => { part.description = desc.value; _markHomebrewFormTouched(); });
+  const desc = createTagEditor({
+    value: part.description ?? '',
+    placeholder: 'What it does. Markdown works; type / for a tag, @ to link something.',
+    rows: 2,
+    onChange: value => { part.description = value; _markHomebrewFormTouched(); },
+  });
 
-  card.append(head, desc);
+  card.append(head, desc.el);
 
   if (subclassToggle) {
     const label = document.createElement('label');

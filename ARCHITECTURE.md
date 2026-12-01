@@ -114,6 +114,9 @@ In load order.
 | `tag-choices.js` | The picker a `/choice` tag becomes on an owned card, and making or undoing a pick |
 | `tags.js` | The homebrew tag language: parser, serializer, tag and ref registries, type checks, `@` and `/` search (see Homebrew tags) |
 | `tag-chips.js` | Tags and refs drawn as read-only chips for `markdown.js`, and the hover card a ref chip opens |
+| `tag-menu.js` | The `/` and `@` typeahead the tag editor inserts from: one shared popup, filtered to what fits |
+| `tag-editor-chips.js` | A tag drawn as an editable chip in the tag editor: its fields, slots and lists |
+| `tag-editor.js` | The tag editor every homebrew description uses: prose plus chips, its caret, keys, undo, paste, Show source (see Homebrew tags) |
 | `markdown.js` | Markdown to HTML for the written sections, and the sanitizer |
 | `sheet-prose.js` | Backstory & Appearance: the editor/preview swap |
 | `statuses.js` | The status registry, and the sheet's Statuses section and its picker |
@@ -164,7 +167,8 @@ that owns the element wins.
 | `initiative.css` | The turn order panel over the board, and its group-roll dialog |
 | `equipment.css` | The equip rack, the left-panel tabs, the layout editor |
 | `shop.css` | The GM shop editor, the player shopfront, and their modals |
-| `tags.css` | Homebrew tag and ref chips in rendered text, and the ref hover card's subtitle |
+| `tags.css` | Homebrew tag and ref chips in rendered text, the ref hover card's subtitle, and a card's choice picker |
+| `tag-editor.css` | The homebrew tag editor: its surface, its editable chips, and the `/` and `@` menu |
 | `tooltip.css` | The hover tooltip |
 | `item-details.css` | The item details card, a larger hover card with no backdrop |
 | `stash.css` | The stash (items needing placement) and the container tabs |
@@ -458,8 +462,36 @@ write into `abilities`.
 picker beneath. Unmade, partial and stale choices join
 `getPendingFeatureChoiceKeys()`, so the reminder glow finds them.
 
-`homebrew-tags-plan.md` has the stages still to come (the editor, the preview,
-backgrounds).
+### The editor
+
+Every homebrew description field (and each feature or trait card's) is a tag
+editor (`tag-editor.js`), not a textarea: a `contenteditable` surface of prose
+text nodes and atomic chips (`contenteditable="false"`).
+
+- **The value is read back from the surface after every change** and serialized
+  with `serializeTagTree()`, so the editor cannot save a string the parser won't
+  read. Each chip maps to its tree node; a chip's controls write into that node
+  and redraw only that chip. Newlines are "
+" in text nodes under
+  `white-space: pre-wrap`, so Enter is intercepted rather than left to make
+  `<div>`s, and anything else the browser slips in is redrawn away.
+- **Fields inside a chip are real controls**, and a ref or tag field is a slot
+  that opens the menu with its own search box, filtered by the field's type
+  (`getTagNamesAcceptedBy()` / `getRefKindsAcceptedBy()`). Nested
+  `contenteditable`s were the alternative; slots keep the caret problems to one
+  surface. Tab walks the controls in DOM order, and Enter in a number goes back
+  to the prose after the chip.
+- **`/` and `@` open the menu only at a word start**, so "and/or" stays prose.
+- **Undo is the editor's own** stack of `{ value, caret }` snapshots (typing
+  coalesced): native undo breaks once code edits the DOM. The caret is a linear
+  offset, one per character and one per chip.
+- Paste is plain text, parsed (copied syntax comes back as chips); copy writes
+  the syntax. Show source swaps in a textarea of the raw string.
+- A homebrew field is a `.field`, whose label rule styles every span in it, so
+  `tag-editor.css` resets spans inside the editor; and the field is a `<div>`,
+  not a `<label>`, which would pass every click to its first button.
+
+`homebrew-tags-plan.md` has the stages still to come (the preview, backgrounds).
 
 ## Theming
 

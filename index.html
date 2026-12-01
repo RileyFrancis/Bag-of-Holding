@@ -90,6 +90,7 @@
   <link rel="stylesheet" href="src/css/shop.css">
   <link rel="stylesheet" href="src/css/tooltip.css">
   <link rel="stylesheet" href="src/css/tags.css">
+  <link rel="stylesheet" href="src/css/tag-editor.css">
   <link rel="stylesheet" href="src/css/item-details.css">
   <link rel="stylesheet" href="src/css/stash.css">
   <link rel="stylesheet" href="src/css/coins.css">
@@ -2035,6 +2036,12 @@
 <!-- The chips markdown.js puts back in place of each tag, and the hover card a
      ref chip opens. One delegated listener at load; the rest runs at render. -->
 <script src="src/js/tag-chips.js"></script>
+<!-- The homebrew tag editor: the / and @ menu, its editable chips, then the
+     editor itself. The menu builds its popup and registers its Escape layer at
+     load; the rest is functions, called when the homebrew form opens. -->
+<script src="src/js/tag-menu.js"></script>
+<script src="src/js/tag-editor-chips.js"></script>
+<script src="src/js/tag-editor.js"></script>
 <!-- Before class-features.js, which reads MD_LIST_RE while parsing
      data/classes.json — and that parse happens at load time, not at render.
      markdown.js itself declares only functions and constants, so it is safe

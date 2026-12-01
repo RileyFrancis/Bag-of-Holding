@@ -405,6 +405,11 @@ Start this stage with a 1-day spike, a throwaway page under `tools/`, to prove
 caret behaviour around atomic chips in Chrome and Firefox before committing to
 the architecture. That's the riskiest part of the whole plan.
 
+Status: built. The spike ran in Chromium (headless Edge): the caret goes
+between adjacent chips, before a leading chip and after a trailing one, and
+arrow keys step over one chip at a time; Enter had to be intercepted. The
+keyboard round trip above passes there. Firefox is still untested.
+
 ### Stage 6: The preview pane
 
 The two-column layout, the live preview per kind, Try it against a sample

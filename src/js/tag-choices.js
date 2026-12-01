@@ -15,22 +15,26 @@
 
 // Swaps each top-level choice chip in a rendered description for its picker.
 // `description` is the string `desc` was rendered from; `cardKey` the card's key.
-function mountTagChoicePickers(desc, description, cardKey) {
+// The homebrew preview passes `getChoice` and `readOnly` to picker against its
+// own sample character; by default it is the live one.
+function mountTagChoicePickers(desc, description, cardKey, {
+  getChoice = key => getTagChoiceState(state.character, key),
+  readOnly = isReadOnly(),
+} = {}) {
   const chips = desc.querySelectorAll('.tag-choice[data-tag-path]');
   if (!chips.length) return;
   const doc = getParsedTagDoc(description);
-  const readOnly = isReadOnly();
   chips.forEach(chip => {
     const node = doc.children[Number(chip.dataset.tagPath)];
     const key = `${cardKey}:${chip.dataset.tagPath}`;
-    const choice = getTagChoiceState(state.character, key);
+    const choice = getChoice(key);
     // A half-built choice does nothing (effects.js), so it keeps its marked chip.
     if (!choice || node?.type !== 'tag' || node.name !== 'choice') return;
-    chip.replaceWith(_buildTagChoicePicker(node, choice, readOnly));
+    chip.replaceWith(_buildTagChoicePicker(node, choice, readOnly, getChoice));
   });
 }
 
-function _buildTagChoicePicker(node, choice, readOnly) {
+function _buildTagChoicePicker(node, choice, readOnly, getChoice) {
   const picker = _createChoiceSpan('tag-choice-picker');
   picker.dataset.choiceKey = choice.key;
   picker.dataset.status = choice.status;
@@ -66,10 +70,10 @@ function _buildTagChoicePicker(node, choice, readOnly) {
   choice.picks.forEach(j => {
     const option = options[j];
     if (option.type !== 'tag' || option.name !== 'choice') return;
-    const nested = getTagChoiceState(state.character, `${choice.key}.${j}`);
+    const nested = getChoice(`${choice.key}.${j}`);
     if (!nested) return;
     const box = _createChoiceSpan('tag-choice-nested');
-    box.appendChild(_buildTagChoicePicker(option, nested, readOnly));
+    box.appendChild(_buildTagChoicePicker(option, nested, readOnly, getChoice));
     picker.appendChild(box);
   });
   return picker;
@@ -91,36 +95,44 @@ function _createChoiceSpan(className) {
 
 // ─── MAKING A PICK ───
 
+// What clicking option `index` does to a choice: { picks, undone }, `undone`
+// being the options leaving the set (whose grants must be taken back), or null
+// when the click does nothing (a full set of several). `savedPicks` is what is
+// stored now, which for a stale choice is every pick to drop. Shared with
+// homebrew-preview.js.
+function getNextTagChoicePicks(choice, savedPicks, index) {
+  // A stale pick answered a different list, so it all goes before starting over.
+  const undone = choice.status === 'stale' && Array.isArray(savedPicks)
+    ? savedPicks.filter(j => Number.isInteger(j)) : [];
+  let picks = choice.status === 'stale' ? [] : choice.picks.slice();
+
+  if (picks.includes(index)) {
+    picks = picks.filter(j => j !== index);
+    undone.push(index);
+  } else if (picks.length < choice.count) {
+    picks.push(index);
+  } else if (choice.count === 1) {
+    undone.push(picks[0]);
+    picks = [index];
+  } else {
+    return null;
+  }
+  return { picks: picks.sort((a, b) => a - b), undone };
+}
+
 // Picks or un-picks option `index` of the choice at `key`, undoing whatever an
 // option leaving the set had granted, then commits.
 function _toggleTagChoicePick(key, index) {
   const choice = getTagChoiceState(state.character, key);
   if (!choice || isReadOnly()) return;
+  const next = getNextTagChoicePicks(choice, state.character.featureChoices?.[key]?.picks, index);
+  if (!next) return;
   let touchesStrength = false;
-  const undo = j => { touchesStrength = undoTagGrantsUnder(`${key}.${j}`) || touchesStrength; };
-
-  // A stale pick answered a different list; what it granted goes before starting over.
-  let picks = choice.picks.slice();
-  if (choice.status === 'stale') {
-    const old = state.character.featureChoices?.[key]?.picks;
-    if (Array.isArray(old)) old.forEach(j => { if (Number.isInteger(j)) undo(j); });
-    picks = [];
-  }
-
-  if (picks.includes(index)) {
-    picks = picks.filter(j => j !== index);
-    undo(index);
-  } else if (picks.length < choice.count) {
-    picks.push(index);
-  } else if (choice.count === 1) {
-    undo(picks[0]);
-    picks = [index];
-  } else {
-    return;
-  }
+  next.undone.forEach(j => { touchesStrength = undoTagGrantsUnder(`${key}.${j}`) || touchesStrength; });
+  const { picks } = next;
 
   const choices = { ...(state.character.featureChoices ?? {}) };
-  if (picks.length) choices[key] = { picks: picks.sort((a, b) => a - b), fp: choice.fp };
+  if (picks.length) choices[key] = { picks, fp: choice.fp };
   else delete choices[key];
   state.character.featureChoices = choices;
   commitSheetEdit(touchesStrength ? 'abilities.str' : 'featureChoices');

@@ -292,6 +292,7 @@ function openHomebrewEntry(id) {
 
 function _showHomebrewPicker() {
   hbEdit = null;
+  resetHomebrewPreview();
   hbModalEl.querySelector('.modal-box').classList.remove('editing');
   hbPickerEl.classList.remove('hidden');
   hbEditorEl.classList.add('hidden');
@@ -318,6 +319,7 @@ function _showHomebrewEditor(kind, entry = null) {
   hbModalEl.querySelector('.modal-box').classList.add('editing');
   hbPickerEl.classList.add('hidden');
   hbEditorEl.classList.remove('hidden');
+  resetHomebrewPreview(); // a fresh sample character for each entry
   renderHomebrewForm();
   hbFormEl.scrollTop = 0;
   hbModalEl.querySelector('.modal-box').scrollTop = 0;
@@ -349,8 +351,8 @@ function _getHomebrewFieldOptions(f) {
   return raw.map(o => (Array.isArray(o) ? o : [o, o]));
 }
 
-// Any edit: remember there is something to lose, and re-check which fields
-// are shown (a toggle can reveal or hide others).
+// Any edit: remember there is something to lose, re-check which fields are
+// shown (a toggle can reveal or hide others), and refresh the preview.
 function _markHomebrewFormTouched() {
   if (!hbEdit) return;
   hbEdit.dirty = true;
@@ -358,6 +360,25 @@ function _markHomebrewFormTouched() {
     const f = hbEdit.fields.find(x => x.key === el.dataset.hbField);
     el.classList.toggle('hidden', !!(f?.showIf && !f.showIf(hbEdit.values)));
   });
+  scheduleHomebrewPreview();
+}
+
+// The entry being edited, for the preview: { kind, entryId, values, entry },
+// `entry` shaped as it would be saved. Null on the kind picker. Read-only.
+function getHomebrewDraft() {
+  if (!hbEdit) return null;
+  const values = _cloneHomebrewValue(hbEdit.values);
+  const entry = (HB_TO_ENTRY[hbEdit.kind] ?? (v => v))({ ...values, name: String(values.name ?? '').trim() });
+  return { kind: hbEdit.kind, entryId: hbEdit.entryId, values: hbEdit.values, entry };
+}
+
+// The form's tag editor for a description field, or for the feature or trait
+// with this part id; null when it is not drawn. The preview's problems jump here.
+function getHomebrewTagEditorEl(fieldKey, partId = null) {
+  const scope = partId
+    ? hbFormEl.querySelector(`.hb-part[data-part-id="${CSS.escape(partId)}"]`)
+    : hbFormEl.querySelector(`[data-hb-field="${CSS.escape(fieldKey)}"]`);
+  return scope?.querySelector('.tag-editor') ?? null;
 }
 
 // ─── THE FORM BUILDER ──────────────────────────────────────────────────────
@@ -569,6 +590,7 @@ function _createHomebrewPartId(prefix) {
 function _buildHomebrewPartEl(part, list, { onRemove, levelBox, subclassToggle }) {
   const card = document.createElement('div');
   card.className = 'hb-part';
+  card.dataset.partId = part.id ?? '';
 
   const head = document.createElement('div');
   head.className = 'hb-part-head';

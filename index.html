@@ -1379,7 +1379,31 @@
     </section>
     <section id="homebrew-editor" class="hidden">
       <h2 id="homebrew-editor-title">New Homebrew</h2>
-      <div id="homebrew-form"><!-- rendered by renderHomebrewForm() --></div>
+      <!-- Shown only when the dialog is too narrow for both columns. -->
+      <div id="homebrew-view-toggle" class="hb-view-toggle" role="tablist">
+        <button type="button" class="hb-view-btn active" data-hb-view="form" role="tab" aria-selected="true">Form</button>
+        <button type="button" class="hb-view-btn" data-hb-view="preview" role="tab" aria-selected="false">Preview</button>
+      </div>
+      <div id="homebrew-edit-body" class="hb-edit-body">
+        <div id="homebrew-form"><!-- rendered by renderHomebrewForm() --></div>
+        <!-- The entry as the app will show it, on a parchment slip like Character
+             Setup's option picker; drawn by homebrew-preview.js. -->
+        <aside id="homebrew-preview" class="hb-preview" aria-label="Preview">
+          <div class="hb-preview-scroll">
+            <div class="hb-preview-head">
+              <span class="hb-preview-title">Preview</span>
+              <label id="homebrew-preview-level" class="hb-preview-level hidden">
+                <span id="homebrew-preview-level-text">Level 1</span>
+                <input id="homebrew-preview-level-input" type="range" min="1" max="20" value="1"
+                       aria-label="Sample character level">
+              </label>
+            </div>
+            <div id="homebrew-preview-content"></div>
+            <div id="homebrew-preview-try" class="hb-preview-section hidden"></div>
+            <div id="homebrew-preview-problems" class="hb-preview-section hidden"></div>
+          </div>
+        </aside>
+      </div>
       <div class="modal-footer">
         <button id="homebrew-back-btn" class="btn-sm" data-escape="back">&larr; Back</button>
         <button id="homebrew-delete-btn" class="btn-sm danger hidden">Delete</button>
@@ -2024,6 +2048,9 @@
      and collects custom items from the roster's slots. -->
 <script src="src/js/homebrew.js"></script>
 <script src="src/js/homebrew-editor.js"></script>
+<!-- The New Homebrew panel's live preview. Wires its own controls at load; the
+     rest runs as the form is edited, reading registries that load later. -->
+<script src="src/js/homebrew-preview.js"></script>
 <script src="src/js/homebrew-share.js"></script>
 <!-- After campaigns.js: the URL is written from which screen, character and
      campaign are on show. Only its popstate listener runs at load. -->

@@ -324,6 +324,138 @@
   #homebrew-form .form-two-col { grid-template-columns: 1fr; }
 }
 
+/* ─── THE PREVIEW ────────────────────────────────────────── */
+/* The editor face widens to two columns: the form, and on the right the entry
+   as the app will show it (src/js/homebrew-preview.js), on a parchment slip
+   made the same way as Character Setup's option picker. */
+.modal-box.homebrew-box.editing { width: 1220px; max-width: 96vw; }
+
+.hb-edit-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 26px;
+}
+
+.hb-preview {
+  position: relative;
+  isolation: isolate; /* keeps the paper behind the content, not behind the dialog */
+  display: flex;
+  min-height: 0;
+  margin: 6px 8px 16px 0;
+}
+/* The paper is a layer of its own so the tear does not displace the text. */
+.hb-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--paper-veil), var(--paper-veil)),
+    var(--paper-tile);
+  background-size: auto, var(--paper-tile-w) auto;
+  box-shadow: inset 0 0 18px 4px var(--paper-edge);
+  filter: url(#paper-fray-small) drop-shadow(0 4px 10px var(--paper-cast));
+}
+.hb-preview-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px 20px;
+  scrollbar-width: thin;
+}
+
+.hb-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.hb-preview-title,
+.hb-preview-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.hb-preview-level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.hb-preview-level input { width: 120px; padding: 0; box-shadow: none; background: none; border: none; accent-color: var(--accent); }
+
+.hb-preview-name-row { margin-bottom: 8px; }
+.hb-preview-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--accent);
+}
+.hb-preview-facts { margin-top: 2px; font-size: 12px; font-style: italic; color: var(--text-dim); }
+.hb-preview-desc { margin: 6px 0 12px; font-size: 13px; }
+
+.hb-preview-cards { display: flex; flex-direction: column; gap: 10px; }
+/* On the paper the cards let a little of it through, and nothing folds here. */
+.hb-preview .feature-card { background: color-mix(in srgb, var(--panel) 78%, transparent); cursor: default; }
+.hb-preview .spell-card { background: color-mix(in srgb, var(--panel) 78%, transparent); }
+.hb-preview-shape { margin: 4px 0 10px; }
+
+/* Try it, and the problems: ruled off under the entry. */
+.hb-preview-section {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.hb-preview-section-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.hb-preview-section-note { font-size: 11px; font-style: italic; color: var(--text-dim); }
+.hb-preview-reset { margin-left: auto; font-size: 11px; padding: 2px 8px; }
+
+.hb-preview-try-list { margin: 0; padding-left: 18px; font-size: 13px; }
+.hb-preview-try-list li { margin: 2px 0; }
+.hb-preview-try-list li.quiet { list-style: none; margin-left: -18px; font-style: italic; color: var(--text-dim); }
+
+.hb-preview-problem {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 5px 8px;
+  font-size: 12px;
+  text-align: left;
+  color: var(--text);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  border-left: 3px solid var(--danger);
+  border-radius: 2px;
+}
+.hb-preview-problem:hover { background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.hb-preview-problem-where { display: block; font-size: 10px; font-weight: 700; color: var(--danger); }
+
+/* The Form / Preview switch, for a dialog too narrow for both columns. */
+.hb-view-toggle { display: none; gap: 4px; margin-bottom: 8px; }
+.hb-view-btn {
+  padding: 4px 14px;
+  font-size: 12px;
+  color: var(--text-dim);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+}
+.hb-view-btn.active { color: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 1000px) {
+  .hb-edit-body { grid-template-columns: minmax(0, 1fr); }
+  .hb-view-toggle { display: flex; }
+  .hb-edit-body.show-preview #homebrew-form,
+  .hb-edit-body:not(.show-preview) .hb-preview { display: none; }
+}
+
 /* ─── WHO IT IS ENABLED FOR ──────────────────────────────── */
 /* Chips on a tree row: a campaign's filled (the whole table), a character's
    outlined (one person), one inherited from a folder above dimmed. */

@@ -955,7 +955,9 @@ function createSchoolIcon(school) {
   return el;
 }
 
-function _createSpellCard(spell) {
+// One spell as a card: name, school, casting details and its description.
+// Shared with homebrew-preview.js, which draws a spell being written.
+function buildSpellCard(spell) {
   const card = document.createElement('article');
   card.className = 'spell-card';
 
@@ -1159,10 +1161,10 @@ function _postCastToChat(spell, opt) {
   }).catch(() => { /* the slot is spent either way */ });
 }
 
-// A Spells Known card, made castable. The hover card draws `_createSpellCard()`
+// A Spells Known card, made castable. The hover card draws `buildSpellCard()`
 // too, and must not be castable.
 function _createCastableSpellCard(spell, readOnly) {
-  const card = _createSpellCard(spell);
+  const card = buildSpellCard(spell);
   card.dataset.spellId = spell.id;
   if (readOnly) return card;
   card.classList.add('castable');
@@ -1340,7 +1342,7 @@ registerEscapeLayer(ESCAPE_TIER.POPUP, () => !spellHoverEl.classList.contains('h
 
 // Fills the hover card with a spell's full card plus its level, school and classes.
 function _fillSpellHoverCard(spell) {
-  const card = _createSpellCard(spell);
+  const card = buildSpellCard(spell);
   const line = document.createElement('div');
   line.className = 'spell-hover-level';
   line.textContent = [

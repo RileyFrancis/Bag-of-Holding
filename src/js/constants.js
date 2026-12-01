@@ -67,6 +67,7 @@ const SKILLS = [
 
 // Three-state, not a checkbox — 2024 keeps expertise.
 const PROF_NONE = 0, PROF_PROFICIENT = 1, PROF_EXPERTISE = 2;
+const ABILITY_SCORE_MAX = 30; // the highest an ability score goes, tags included
 
 const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
 

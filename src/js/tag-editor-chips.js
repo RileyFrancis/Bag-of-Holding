@@ -137,7 +137,7 @@ function _buildEditorSelect(node, field, ctx, path, options) {
   select.dataset.focusKey = path.join('.');
   const current = node.fields[field.name]?.value;
   const known = options.some(([v]) => v === current);
-  if (!field.isRequired || !known) select.appendChild(_createEditorOption('', field.isRequired ? `${field.name}…` : `no ${field.name}`));
+  if (!field.isRequired || !known) select.appendChild(_createEditorOption('', `${field.name}…`));
   // A value the list doesn't have (typed by hand) stays shown rather than silently changing.
   if (current !== undefined && !known) select.appendChild(_createEditorOption(String(current), String(current)));
   options.forEach(([value, text]) => select.appendChild(_createEditorOption(value, text)));

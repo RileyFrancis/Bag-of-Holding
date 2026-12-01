@@ -24,7 +24,6 @@
 
 const EFFECT_MAX_SOURCES = 200; // sources walked per character, granted ones included
 const EFFECT_MEMO_SIZE = 4;     // characters remembered (yours, plus whoever is on screen)
-const ABILITY_SCORE_MAX = 30;
 
 // Card key prefixes a granted feat or feature adds in front of its grant key.
 const GRANTED_CARD_PREFIX_RE = /^(?:feat|grant):/;

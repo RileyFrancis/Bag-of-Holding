@@ -103,6 +103,7 @@ In load order.
 | `campaigns.js` | Campaigns: the bookmark model, entering and leaving, the home section |
 | `homebrew.js` | The account's homebrew: its store, the home screen's file tree, drag-to-refile |
 | `homebrew-editor.js` | The New Homebrew panel: the kind picker, and each kind's form |
+| `homebrew-preview.js` | The panel's live preview: the entry as the app shows it, Try it on a sample character, the problems list |
 | `homebrew-share.js` | Enabling homebrew for characters/campaigns, what is usable now, the party node |
 | `router.js` | The address bar: `home` / `character#<id>` / `campaign#<code>`, Back/Forward |
 | `character-sheet.js` | Page one of the 2024 sheet: abilities, skills, combat stats |
@@ -158,7 +159,7 @@ that owns the element wins.
 | `statuses.css` | The Statuses section's chips, and the picker that adds them |
 | `party.css` | Party header badge, sidebar Party tab, party modal, kick |
 | `campaigns.css` | The home screen's Campaigns section, its cards, and the campaign modal |
-| `homebrew.css` | The home screen's Homebrew section, its file tree, and the New Homebrew panel |
+| `homebrew.css` | The home screen's Homebrew section, its file tree, and the New Homebrew panel and its preview |
 | `chat.css` | The sidebar's Chat pane, its messages and composer, and a roll said in it |
 | `dice.css` | The flying number, the corner stack, the wheel, the hover card, the dice dock |
 | `rest.css` | The rest buttons under the dice button, the short rest tray, the rest prompt card |
@@ -491,7 +492,28 @@ text nodes and atomic chips (`contenteditable="false"`).
   `tag-editor.css` resets spans inside the editor; and the field is a `<div>`,
   not a `<label>`, which would pass every click to its first button.
 
-`homebrew-tags-plan.md` has the stages still to come (the preview, backgrounds).
+### The preview
+
+The New Homebrew panel is two columns: the form, and a parchment slip
+(`homebrew-preview.js`, the same paper as Character Setup's option picker)
+showing the entry the way the app will. It redraws a beat after each edit from
+`getHomebrewDraft()` with the sheet's own builders: `buildFeatureCard()` for a
+class, subclass, species, feat or background, `buildSpellCard()` for a spell, a
+small details card for an item. Under ~1000px it stacks behind a Form/Preview
+switch.
+
+- **Try it never touches `state.character`.** It walks the draft's cards with
+  `collectTagEffects()` against a sample character (scores of 10, the slider's
+  level) whose picks live in the preview. Its cards use the card scope
+  `preview`, and `buildFeatureCard(row, { preview: { getChoice } })` points
+  their pickers at that walk instead of the sheet; the click handler is the
+  preview's own, sharing `getNextTagChoicePicks()` with the sheet's.
+- **Problems** are every broken tag, `getTagProblems()` message and ref that
+  doesn't resolve, in every tag field. Each remembers which chip it is (its
+  ordinal among the field's chips), so clicking it scrolls the form there,
+  flashes the chip and focuses its first unfilled field.
+
+`homebrew-tags-plan.md` has the stage still to come (backgrounds).
 
 ## Theming
 

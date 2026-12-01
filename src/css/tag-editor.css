@@ -110,7 +110,7 @@
   line-height: 1.4;
   box-shadow: none;
 }
-.te-chip input.te-num { width: 5ch; text-align: center; }
+.te-chip input.te-num { width: 6.5ch; text-align: center; }
 .te-chip select.te-select { width: auto; max-width: 14em; }
 
 /* An empty required field: dashed until filled. */
@@ -181,3 +181,13 @@
   border-radius: 3px;
 }
 .tag-menu-empty { padding: 8px 10px; font-size: 12px; font-style: italic; color: var(--text-dim); }
+
+/* ─── A JUMPED-TO CHIP ───────────────────────────────────── */
+/* The preview's problems list scrolls to a chip and flashes it. */
+.te-flash { animation: te-flash 0.4s ease-in-out 3 alternate; }
+@keyframes te-flash {
+  to { box-shadow: 0 0 0 3px var(--danger); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .te-flash { animation: none; box-shadow: 0 0 0 3px var(--danger); }
+}

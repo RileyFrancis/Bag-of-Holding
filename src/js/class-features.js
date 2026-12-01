@@ -394,8 +394,10 @@ function _renderFeatureDescription(el, src) {
   el.appendChild(tpl.content.cloneNode(true));
 }
 
-// Builds one feature card; shared with species-traits.js and feats.js. `opts.badge: false`
-// drops the level badge, `opts.scope` keys the fold state (default 'class').
+// Builds one feature card; shared with species-traits.js, feats.js and the homebrew
+// preview. `opts.badge: false` drops the level badge, `opts.scope` keys the fold
+// state (default 'class'), and `opts.preview` ({ getChoice }) draws it against
+// a sample character: its tag choices live, nothing read from the sheet.
 function buildFeatureCard(row, opts = {}) {
   const hasBadge = opts.badge !== false;
   const key = getFeatureCardKey(row, opts.scope ?? 'class');
@@ -446,7 +448,10 @@ function buildFeatureCard(row, opts = {}) {
   nameBtn.setAttribute('aria-controls', desc.id);
   _renderFeatureDescription(desc, row.description);
   // An owned card's tag choices are live pickers; a locked one keeps the plain chip.
-  if (row.owned) mountTagChoicePickers(desc, row.description, key);
+  if (row.owned) {
+    mountTagChoicePickers(desc, row.description, key,
+      opts.preview ? { getChoice: opts.preview.getChoice, readOnly: false } : undefined);
+  }
 
   const text = document.createElement('div');
   text.className = 'feature-text';
@@ -455,7 +460,7 @@ function buildFeatureCard(row, opts = {}) {
   // A feature that asks the player to pick something carries its picker. A
   // tag-granted feature's prose picks are not tracked (feats.js never sees them),
   // so it offers none; its tag choices still work.
-  const choice = row.owned && !row.isTagGranted ? buildFeatureChoiceBlock(row, key) : null;
+  const choice = row.owned && !row.isTagGranted && !opts.preview ? buildFeatureChoiceBlock(row, key) : null;
   if (choice) text.appendChild(choice);
 
   if (hasBadge) card.append(level, text);

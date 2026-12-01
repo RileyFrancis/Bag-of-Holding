@@ -418,6 +418,9 @@ character, and the problems list (§3.3).
 Done when typing in a feature updates its preview card within a beat, and
 clicking choices in the preview changes only the preview.
 
+Status: built, styled as a parchment slip like Character Setup's option picker.
+Both checks pass in Chromium.
+
 ### Stage 7: Backgrounds, built on tags
 
 - A background registry (`data/backgrounds.json` from PHB Ch. 4 via 5e.tools, plus

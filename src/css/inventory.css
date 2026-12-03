@@ -263,7 +263,7 @@ html.paper-cover .paper-sheet::after {
 }
 
 /* ─── LIST LAYOUT ────────────────────────────────────────── */
-/* The grid/list switch, mirroring the dice dock in the opposite corner. z-index
+/* The grid/list switch, under the search button (view-search.css). z-index
    4 stays under #gm-placeholder (5): a GM with nobody picked has no inventory. */
 #inv-layout-dock {
   position: relative;
@@ -277,7 +277,7 @@ html.paper-cover .paper-sheet::after {
 
 #inv-layout-btn {
   position: absolute;
-  top: 10px;
+  top: 60px;
   left: 12px;
   width: 42px;
   height: 42px;

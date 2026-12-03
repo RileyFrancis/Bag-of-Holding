@@ -86,6 +86,7 @@
   <link rel="stylesheet" href="src/css/chat.css">
   <link rel="stylesheet" href="src/css/dice.css">
   <link rel="stylesheet" href="src/css/rest.css">
+  <link rel="stylesheet" href="src/css/view-search.css">
   <link rel="stylesheet" href="src/css/equipment.css">
   <link rel="stylesheet" href="src/css/shop.css">
   <link rel="stylesheet" href="src/css/tooltip.css">
@@ -260,8 +261,23 @@
           </div>
         </div>
       </div>
-      <!-- The grid/list switch: the dice button's twin in the top left corner, in
-           a zero-height row of its own. Wired by src/js/inventory-list.js. -->
+      <!-- Search: the dice button's twin in the top left corner, over the
+           inventory and the spell sheet. Its bar slides out to the right; what
+           doesn't match is greyed. Wired by src/js/view-search.js. -->
+      <div id="view-search-dock">
+        <div id="view-search-tray" aria-hidden="true">
+          <input id="view-search-input" type="search" placeholder="Search…"
+                 autocomplete="off" spellcheck="false" aria-label="Search" tabindex="-1">
+        </div>
+        <button id="view-search-btn" type="button" title="Search" aria-label="Search"
+                aria-expanded="false" aria-controls="view-search-tray">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5"/><path d="M12.3 12.3L17 17"/>
+          </svg>
+        </button>
+      </div>
+      <!-- The grid/list switch, under the search button, in a zero-height row of
+           its own. Wired by src/js/inventory-list.js. -->
       <div id="inv-layout-dock">
         <button id="inv-layout-btn" type="button" aria-pressed="false"
                 title="Show as a list" aria-label="Show as a list">
@@ -2119,6 +2135,8 @@
 <script src="src/js/dice.js"></script>
 <script src="src/js/rest-effects.js"></script>
 <script src="src/js/rest.js"></script>
+<!-- Watches the inventory and spell lists at load, so a redraw keeps its greying. -->
+<script src="src/js/view-search.js"></script>
 <script src="src/js/tooltip.js"></script>
 
 <script src="src/js/main.js"></script>

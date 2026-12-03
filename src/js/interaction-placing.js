@@ -102,6 +102,7 @@ function renderStash() {
 
     const card = document.createElement('div');
     card.className = 'stash-card';
+    card.dataset.instanceId = inst.id; // read by the search greying (view-search.js)
     card.title = 'Drag onto the grid to place · click for details';
 
     const shape = normalizeShape(isStackable(t) ? [[1]] : t.shape);

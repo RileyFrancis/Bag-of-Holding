@@ -40,7 +40,10 @@ const campaignSettingsModalEl = document.getElementById('campaign-settings-modal
 
 let campaignSettingsRef = null;
 let campaignSettingsDraft = null;   // the modal's working copy
+let campaignSettingsSaved = '';     // the loaded settings as JSON, to tell an edited draft
 let campaignSettingsCode = null;    // which campaign the modal is editing
+
+const ABILITY_METHOD_LABELS = { pointBuy: 'Point buy', rolled: 'Rolled', manual: 'Manual' };
 
 // ─── THE MODEL ───
 
@@ -167,10 +170,35 @@ async function openCampaignSettings(code) {
   }
   campaignSettingsCode = code;
   campaignSettingsDraft = structuredClone(settings);
-  document.getElementById('campaign-settings-title').textContent =
-    'Settings · ' + getCampaignDisplayName(code);
+  campaignSettingsSaved = JSON.stringify(settings);
+  _renderCampaignSettingsSubtitle(code);
   _renderCampaignSettingsForm();
   showModal('campaign-settings-modal');
+}
+
+// "<name> [CODE]" under the heading; the name is typed by a GM, so textContent.
+function _renderCampaignSettingsSubtitle(code) {
+  const name = document.createElement('strong');
+  name.textContent = state.campaigns[code]?.name || 'Campaign';
+  const codeEl = document.createElement('span');
+  codeEl.className = 'cs-code';
+  codeEl.textContent = code;
+  document.getElementById('campaign-settings-subtitle').replaceChildren(name, codeEl);
+}
+
+// One line per card saying what its rules currently are.
+function _getCampaignSettingsSummaries(s) {
+  const healing = { hitDice: 'Hit Dice', percent: `${s.shortRest.healPercent}% HP`, none: 'no healing' };
+  const allowedKinds = HOMEBREW_KINDS.filter(k => s.homebrew.kinds[k.id]).length;
+  return {
+    longRest: (s.longRest.suppliesRequired ? `${s.longRest.suppliesPerCharacter} supplies each` : 'No supplies') +
+      ' · ' + (s.longRest.hpRestore === 'full' ? 'all HP' : `${s.longRest.hpPercent}% HP`),
+    shortRest: `${s.shortRest.perLongRest} per long rest · ${healing[s.shortRest.healing]}`,
+    homebrew: (allowedKinds === HOMEBREW_KINDS.length ? 'All types' : allowedKinds ? `${allowedKinds} of ${HOMEBREW_KINDS.length} types` : 'None allowed') +
+      ' · ' + (s.homebrew.allowPlayerHomebrew ? 'players welcome' : 'yours only'),
+    creation: ABILITY_METHOD_LABELS[s.creation.abilityMethod],
+    progression: s.progression.mode === 'milestone' ? 'Milestone' : 'Experience points',
+  };
 }
 
 // Writes the draft into every control, and shows only the fields its choices use.
@@ -193,14 +221,32 @@ function _renderCampaignSettingsForm() {
     const [path, value] = el.dataset.shownWhen.split('=');
     el.classList.toggle('hidden', String(_readDraftSetting(path)) !== value);
   });
+
+  const settings = normalizeCampaignSettings(campaignSettingsDraft);
+  const summaries = _getCampaignSettingsSummaries(settings);
+  campaignSettingsModalEl.querySelectorAll('[data-summary]').forEach(el => {
+    el.textContent = summaries[el.dataset.summary] ?? '';
+  });
+  const isDirty = JSON.stringify(settings) !== campaignSettingsSaved;
+  document.getElementById('campaign-settings-dirty').classList.toggle('hidden', !isDirty);
 }
 
-// One checkbox per homebrew kind, built once at load.
-function _buildHomebrewKindChecks() {
+// Nudges a stepper's number by its button's `data-step`, within the input's bounds.
+function _stepCampaignSetting(stepBtn) {
+  const input = stepBtn.closest('.cs-stepper').querySelector('input[data-setting]');
+  const current = Number(input.value) || 0;
+  const next = Math.max(Number(input.min), Math.min(Number(input.max), current + Number(stepBtn.dataset.step)));
+  _writeDraftSetting(input.dataset.setting, next);
+  input.value = next;
+  _renderCampaignSettingsForm();
+}
+
+// One toggle chip per homebrew kind, built once at load.
+function _buildHomebrewKindChips() {
   const box = document.getElementById('campaign-settings-hb-kinds');
   box.replaceChildren(...HOMEBREW_KINDS.map(k => {
     const label = document.createElement('label');
-    label.className = 'checkbox-label';
+    label.className = 'cs-chip';
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.dataset.setting = 'homebrew.kinds.' + k.id;
@@ -234,9 +280,11 @@ async function _saveCampaignSettings() {
 
 // ─── WIRING ───
 
-_buildHomebrewKindChecks();
+_buildHomebrewKindChips();
 
 campaignSettingsModalEl.addEventListener('click', e => {
+  const stepBtn = e.target.closest('.cs-step');
+  if (stepBtn && campaignSettingsDraft) { _stepCampaignSetting(stepBtn); return; }
   const btn = e.target.closest('.segmented[data-setting] .seg-btn');
   if (!btn || !campaignSettingsDraft) return;
   const value = btn.dataset.value;
@@ -261,3 +309,10 @@ campaignSettingsModalEl.addEventListener('change', e => {
 });
 
 document.getElementById('campaign-settings-save-btn').addEventListener('click', _saveCampaignSettings);
+
+// Puts the defaults in the draft; nothing is written until Save.
+document.getElementById('campaign-settings-reset-btn').addEventListener('click', () => {
+  if (!campaignSettingsDraft) return;
+  campaignSettingsDraft = normalizeCampaignSettings(null);
+  _renderCampaignSettingsForm();
+});

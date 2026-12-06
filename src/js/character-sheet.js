@@ -387,15 +387,30 @@ function _getXpLevelSpan() {
   return { level, from: XP_LEVEL_THRESHOLDS[level - 1], to: XP_LEVEL_THRESHOLDS[level] ?? null };
 }
 
-// Fills the bar from this level's threshold toward the next one. Also keeps an
-// open XP panel in step, since a synced edit from elsewhere can land while it is.
+// Whether the campaign the live character plays in levels by milestone, which
+// has no XP to track.
+function _isMilestoneLevelling() {
+  return getActiveCampaignSettings().progression.mode === 'milestone';
+}
+
+// Fills the bar from this level's threshold toward the next one, or hides it in
+// a milestone campaign. Also keeps an open XP panel in step, since a synced
+// edit from elsewhere can land while it is.
 function _renderXpBar(readOnly) {
+  const isMilestone = _isMilestoneLevelling();
+  const bar = document.getElementById('sheet-xp-bar');
+  bar.classList.toggle('hidden', isMilestone);
+  const modal = document.getElementById('xp-modal');
+  if (isMilestone) {
+    if (!modal.classList.contains('hidden')) hideModal('xp-modal');
+    return;
+  }
+
   const xp = _getXp();
   const { from, to } = _getXpLevelSpan();
   const fill = to === null ? 1 : Math.max(0, Math.min(1, (xp - from) / (to - from)));
   const isReady = to !== null && xp >= to;
 
-  const bar = document.getElementById('sheet-xp-bar');
   bar.disabled = readOnly;
   bar.classList.toggle('ready', isReady);
   bar.title = readOnly ? '' : 'Edit experience points';
@@ -406,7 +421,6 @@ function _renderXpBar(readOnly) {
   document.getElementById('sheet-xp-current').textContent = xp.toLocaleString();
   document.getElementById('sheet-xp-next').textContent = to === null ? 'Max' : to.toLocaleString();
 
-  const modal = document.getElementById('xp-modal');
   if (modal.classList.contains('hidden')) return;
   if (readOnly) { hideModal('xp-modal'); return; }
   _renderXpModal();
@@ -426,7 +440,7 @@ function _renderXpModal() {
 }
 
 function _openXpModal() {
-  if (isReadOnly()) return;
+  if (isReadOnly() || _isMilestoneLevelling()) return;
   document.getElementById('xp-delta-input').value = '';
   _renderXpModal();
   showModal('xp-modal');

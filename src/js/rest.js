@@ -5,23 +5,25 @@
 'use strict';
 
 // The party's rest state lives at `parties/<code>/rest`:
-//   { shortRestsLeft, campSuppliesPerCharacter?, longRest }
+//   { shortRestsLeft, longRest }
 //   longRest: { id, byUid, byName, at, status, responses, required, supplies }
 // `status` runs 'voting' → 'supplies' → 'accepted', or ends 'declined' from
 // either. `responses` maps a player's uid to { name, rest }; those who chose
 // to rest are its members. `supplies` maps a member's uid to their pledge
 // { name, total, items: [{ templateId, name, count }], done }. The food is
 // taken from inventories only once the rest is accepted.
-// Signed out or with no campaign, both rests are this browser's alone.
+// Signed out or with no campaign, both rests are this browser's alone. How many
+// short rests there are, what each rest heals and what the camp needs all come
+// from the GM's rules (`getActiveCampaignSettings()`, campaign-settings.js).
 
-const SHORT_RESTS_PER_LONG_REST = 2;  // short rests the party gets between long rests
 const REST_NOTICE_MS = 4000;          // how long an outcome notice stays up
 
 let partyRestRef = null;
 let partyRest = {};                   // read-through cache of `parties/<code>/rest`
 
-// Solo play has no party node, so its count lives here for the session.
-let soloShortRestsLeft = SHORT_RESTS_PER_LONG_REST;
+// Solo play has no party node, so its count lives here for the session. Spent,
+// not left, so a changed allowance still reads right.
+let soloShortRestsSpent = 0;
 
 // The long rest request as last seen, so an outcome is acted on only when this
 // client watched it change — a reload into an old accepted request must not
@@ -108,7 +110,7 @@ function _noteLongRestChange(longRest) {
       _returnToOwnCharacter();
       const pledge = longRest.supplies?.[state.party.playerId];
       if (pledge?.done) consumeFood(_getPledgeItems(pledge));
-      applyLongRestRecovery();
+      applyLongRestRecovery(getActiveCampaignSettings().longRest);
     }
     _showRestNotice('The party takes a long rest',
       isMember ? 'You wake rested.' : 'You kept watch while they slept.');
@@ -121,10 +123,17 @@ function _noteLongRestChange(longRest) {
 
 // ─── SHORT REST ───
 
+function _getShortRestsPerLongRest() {
+  return getActiveCampaignSettings().shortRest.perLongRest;
+}
+
+// The party's stored count is clamped to the allowance, since the GM may have
+// lowered it since the last long rest.
 function _getShortRestsLeft() {
-  if (!_isPartyRest()) return soloShortRestsLeft;
+  const max = _getShortRestsPerLongRest();
+  if (!_isPartyRest()) return Math.max(0, max - soloShortRestsSpent);
   const n = Number(partyRest.shortRestsLeft);
-  return Number.isFinite(n) ? n : SHORT_RESTS_PER_LONG_REST;
+  return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : max;
 }
 
 // A GM has no character to rest.
@@ -154,30 +163,40 @@ function closeShortRestTray() {
 function _takeShortRest() {
   if (!_canTakeShortRest()) return;
   if (!_isPartyRest()) {
-    soloShortRestsLeft--;
+    soloShortRestsSpent++;
     _finishShortRest();
     return;
   }
+  const max = _getShortRestsPerLongRest();
   firebaseDb.ref(`parties/${state.party.code}/rest/shortRestsLeft`).transaction(cur => {
-    const left = cur ?? SHORT_RESTS_PER_LONG_REST;
+    const left = Math.min(max, cur ?? max);
     return left > 0 ? left - 1 : undefined;
   }).then(({ committed }) => {
     if (committed) _finishShortRest();
   }).catch(e => alert('Could not take a short rest: ' + e.message));
 }
 
-// What a short rest restores, then the offer to spend Hit Dice if any are left.
+// What a short rest restores, then, when the campaign heals by Hit Dice, the
+// offer to spend them if any are left.
 function _finishShortRest() {
   _returnToOwnCharacter();
-  applyShortRestRecovery();
-  if (getHitDiceStatus().left > 0) hitDiceSession = { count: 1, healed: [] };
-  else _showRestNotice('Short rest', 'You catch your breath. No Hit Dice are left to spend.');
+  const shortRest = getActiveCampaignSettings().shortRest;
+  const healed = applyShortRestRecovery(shortRest);
+  if (shortRest.healing === 'percent') {
+    _showRestNotice('Short rest', healed ? `You catch your breath and recover ${healed} HP.` : 'You catch your breath.');
+  } else if (shortRest.healing === 'none') {
+    _showRestNotice('Short rest', 'You catch your breath.');
+  } else if (getHitDiceStatus().left > 0) {
+    hitDiceSession = { count: 1, healed: [] };
+  } else {
+    _showRestNotice('Short rest', 'You catch your breath. No Hit Dice are left to spend.');
+  }
   renderRestUI();
 }
 
 function _renderShortRestTray() {
   const left = _getShortRestsLeft();
-  shortRestPipsEl.replaceChildren(...Array.from({ length: SHORT_RESTS_PER_LONG_REST }, (_, i) => {
+  shortRestPipsEl.replaceChildren(...Array.from({ length: _getShortRestsPerLongRest() }, (_, i) => {
     const pip = document.createElement('span');
     pip.className = 'short-rest-pip' + (i < left ? ' left' : '');
     return pip;
@@ -330,9 +349,10 @@ function _answerLongRest(requestId, wantsRest) {
   }).catch(e => alert('Could not send your answer: ' + e.message));
 }
 
+// Camp supplies one resting character needs; 0 when the campaign needs none.
 function _getCampSuppliesPerCharacter() {
-  const n = Number(partyRest.campSuppliesPerCharacter);
-  return Number.isFinite(n) && n >= 0 ? n : CAMP_SUPPLIES_PER_CHARACTER;
+  const longRest = getActiveCampaignSettings().longRest;
+  return longRest.suppliesRequired ? longRest.suppliesPerCharacter : 0;
 }
 
 // The GM's answer to the vote. Accepting moves on to gathering camp supplies:
@@ -364,7 +384,7 @@ function _finishLongRest(requestId, isAccepted) {
 function _closeLongRest(rest, isAccepted) {
   rest.longRest.status = isAccepted ? 'accepted' : 'declined';
   rest.longRest.decidedAt = Date.now();
-  if (isAccepted) rest.shortRestsLeft = SHORT_RESTS_PER_LONG_REST;
+  if (isAccepted) rest.shortRestsLeft = _getShortRestsPerLongRest();
 }
 
 function _showRestNotice(title, text) {
@@ -445,8 +465,8 @@ function _takeSoloLongRest(isConfirmed) {
   isSoloLongRestOpen = false;
   if (isConfirmed) {
     consumeFood(_getDraftItems(_getSupplyDraft('solo')));
-    soloShortRestsLeft = SHORT_RESTS_PER_LONG_REST;
-    applyLongRestRecovery();
+    soloShortRestsSpent = 0;
+    applyLongRestRecovery(getActiveCampaignSettings().longRest);
     _showRestNotice('Long rest', 'You wake rested.');
   }
   supplyDraft = { key: '', counts: {} };
@@ -645,15 +665,19 @@ function _getGmSuppliesModel(longRest) {
   };
 }
 
+// With no camp supplies needed, the card is only the question.
 function _getSoloLongRestModel() {
-  const mine = _getItemsTotal(_getDraftItems(_getSupplyDraft('solo')));
+  const required = _getCampSuppliesPerCharacter();
+  const pickItems = _getDraftItems(_getSupplyDraft('solo'));
+  const supplies = required ? {
+    progress: { pledged: 0, pick: _getItemsTotal(pickItems), required, hasSpoiled: _hasSpoiledItems(pickItems) },
+    sig: _getSupplyPickerSig('solo'),
+    body: () => [_buildSupplyPicker('solo')],
+  } : {};
   return {
     key: 'solo',
     title: 'Take a long rest?',
-    progress: { pledged: 0, pick: mine, required: CAMP_SUPPLIES_PER_CHARACTER,
-                hasSpoiled: _hasSpoiledItems(_getDraftItems(_getSupplyDraft('solo'))) },
-    sig: _getSupplyPickerSig('solo'),
-    body: () => [_buildSupplyPicker('solo')],
+    ...supplies,
     actions: [
       { label: 'Not now', onClick: () => _takeSoloLongRest(false) },
       { label: 'Rest', primary: true, onClick: () => _takeSoloLongRest(true) },

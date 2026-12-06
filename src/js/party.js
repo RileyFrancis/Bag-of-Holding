@@ -388,6 +388,7 @@ function _subscribeToParty(code) {
   subscribeToBattlemap(code); // and the board they are standing on
   subscribeToHomebrew(code);  // and whatever homebrew the table has been handed
   subscribeToRest(code);      // and how rested they are
+  subscribeToCampaignSettings(code); // and the rules the GM set for all of it
 
   // The campaign's own record — a GM renaming it, or a first join that had only
   // the code, both arrive here, and the home-screen bookmark is refreshed from it.
@@ -451,6 +452,7 @@ function leaveParty() {
   unsubscribeFromBattlemap();
   unsubscribeFromHomebrew();
   unsubscribeFromRest();
+  unsubscribeFromCampaignSettings();
 
   // Marks us offline, then cancels the onDisconnect; cancelling alone would leave a lit dot.
   _endPresence();
@@ -463,7 +465,7 @@ function leaveParty() {
   state.party = {
     active: false, code: null, role: null, playerId: null, playerName: null,
     campaignName: null, viewingPlayerId: null, ownState: null, players: {},
-    gmUid: null, homebrew: {},
+    gmUid: null, homebrew: {}, settings: null,
   };
   refreshHomebrewConsumers(); // the table's homebrew leaves with the table
 

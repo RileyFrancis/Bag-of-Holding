@@ -136,3 +136,25 @@
   color: var(--accent);
   overflow-wrap: anywhere;
 }
+
+/* ─── CAMPAIGN SETTINGS ──────────────────────────────────── */
+.campaign-settings-section {
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.campaign-settings-heading { margin-top: 0; color: var(--accent); }
+
+/* The kind checkboxes sit in columns, so seven of them stay one short block. */
+.campaign-settings-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  column-gap: 12px;
+}
+.campaign-settings-kinds .checkbox-label span {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text);
+}

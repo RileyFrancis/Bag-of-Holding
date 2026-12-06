@@ -969,6 +969,7 @@
      campaign with nobody running it is a dead record. See campaigns.js. -->
 <div id="campaign-card-menu" class="hidden">
   <button id="campaign-card-rename">Rename Campaign</button>
+  <button id="campaign-card-settings">Campaign Settings</button>
   <button id="campaign-card-copy">Copy Code</button>
   <button id="campaign-card-leave" class="danger">Leave Campaign</button>
 </div>
@@ -1518,6 +1519,105 @@
   </div>
 </div>
 
+<!-- ===== CAMPAIGN SETTINGS (GM) ===== -->
+<!-- Every control names the draft path it edits in `data-setting`; a field that
+     matters for only one choice says which in `data-shown-when`. -->
+<div id="campaign-settings-modal" class="modal hidden">
+  <div class="modal-box wide">
+    <h2 id="campaign-settings-title">Campaign Settings</h2>
+    <p class="modal-note">The rules your table plays by. Players follow them as soon as you save.</p>
+
+    <section class="campaign-settings-section">
+      <h3 class="setting-label campaign-settings-heading">Long rests</h3>
+      <div class="field">
+        <span class="field-label">Camp supplies</span>
+        <div class="segmented" data-setting="longRest.suppliesRequired" role="group" aria-label="Camp supplies">
+          <button class="seg-btn" type="button" data-value="true">Required</button>
+          <button class="seg-btn" type="button" data-value="false">Not needed</button>
+        </div>
+      </div>
+      <label class="field" data-shown-when="longRest.suppliesRequired=true">
+        <span>Supplies per resting character</span>
+        <input type="number" min="0" max="999" step="1" data-setting="longRest.suppliesPerCharacter">
+      </label>
+      <div class="field">
+        <span class="field-label">HP restored</span>
+        <div class="segmented" data-setting="longRest.hpRestore" role="group" aria-label="HP a long rest restores">
+          <button class="seg-btn" type="button" data-value="full">All</button>
+          <button class="seg-btn" type="button" data-value="percent">Percentage</button>
+        </div>
+      </div>
+      <label class="field" data-shown-when="longRest.hpRestore=percent">
+        <span>Percent of max HP</span>
+        <input type="number" min="0" max="100" step="1" data-setting="longRest.hpPercent">
+      </label>
+    </section>
+
+    <section class="campaign-settings-section">
+      <h3 class="setting-label campaign-settings-heading">Short rests</h3>
+      <label class="field">
+        <span>Short rests per long rest</span>
+        <input type="number" min="0" max="10" step="1" data-setting="shortRest.perLongRest">
+      </label>
+      <div class="field">
+        <span class="field-label">Healing</span>
+        <div class="segmented" data-setting="shortRest.healing" role="group" aria-label="How a short rest heals">
+          <button class="seg-btn" type="button" data-value="hitDice">Hit Dice</button>
+          <button class="seg-btn" type="button" data-value="percent">Percentage</button>
+          <button class="seg-btn" type="button" data-value="none">None</button>
+        </div>
+      </div>
+      <label class="field" data-shown-when="shortRest.healing=percent">
+        <span>Percent of max HP</span>
+        <input type="number" min="0" max="100" step="1" data-setting="shortRest.healPercent">
+      </label>
+    </section>
+
+    <section class="campaign-settings-section">
+      <h3 class="setting-label campaign-settings-heading">Homebrew</h3>
+      <label class="checkbox-label">
+        <input type="checkbox" data-setting="homebrew.allowPlayerHomebrew">
+        <span>Players may bring their own homebrew</span>
+      </label>
+      <p class="modal-note">Off, only homebrew you share with this campaign is usable at the table.</p>
+      <div class="field">
+        <span class="field-label">Allowed homebrew</span>
+        <div id="campaign-settings-hb-kinds" class="campaign-settings-kinds"><!-- built by _buildHomebrewKindChecks() --></div>
+      </div>
+    </section>
+
+    <section class="campaign-settings-section">
+      <h3 class="setting-label campaign-settings-heading">Character creation</h3>
+      <div class="field">
+        <span class="field-label">Ability scores</span>
+        <div class="segmented" data-setting="creation.abilityMethod" role="group" aria-label="Ability score method">
+          <button class="seg-btn" type="button" data-value="pointBuy">Point buy</button>
+          <button class="seg-btn" type="button" data-value="rolled">Rolled</button>
+          <button class="seg-btn" type="button" data-value="manual">Manual</button>
+        </div>
+      </div>
+      <p class="modal-note">Character Setup doesn’t enforce this yet.</p>
+    </section>
+
+    <section class="campaign-settings-section">
+      <h3 class="setting-label campaign-settings-heading">Character progression</h3>
+      <div class="field">
+        <span class="field-label">Levelling</span>
+        <div class="segmented" data-setting="progression.mode" role="group" aria-label="Levelling">
+          <button class="seg-btn" type="button" data-value="xp">Experience points</button>
+          <button class="seg-btn" type="button" data-value="milestone">Milestone</button>
+        </div>
+      </div>
+      <p class="modal-note" data-shown-when="progression.mode=milestone">Milestone hides the XP bar; players level up when you say so.</p>
+    </section>
+
+    <div class="modal-footer">
+      <button id="campaign-settings-save-btn" class="btn-primary">Save</button>
+      <button class="cancel-btn btn-sm">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== SHOP MODAL (create + rename) ===== -->
 <div id="shop-modal" class="modal hidden">
   <div class="modal-box narrow">
@@ -2061,6 +2161,8 @@
 <!-- After characters.js: the campaign section renders into the same home screen,
      and a campaign's remembered character is one of that roster's slots. -->
 <script src="src/js/campaigns.js"></script>
+<!-- After campaigns.js: the settings modal opens from a campaign card's menu. -->
+<script src="src/js/campaign-settings.js"></script>
 <!-- After campaigns.js: the homebrew tree is the home screen's third section,
      and collects custom items from the roster's slots. -->
 <script src="src/js/homebrew.js"></script>

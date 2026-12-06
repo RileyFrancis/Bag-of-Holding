@@ -77,6 +77,8 @@ function _getOwnHomebrewEnabledFor({ characterId = null, campaignCodes = [] }) {
 //   seated at a campaign   → everything shared to the campaign, by anyone
 //   + own character        → + enabled for it
 //   + another's sheet      → + what that member enabled for their character
+// The GM's campaign settings then narrow it: kinds they turned off are dropped,
+// and with player homebrew off only the GM's shared entries count.
 // Memoised on this key; `onHomebrewChanged()` bumps the revision.
 let homebrewRev = 0;
 let homebrewUsableMemo = { key: null, list: [] };
@@ -93,21 +95,33 @@ function _getUsableHomebrew() {
   if (homebrewUsableMemo.key === key) return homebrewUsableMemo.list;
 
   const byId = new Map();
-  const add = list => (list ?? []).forEach(e => { if (e?.id && !byId.has(e.id)) byId.set(e.id, e); });
+  const add = (list, settings = null) => (list ?? []).forEach(e => {
+    if (!e?.id || byId.has(e.id)) return;
+    if (settings && !isHomebrewKindAllowed(settings, e.kind)) return;
+    byId.set(e.id, e);
+  });
   const ownChar = isLiveStateOwnCharacter() ? state.activeCharacterId : null;
 
   if (state.party.active) {
     const code = state.party.code;
-    add(_getOwnHomebrewEnabledFor({ characterId: ownChar, campaignCodes: [code] }));
-    const members = _getPartyHomebrewMembers();
-    Object.values(members).forEach(m => add(m.campaign));
+    const settings = getCampaignSettings(code);
+    const isGM = state.party.role === 'gm';
+    if (isGM || settings.homebrew.allowPlayerHomebrew) {
+      add(_getOwnHomebrewEnabledFor({ characterId: ownChar, campaignCodes: [code] }), settings);
+    }
+    const members = _getPartyHomebrewMembers(settings);
+    Object.values(members).forEach(m => add(m.campaign, settings));
     const viewing = state.party.viewingPlayerId;
-    if (viewing && members[viewing]) add(members[viewing].character);
+    if (viewing && members[viewing]) add(members[viewing].character, settings);
   } else if (ownChar) {
-    const codes = Object.values(state.campaigns)
-      .filter(c => c.characterId === ownChar).map(c => c.code);
-    add(_getOwnHomebrewEnabledFor({ characterId: ownChar, campaignCodes: codes }));
-    codes.forEach(code => add(state.campaigns[code]?.sharedHomebrew));
+    // Homebrew enabled for the character alone is theirs; each campaign's is
+    // held to that campaign's rules.
+    add(_getOwnHomebrewEnabledFor({ characterId: ownChar }));
+    Object.values(state.campaigns).filter(c => c.characterId === ownChar).forEach(c => {
+      const settings = getCampaignSettings(c.code);
+      if (settings.homebrew.allowPlayerHomebrew) add(_getOwnHomebrewEnabledFor({ campaignCodes: [c.code] }), settings);
+      add(c.sharedHomebrew, settings);
+    });
   }
 
   homebrewUsableMemo = { key, list: [...byId.values()] };
@@ -236,12 +250,16 @@ let partyHomebrewRef = null;
 let lastPublishedHomebrew = null;
 
 // Parsed nodes of current members only: a kicked player's node outlives their
-// seat and must stop counting the moment the roster says so.
-function _getPartyHomebrewMembers() {
+// seat and must stop counting the moment the roster says so. With player
+// homebrew off in `settings`, only the GM's node counts.
+function _getPartyHomebrewMembers(settings) {
   const out = {};
+  const isPlayerHomebrewAllowed = settings?.homebrew.allowPlayerHomebrew !== false;
   Object.entries(state.party.homebrew ?? {}).forEach(([uid, node]) => {
-    const isMember = uid === state.party.gmUid || !!state.party.players?.[uid];
+    const isGmNode = uid === state.party.gmUid;
+    const isMember = isGmNode || !!state.party.players?.[uid];
     if (!isMember || uid === getOwnPlayerId()) return;
+    if (!isGmNode && !isPlayerHomebrewAllowed) return;
     try {
       const parsed = JSON.parse(node?.json ?? '{}');
       out[uid] = {
@@ -260,7 +278,7 @@ function subscribeToHomebrew(code) {
   partyHomebrewRef = firebaseDb.ref(`parties/${code}/homebrew`);
   partyHomebrewRef.on('value', snap => {
     state.party.homebrew = snap.val() ?? {};
-    _cacheCampaignHomebrew(code);
+    cacheCampaignHomebrew(code);
     homebrewRev++;
     refreshHomebrewConsumers();
   });
@@ -278,11 +296,14 @@ function unsubscribeFromHomebrew() {
 }
 
 // Keeps the others' campaign homebrew on this account's bookmark, so it stays
-// usable between sessions. Not saved on its own; it rides the next save.
-function _cacheCampaignHomebrew(code) {
+// usable between sessions. Only what the campaign's settings let through is
+// kept, since the cache no longer knows who shared what. Not saved on its own;
+// it rides the next save.
+function cacheCampaignHomebrew(code) {
   const bookmark = state.campaigns[code];
   if (!bookmark) return;
-  bookmark.sharedHomebrew = Object.values(_getPartyHomebrewMembers()).flatMap(m => m.campaign);
+  bookmark.sharedHomebrew = Object.values(_getPartyHomebrewMembers(getCampaignSettings(code)))
+    .flatMap(m => m.campaign);
 }
 
 // Writes our own node: what we share with the table and what our seated
@@ -371,10 +392,11 @@ function _renderHomebrewAccess() {
 }
 
 function _getHomebrewCampaignTargets() {
-  return getCampaignList().map(c => ({
-    id: c.code, name: getCampaignDisplayName(c.code),
-    detail: c.role === 'gm' ? 'Game Master' : (state.characters[c.characterId]?.character.name ?? ''),
-  }));
+  return getCampaignList().map(c => {
+    let detail = c.role === 'gm' ? 'Game Master' : (state.characters[c.characterId]?.character.name ?? '');
+    if (c.role !== 'gm' && !getCampaignSettings(c.code).homebrew.allowPlayerHomebrew) detail = 'GM allows no player homebrew';
+    return { id: c.code, name: getCampaignDisplayName(c.code), detail };
+  });
 }
 
 function _getHomebrewCharacterTargets() {

@@ -48,6 +48,9 @@ function _normalizeCampaign(raw, code) {
     // (homebrew-share.js), so a character keeps the party's homebrew class
     // between sessions. Their node is the truth whenever we are seated.
     sharedHomebrew: Array.isArray(c.sharedHomebrew) ? c.sharedHomebrew : [],
+    // The GM's rules as last seen at the table (campaign-settings.js), so solo
+    // play with this campaign's character follows them too.
+    settings: c.settings && typeof c.settings === 'object' ? normalizeCampaignSettings(c.settings) : null,
   };
 }
 
@@ -332,6 +335,7 @@ function _toggleCampaignMenu(code, btn) {
 
   const isGM = state.campaigns[code]?.role === 'gm';
   document.getElementById('campaign-card-rename').classList.toggle('hidden', !isGM);
+  document.getElementById('campaign-card-settings').classList.toggle('hidden', !isGM);
   document.getElementById('campaign-card-leave').textContent =
     isGM ? 'Delete Campaign' : 'Leave Campaign';
 
@@ -477,6 +481,13 @@ document.getElementById('campaign-card-rename').addEventListener('click', e => {
   if (name === null) return;
   const trimmed = name.trim().slice(0, CAMPAIGN_NAME_MAX);
   if (trimmed && trimmed !== current) _renameCampaign(code, trimmed);
+});
+
+document.getElementById('campaign-card-settings').addEventListener('click', e => {
+  e.stopPropagation();
+  const code = openCampaignMenuCode;
+  _closeCampaignMenu();
+  if (code) openCampaignSettings(code);
 });
 
 document.getElementById('campaign-card-copy').addEventListener('click', e => {

@@ -101,6 +101,7 @@ In load order.
 | `character-tabs.js` | Per-character tabs, and the sheet/inventory switch |
 | `characters.js` | The account's roster of characters, and the home screen |
 | `campaigns.js` | Campaigns: the bookmark model, entering and leaving, the home section |
+| `campaign-settings.js` | The GM's campaign rules (rests, homebrew, creation, progression): the node, the reader, the modal |
 | `homebrew.js` | The account's homebrew: its store, the home screen's file tree, drag-to-refile |
 | `homebrew-editor.js` | The New Homebrew panel: the kind picker, and each kind's form |
 | `homebrew-preview.js` | The panel's live preview: the entry as the app shows it, Try it on a sample character, the problems list |
@@ -237,13 +238,29 @@ reminded.
 `parties/<code>/rest` holds the party's remaining short rests and the current
 long rest request, which runs `voting` → `supplies` → `accepted` (or
 `declined`). Players vote; the GM accepts once every online player has
-answered; members then pledge food toward `campSuppliesPerCharacter` (default
-20) per resting character. A short rest is one player's, spending one of the
+answered; members then pledge food toward the campaign's camp supplies per
+resting character (skipped when the GM needs none). A short rest is one player's, spending one of the
 party's shared count. Food is pledged, not taken, until the rest is accepted:
 a GM calling it off costs nobody anything. Each member's own client applies
 the outcome to its own character, and only for a step it watched happen, so a
 reload into an old accepted request rests and eats nothing. Solo play keeps
 both rests local.
+
+## Campaign settings
+
+`parties/<code>/settings` is one JSON string of the GM's rules: long rest camp
+supplies and HP restored, short rests per long rest and how they heal, which
+homebrew kinds are allowed and whether players may bring their own, the ability
+score method (stored, not yet enforced) and XP or milestone levelling. Every
+reader goes through `normalizeCampaignSettings()`, so a campaign with no node
+plays by the defaults. The GM edits it from the campaign card's menu.
+
+`getActiveCampaignSettings()` is what the live character plays by: the table
+you sit at, else the most recently played campaign the active character is
+seated in (from a copy cached on the bookmark), else the defaults. Rests,
+usable homebrew (`_getUsableHomebrew()`) and the XP bar all read it. The cached
+`sharedHomebrew` is filtered by the rules when cached, since it no longer
+records who shared what.
 
 ## Persistence
 

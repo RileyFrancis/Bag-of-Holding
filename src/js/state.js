@@ -63,6 +63,7 @@ const state = {
     players: {},           // Firebase cache: { [uid]: { name, connected, lastSeen, character, instances, customDb } }
     gmUid: null,           // from parties/<code>/meta — whose homebrew node counts as the GM's
     homebrew: {},          // Firebase cache: { [uid]: { json } } — see homebrew-share.js
+    settings: null,        // the table's rules, normalized — see campaign-settings.js
   },
 };
 

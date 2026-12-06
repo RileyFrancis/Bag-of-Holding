@@ -7,24 +7,42 @@
 // Every function here edits the live character, so callers make sure it is the
 // player's own (not another member's sheet) before calling.
 
-const CAMP_SUPPLIES_PER_CHARACTER = 20; // supplies one resting character needs per long rest
 const FOOD_CAMP_SUPPLY_FALLBACK   = 5;  // supplies per unit of a food item with no value of its own
 
 // ─── RESTORING ───
 
-// A Short Rest: Pact Magic slots come back. Hit Dice are spent separately.
-function applyShortRestRecovery() {
-  restoreSpellSlotsForShortRest();
-  commitSheetEdit('spellSlotsUsed');
-}
-
-// A Long Rest: all HP and every spent Hit Die, every spell slot, death saves
-// cleared, Temporary HP gone, and one level of Exhaustion off.
-function applyLongRestRecovery() {
+// Heals the live character by a percentage of max HP, capped at max. Returns
+// the HP gained.
+function _healByPercent(percent) {
   const c = state.character;
   const hp = c.hp ?? (c.hp = { current: 0, max: 0, temp: 0 });
   const max = getEffectiveHpMax(c);
-  if (max > 0) hp.current = max;
+  const before = hp.current ?? 0;
+  if (max <= 0 || percent <= 0) return 0;
+  hp.current = Math.min(max, before + Math.ceil(max * percent / 100));
+  if (hp.current > 0) c.deathSaves = { successes: 0, failures: 0 };
+  return hp.current - before;
+}
+
+// A Short Rest: Pact Magic slots come back, and HP too when the campaign heals a
+// fixed percentage (`shortRest` settings). Hit Dice are spent separately.
+// Returns the HP gained.
+function applyShortRestRecovery(shortRest) {
+  restoreSpellSlotsForShortRest();
+  const healed = shortRest?.healing === 'percent' ? _healByPercent(shortRest.healPercent) : 0;
+  commitSheetEdit(healed ? 'hp.current' : 'spellSlotsUsed');
+  return healed;
+}
+
+// A Long Rest: HP (all, or the campaign's percentage per `longRest` settings),
+// every spent Hit Die, every spell slot, death saves cleared, Temporary HP
+// gone, and one level of Exhaustion off.
+function applyLongRestRecovery(longRest) {
+  const c = state.character;
+  const hp = c.hp ?? (c.hp = { current: 0, max: 0, temp: 0 });
+  const max = getEffectiveHpMax(c);
+  if (longRest?.hpRestore === 'percent') _healByPercent(longRest.hpPercent);
+  else if (max > 0) hp.current = max;
   hp.temp = 0;
   c.hitDice = { ...(c.hitDice ?? {}), spent: 0 };
   c.deathSaves = { successes: 0, failures: 0 };

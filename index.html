@@ -808,22 +808,23 @@
                   title="Filter &amp; sort" aria-label="Filter and sort spells"><span class="ico ico-setting"></span></button>
         </div>
         <div id="spellbook-settings" class="hidden">
-          <div>
-            <span class="spellbook-settings-label">Sort by</span>
-            <div id="spellbook-sort">
-              <label><input type="radio" name="spellbook-sort" value="class" checked>Class</label>
-              <label><input type="radio" name="spellbook-sort" value="school">School</label>
-              <label><input type="radio" name="spellbook-sort" value="all">All</label>
+          <section class="spellbook-filter-section">
+            <div class="spellbook-filter-header">
+              <span class="spellbook-settings-label">Group by</span>
             </div>
-          </div>
-          <div>
-            <span class="spellbook-settings-label">Classes</span>
-            <div id="spellbook-class-filters" class="spellbook-filter-group"><!-- built by _renderSpellbookSettings() --></div>
-          </div>
-          <!-- School, casting time, components, range, duration: one group per
-               SPELLBOOK_FACETS entry, built by _renderSpellbookSettings(). -->
+            <div id="spellbook-sort" role="radiogroup" aria-label="Group spells by">
+              <label><input type="radio" name="spellbook-sort" value="class" checked><span>Class</span></label>
+              <label><input type="radio" name="spellbook-sort" value="school"><span>School</span></label>
+              <label><input type="radio" name="spellbook-sort" value="all"><span>None</span></label>
+            </div>
+          </section>
+          <!-- Classes, then one group per SPELLBOOK_FACETS entry, built by _renderSpellbookSettings(). -->
+          <div id="spellbook-class-filters"></div>
           <div id="spellbook-facet-filters"></div>
-          <button id="spellbook-reset-filters" class="btn-sm" type="button">Reset filters</button>
+          <div id="spellbook-settings-footer">
+            <span class="spellbook-filter-hint">Nothing selected in a group shows all of it.</span>
+            <button id="spellbook-reset-filters" class="btn-sm" type="button">Reset filters</button>
+          </div>
         </div>
         <div id="spellbook-search-row">
           <input type="search" id="spellbook-search" placeholder="Search spells…"

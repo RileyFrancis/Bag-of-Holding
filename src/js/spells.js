@@ -466,6 +466,21 @@ function _isSpellbookClassChecked(row) {
     : spellbookPrefs.shownExtraClasses.includes(row.name);
 }
 
+// The classes whose spells are shown. No box checked means every class, the same
+// as an empty facet, so unticking the last box never empties the list.
+function _getShownSpellbookClassNames(classRows) {
+  const checked = classRows.filter(_isSpellbookClassChecked);
+  return new Set((checked.length ? checked : classRows).map(r => r.name));
+}
+
+// Unticks every class box, which shows every class.
+function _clearSpellbookClasses(classRows) {
+  spellbookPrefs.hiddenClasses = classRows.filter(r => r.own).map(r => r.name);
+  spellbookPrefs.shownExtraClasses = [];
+  _saveSpellbookPrefs();
+  _renderSpellSheetContent();
+}
+
 function _setSpellbookClassChecked(row, isChecked) {
   const list = row.own ? spellbookPrefs.hiddenClasses : spellbookPrefs.shownExtraClasses;
   const shouldBeListed = row.own ? !isChecked : isChecked;
@@ -505,15 +520,15 @@ function _doesSpellPassFacets(spell, prefs) {
   return SPELLBOOK_FACETS.every(f => _doesSpellPassFacet(spell, f, prefs[f.key]));
 }
 
-// The whole filter: granted by a checked class, and through every facet. What
+// The whole filter: granted by a shown class, and through every facet. What
 // a search shows in full; anything else it matches is greyed below.
 function _doesSpellPassFilters(spell, classRows, prefs) {
-  const enabledNames = new Set(classRows.filter(_isSpellbookClassChecked).map(r => r.name));
+  const shownNames = _getShownSpellbookClassNames(classRows);
   return _doesSpellPassFacets(spell, prefs) &&
-    _getSpellGrantingClasses(spell, classRows).some(c => enabledNames.has(c));
+    _getSpellGrantingClasses(spell, classRows).some(c => shownNames.has(c));
 }
 
-// Groups `available` by class (checked, in `classRows` order), by school, or into
+// Groups `available` by class (shown, in `classRows` order), by school, or into
 // one flat list (`all`), each by level then name. A spell is repeated per class
 // group, never for school/all. Filtering hides a spell; `knownSpells` is untouched.
 function _getSpellbookSections(available, classRows, prefs) {
@@ -539,7 +554,8 @@ function _getSpellbookSections(available, classRows, prefs) {
   }
 
   const byClass = new Map();
-  classRows.forEach(row => { if (_isSpellbookClassChecked(row)) byClass.set(row.name, []); });
+  const shownNames = _getShownSpellbookClassNames(classRows);
+  classRows.forEach(row => { if (shownNames.has(row.name)) byClass.set(row.name, []); });
   available.forEach(spell => {
     if (!_doesSpellPassFacets(spell, prefs)) return;
     _getSpellGrantingClasses(spell, classRows).forEach(cls => {
@@ -566,31 +582,36 @@ function _renderSpellbookSettings(classRows, available) {
   if (!classBox || !facetBox) return;
 
   classBox.textContent = '';
-  classRows.forEach(row => {
-    classBox.appendChild(_createSpellbookFilterCheckbox(
+  if (classRows.length) {
+    const classChips = classRows.map(row => _createSpellbookFilterChip(
       row.name, _isSpellbookClassChecked(row),
       isChecked => _setSpellbookClassChecked(row, isChecked)));
-  });
+    // A break after the character's own classes sets them apart from the rest.
+    const ownCount = classRows.filter(r => r.own).length;
+    if (ownCount && ownCount < classRows.length) {
+      const divider = document.createElement('span');
+      divider.className = 'spellbook-chip-break';
+      classChips.splice(ownCount, 0, divider);
+    }
+    const checkedCount = classRows.filter(_isSpellbookClassChecked).length;
+    classBox.appendChild(_createSpellbookFilterSection('Classes', classChips, checkedCount,
+      () => _clearSpellbookClasses(classRows)));
+  }
 
   facetBox.textContent = '';
   SPELLBOOK_FACETS.forEach(facet => {
     const checked = spellbookPrefs[facet.key];
     const options = _getSpellbookFacetOptions(facet, available, checked);
     if (!options.length) return;
-    const section = document.createElement('div');
-    const label = document.createElement('span');
-    label.className = 'spellbook-settings-label';
-    label.textContent = facet.label;
-    const group = document.createElement('div');
-    group.className = 'spellbook-filter-group';
-    options.forEach(tag => {
-      const box = _createSpellbookFilterCheckbox(tag, checked.includes(tag),
-        isChecked => _setSpellbookFilter(facet.key, tag, isChecked));
-      if (facet.titles?.[tag]) box.title = facet.titles[tag];
-      group.appendChild(box);
+    const chips = options.map(tag => {
+      const chip = _createSpellbookFilterChip(tag, checked.includes(tag),
+        isChecked => _setSpellbookFilter(facet.key, tag, isChecked),
+        facet.key === 'schools' ? createSchoolIcon(tag) : null);
+      if (facet.titles?.[tag]) chip.title = facet.titles[tag];
+      return chip;
     });
-    section.append(label, group);
-    facetBox.appendChild(section);
+    facetBox.appendChild(_createSpellbookFilterSection(facet.label, chips, checked.length,
+      () => _clearSpellbookFilter(facet.key)));
   });
 
   document.querySelectorAll('#spellbook-sort input[name="spellbook-sort"]').forEach(radio => {
@@ -602,14 +623,62 @@ function _renderSpellbookSettings(classRows, available) {
   document.getElementById('spellbook-reset-filters').disabled = !isFiltered;
 }
 
-function _createSpellbookFilterCheckbox(label, checked, onChange) {
-  const wrap = document.createElement('label');
+// One filter group: its title, what it currently lets through ("All" when nothing
+// is checked, since that filters nothing), a Clear button, and its chips.
+function _createSpellbookFilterSection(title, chips, checkedCount, onClear) {
+  const section = document.createElement('section');
+  section.className = 'spellbook-filter-section';
+
+  const header = document.createElement('div');
+  header.className = 'spellbook-filter-header';
+  const label = document.createElement('span');
+  label.className = 'spellbook-settings-label';
+  label.textContent = title;
+  const status = document.createElement('span');
+  status.className = 'spellbook-filter-status';
+  status.classList.toggle('active', checkedCount > 0);
+  status.textContent = checkedCount ? `${checkedCount} selected` : 'All';
+  header.append(label, status);
+  if (checkedCount) {
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'spellbook-filter-clear';
+    clear.textContent = 'Clear';
+    clear.addEventListener('click', onClear);
+    header.appendChild(clear);
+  }
+
+  const group = document.createElement('div');
+  group.className = 'spellbook-filter-group';
+  group.append(...chips);
+  section.append(header, group);
+  return section;
+}
+
+// A toggle chip: a real checkbox (keyboard and screen readers) drawn as a pill.
+function _createSpellbookFilterChip(label, checked, onChange, iconEl) {
+  const chip = document.createElement('label');
+  chip.className = 'spellbook-chip';
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = checked;
   box.addEventListener('change', () => onChange(box.checked));
-  wrap.append(box, document.createTextNode(label));
-  return wrap;
+  const text = document.createElement('span');
+  text.textContent = label;
+  chip.append(box);
+  if (iconEl) {
+    iconEl.removeAttribute('title'); // the chip's own text already names it
+    iconEl.setAttribute('aria-hidden', 'true');
+    chip.append(iconEl);
+  }
+  chip.append(text);
+  return chip;
+}
+
+function _clearSpellbookFilter(prefKey) {
+  spellbookPrefs[prefKey] = [];
+  _saveSpellbookPrefs();
+  _renderSpellSheetContent();
 }
 
 function _setSpellbookFilter(prefKey, name, isChecked) {

@@ -161,7 +161,8 @@ A GM with nobody picked has no character, so Shop is the whole left panel (`sync
 - A cast is a chat message (`kind: 'cast'`) and is gated by `isReadOnly()` (it writes).
 - The Available pool includes spells tagged only with classes the character lacks, ungated, so a
   feat can grant them. Owned classes are opt-out (`hiddenClasses`), others opt-in
-  (`shownExtraClasses`), so empty prefs already mean "only yours checked".
+  (`shownExtraClasses`), so empty prefs already mean "only yours checked". In every group,
+  nothing checked means everything shown (`_getShownSpellbookClassNames()` for classes).
 - **Hiding a class or school never touches `knownSpells`**; Known is computed from the unfiltered
   pool.
 - A prefs change calls `_renderSpellSheetContent()` directly, because `renderSpellSheet()`'s gate

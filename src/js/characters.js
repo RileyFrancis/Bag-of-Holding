@@ -145,7 +145,50 @@ function _normalizeCharacterMeta(meta, id) {
     level: getTotalLevel(classLevels, m.level),
     subclass: classLevels.find(e => e.subclass)?.subclass ?? '',
     strength: abilities.str, // mirror
+    icon: normalizeCharacterIcon(m.icon),
   };
+}
+
+// ─── CHARACTER ICON ───
+// The crest on a roster card: an emoji (or '' for the name's initial) on a
+// colour (or '' for the theme's accent).
+
+// Cleans a saved icon: one grapheme of emoji, and a #rrggbb colour or nothing.
+function normalizeCharacterIcon(raw) {
+  const color = String(raw?.color ?? '');
+  return {
+    emoji: getFirstGrapheme(String(raw?.emoji ?? '').trim()),
+    color: /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : '',
+  };
+}
+
+// The first user-perceived character of a string, so a flag or a skin-toned
+// emoji is kept whole rather than cut mid-sequence.
+function getFirstGrapheme(text) {
+  if (!text) return '';
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const first = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)[Symbol.iterator]().next();
+    return first.done ? '' : first.value.segment;
+  }
+  return Array.from(text)[0] ?? '';
+}
+
+// Draws a character's crest into `el`: their emoji, or the initial of `name`,
+// on their colour or the accent. `name` defaults to the character's own.
+function fillCharacterCrest(el, icon, name) {
+  const { emoji, color } = normalizeCharacterIcon(icon);
+  el.textContent = emoji || (getFirstGrapheme(String(name ?? '').trim()) || '?').toUpperCase();
+  el.classList.toggle('emoji', !!emoji);
+  el.classList.toggle('custom', !!color);
+  // A chosen colour is data, not a palette token, so it rides in as a property
+  // the stylesheet builds the seal from.
+  if (color) {
+    el.style.setProperty('--crest-color', color);
+    el.style.setProperty('--crest-ink', getReadableInkOn(color));
+  } else {
+    el.style.removeProperty('--crest-color');
+    el.style.removeProperty('--crest-ink');
+  }
 }
 
 function _createCharacterSlot(meta, rest = {}) {
@@ -475,12 +518,11 @@ function _buildCharacterCard(slot) {
   });
   card.appendChild(menuBtn);
 
-  // Head: the initial as a crest, beside the name and level.
+  // Head: the character's icon as a crest, beside the name and level.
   const crestEl = document.createElement('span');
   crestEl.className = 'char-card-crest';
   crestEl.setAttribute('aria-hidden', 'true');
-  // Array.from so an initial outside the BMP isn't split in half.
-  crestEl.textContent = (Array.from((c.name ?? '').trim())[0] ?? '?').toUpperCase();
+  fillCharacterCrest(crestEl, c.icon, c.name);
 
   const nameEl = document.createElement('div');
   nameEl.className = 'char-card-name';

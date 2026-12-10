@@ -1077,10 +1077,32 @@
 <div id="character-modal" class="modal hidden">
   <div class="modal-box">
     <h2 id="character-modal-title">Character Setup</h2>
-    <label class="field">
-      <span>Name</span>
-      <input type="text" id="char-name-input" maxlength="40" value="Unnamed Hero">
-    </label>
+    <!-- The icon is the crest on the character's roster card. The button is
+         that crest, live; clicking it folds the picker open beneath. Swatches
+         and emoji are built by src/js/character-setup.js. -->
+    <div class="char-identity-row">
+      <button type="button" id="char-icon-btn" class="char-card-crest char-icon-btn"
+              title="Change icon" aria-label="Change character icon"
+              aria-expanded="false" aria-controls="char-icon-panel"></button>
+      <label class="field">
+        <span>Name</span>
+        <input type="text" id="char-name-input" maxlength="40" value="Unnamed Hero">
+      </label>
+    </div>
+    <div id="char-icon-panel" class="char-icon-panel hidden">
+      <div class="char-icon-group">
+        <span class="field-label">Colour</span>
+        <div id="char-icon-colors" class="char-icon-colors"></div>
+      </div>
+      <div class="char-icon-group">
+        <span class="field-label">Emoji</span>
+        <div id="char-icon-emojis" class="char-icon-emojis"></div>
+        <label class="char-icon-custom">
+          <span class="field-label">Or type your own</span>
+          <input type="text" id="char-icon-emoji-input" autocomplete="off" placeholder="🙂">
+        </label>
+      </div>
+    </div>
     <label class="field">
       <span>Species</span>
       <input type="text" id="char-race-input" maxlength="30" placeholder="e.g. Half-Elf"

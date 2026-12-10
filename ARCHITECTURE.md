@@ -284,6 +284,12 @@ into a one-character roster; a missing `campaigns` or `homebrew` is filled in by
 `normalizeCampaigns()`/`normalizeHomebrew()`, so neither needs a migration. Only custom items are saved, since
 the defaults are re-hydrated from `data/items.csv` on every boot.
 
+A character's `icon` (`{ emoji, color }`, both `''` by default) is the crest on its
+roster card, set in Character Setup. It lives on the character, not in browser
+storage, because it is part of who the character is. `normalizeCharacterIcon()`
+keeps one grapheme of emoji and a `#rrggbb` colour; an empty field falls back to
+the name's initial and the theme accent, so an older save needs no migration.
+
 Cloud save stores the whole save as **one JSON string**, not a tree: RTDB drops
 nulls and empty objects, and the save file is full of both, so a tree write would
 silently fail to replicate a deletion.

@@ -33,6 +33,28 @@ const CHAR_PICKER_GAP = 14;     // px between the picker and the dialog
 const CHAR_PICKER_MARGIN = 8;   // px kept clear of the viewport edge
 const CHAR_PICKER_FADE = 32;    // px of fade at an edge options have scrolled past
 
+// The icon picker's offer. A colour is saved as hex data on the character, so
+// these are presets for a user choice, not palette tokens; '' is the accent.
+const CHAR_ICON_COLORS = ['', '#9e2a2b', '#c2571a', '#b8860b', '#4f7d2a', '#1f7a6d',
+                          '#2b5d9e', '#5b3f9e', '#9e3f7a', '#6b4f36', '#3a3f47'];
+const CHAR_ICON_EMOJIS = [
+  '⚔️', '🗡️', '🏹', '🛡️', '🪓', '🔨', '🪄', '🔮', '📜', '📖', '🧪', '🎻',
+  '🧙', '🧝', '🧛', '🧚', '🥷', '🤺', '👑', '💀', '👹', '👻', '🐉', '🦄',
+  '🐺', '🦉', '🦅', '🐻', '🐍', '🦇', '🕷️', '🐈‍⬛', '🔥', '❄️', '⚡', '🌙',
+  '☀️', '⭐', '🌿', '🍄', '🌹', '🌊', '🗝️', '💎', '💰', '🎲', '🍺', '⚖️',
+];
+
+const charIconBtnEl = document.getElementById('char-icon-btn');
+const charIconPanelEl = document.getElementById('char-icon-panel');
+const charIconColorsEl = document.getElementById('char-icon-colors');
+const charIconEmojisEl = document.getElementById('char-icon-emojis');
+const charIconEmojiInputEl = document.getElementById('char-icon-emoji-input');
+const charNameInputEl = document.getElementById('char-name-input');
+
+// The icon being edited, `{ emoji, color }`; like the class rows, it reaches the
+// character only on Save.
+let charModalIcon = normalizeCharacterIcon(null);
+
 // The `data-options` field the picker serves (null when closed), the highlighted
 // row (-1 for none), and whether a pick is writing to the field right now.
 let charPickerInput = null;
@@ -63,6 +85,9 @@ function openCharModal(targetId = null, { isNew = false } = {}) {
   // A copy, not the character's own array — nothing here may reach the model
   // before Save.
   charModalClasses = getClassEntries(c).map(e => ({ ...e }));
+  charModalIcon = normalizeCharacterIcon(c.icon);
+  _setCharIconPanelOpen(false);
+  _renderCharIconPicker();
 
   // Hints, refreshed on open rather than once at load: custom classes and
   // species will arrive through the registries, and this is where they show up.
@@ -91,6 +116,7 @@ function _readCharModalFields(current) {
     classLevels: charModalClasses,
     level: Number.isFinite(level) ? level : (current?.level ?? 1),
     spellsEnabled: document.getElementById('char-spells-input').checked,
+    icon: { ...charModalIcon },
   };
 }
 
@@ -156,6 +182,100 @@ saveCharBtnEl.addEventListener('click', () => {
 });
 
 document.getElementById('sheet-setup-btn').addEventListener('click', () => openCharModal());
+
+// ─── CHARACTER ICON ───
+// The crest beside the name, and the swatches and emoji folded open under it.
+
+function _setCharIconPanelOpen(isOpen) {
+  charIconPanelEl.classList.toggle('hidden', !isOpen);
+  charIconBtnEl.setAttribute('aria-expanded', String(isOpen));
+}
+
+// Redraws the preview crest and marks the chosen swatch and emoji.
+function _renderCharIconPicker() {
+  fillCharacterCrest(charIconBtnEl, charModalIcon, charNameInputEl.value);
+
+  charIconColorsEl.querySelectorAll('[data-color]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.color === charModalIcon.color));
+  });
+  const isPreset = CHAR_ICON_COLORS.includes(charModalIcon.color);
+  const customEl = charIconColorsEl.querySelector('.char-icon-color-custom');
+  customEl.classList.toggle('selected', !isPreset);
+  if (!isPreset) customEl.querySelector('input').value = charModalIcon.color;
+
+  charIconEmojisEl.querySelectorAll('button').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.emoji === charModalIcon.emoji));
+  });
+  // The initial option shows whose initial it would be.
+  const initialEl = charIconEmojisEl.querySelector('.char-icon-initial');
+  initialEl.textContent = (getFirstGrapheme(charNameInputEl.value.trim()) || '?').toUpperCase();
+
+  const isListed = !charModalIcon.emoji || CHAR_ICON_EMOJIS.includes(charModalIcon.emoji);
+  if (document.activeElement !== charIconEmojiInputEl) {
+    charIconEmojiInputEl.value = isListed ? '' : charModalIcon.emoji;
+  }
+}
+
+function _setCharIcon(patch) {
+  charModalIcon = normalizeCharacterIcon({ ...charModalIcon, ...patch });
+  _renderCharIconPicker();
+}
+
+// Built once: the swatches, the custom colour well, the initial and the emoji.
+function _buildCharIconPicker() {
+  CHAR_ICON_COLORS.forEach(color => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'char-icon-color' + (color ? '' : ' default');
+    btn.dataset.color = color;
+    btn.title = color ? color : 'Theme accent';
+    btn.setAttribute('aria-label', color ? 'Colour ' + color : 'Theme accent colour');
+    if (color) btn.style.setProperty('--swatch', color);
+    btn.addEventListener('click', () => _setCharIcon({ color }));
+    charIconColorsEl.appendChild(btn);
+  });
+
+  const customEl = document.createElement('label');
+  customEl.className = 'char-icon-color char-icon-color-custom';
+  customEl.title = 'Any colour';
+  const customInput = document.createElement('input');
+  customInput.type = 'color';
+  customInput.setAttribute('aria-label', 'Any colour');
+  customInput.addEventListener('input', () => _setCharIcon({ color: customInput.value }));
+  customEl.appendChild(customInput);
+  charIconColorsEl.appendChild(customEl);
+
+  const initialBtn = document.createElement('button');
+  initialBtn.type = 'button';
+  initialBtn.className = 'char-icon-emoji char-icon-initial';
+  initialBtn.dataset.emoji = '';
+  initialBtn.title = 'Use the first letter of the name';
+  initialBtn.addEventListener('click', () => _setCharIcon({ emoji: '' }));
+  charIconEmojisEl.appendChild(initialBtn);
+
+  CHAR_ICON_EMOJIS.forEach(emoji => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'char-icon-emoji';
+    btn.dataset.emoji = emoji;
+    btn.textContent = emoji;
+    btn.addEventListener('click', () => _setCharIcon({ emoji }));
+    charIconEmojisEl.appendChild(btn);
+  });
+}
+
+_buildCharIconPicker();
+
+charIconBtnEl.addEventListener('click', () => {
+  _setCharIconPanelOpen(charIconPanelEl.classList.contains('hidden'));
+});
+// Typing or pasting any emoji; an empty box goes back to the initial.
+charIconEmojiInputEl.addEventListener('input', () => {
+  _setCharIcon({ emoji: charIconEmojiInputEl.value });
+});
+charIconEmojiInputEl.addEventListener('blur', () => _renderCharIconPicker());
+// The initial in the crest follows the name as it is typed.
+charNameInputEl.addEventListener('input', () => _renderCharIconPicker());
 
 // The header name opens the same dialog from any view, gated like the sheet's gear.
 const charNameDisplayEl = document.getElementById('char-name-display');

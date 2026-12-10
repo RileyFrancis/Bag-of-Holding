@@ -175,8 +175,8 @@ function _getContrastRatio(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-// Whichever of the palette's two inks reads better on this fill.
-function _getReadableInkOn(hex) {
+// Whichever of the palette's two inks (`--ink`/`--paper`) reads better on a hex fill.
+function getReadableInkOn(hex) {
   const css = getComputedStyle(document.documentElement);
   const ink = (css.getPropertyValue('--ink') || '#1a1206').trim();
   const paper = (css.getPropertyValue('--paper') || '#fdf6e4').trim();
@@ -294,7 +294,7 @@ function _computeAccentVars(prefs) {
     const primary = prefs.primary;
     if (primary) {
       Object.assign(out[theme], _resolveRoleTokens('primary', primary, theme));
-      out[theme]['--on-accent'] = _getReadableInkOn(out[theme]['--accent']);
+      out[theme]['--on-accent'] = getReadableInkOn(out[theme]['--accent']);
       Object.assign(out[theme], _getCritColorSwaps(out[theme]['--accent'], theme));
     }
 

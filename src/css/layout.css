@@ -215,7 +215,8 @@ body.party-readonly #char-name-display { pointer-events: none; }
 #app.sidebar-collapsed #viewing-banner { padding-right: 42px; }
 #app.equip-collapsed   #inv-layout-btn   { left: 46px; }
 #app.sidebar-collapsed #dice-dock-btn   { right: 46px; }
-#app.sidebar-collapsed .rest-dock-btn   { right: 49px; }
+#app.sidebar-collapsed .rest-dock-btn,
+#app.sidebar-collapsed #map-btn         { right: 49px; }
 #app.sidebar-collapsed #dice-dock-panel { right: 96px; }
 #app.sidebar-collapsed #short-rest-tray { right: 67px; }
 

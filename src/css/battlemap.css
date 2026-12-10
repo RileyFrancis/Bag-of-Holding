@@ -3,26 +3,21 @@
    ============================================================ */
 
 /* ─── THE BUTTON ─────────────────────────────────────────── */
-/* Bottom left of the middle of the app, opposite the corner the dice land in.
-   Inside #inventory-panel for the reason #dice-history is: the map is the
-   *app's* answer to "where are we", not one panel's — and this is the middle,
-   which is the panel the map then fills.
-
-   z-index 7 clears #gm-placeholder (5) and the character tabs (6), exactly as
-   the dice stack does, so a GM with nobody selected still has a way in. It
-   stands down once the map is up: the way in is not needed from inside. */
+/* In #dice-dock, between the dice button and the rest buttons, sized and
+   centred like the rests. It shares the dock's z-index and its absence on the
+   map. While it shows, #dice-dock.has-map-btn pushes the rests down a slot. */
 #map-btn {
   position: absolute;
-  left: 14px;
-  bottom: 14px;
-  z-index: 7;
-  width: 42px;
-  height: 42px;
+  top: 60px;
+  right: 15px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 18px;
   color: var(--accent);
   background: var(--panel);
   border: 1px solid var(--border2);
@@ -34,14 +29,33 @@
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--panel));
 }
+#map-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+#map-btn .ico { width: 1em; height: 1em; }
 
-/* The stash sits along the bottom of this panel, so the button lands on its
-   header. The dice stack in the opposite corner solves that with
-   `pointer-events: none` — it is a readout — but this one has to take clicks,
-   so the header is padded clear of it instead. Same move `#container-tabs`
-   makes for a collapsed panel's reopen button, and driven the same way: one
-   class, set by the code that decides whether the button is there at all. */
-#inventory-panel.has-map-btn #stash-header { padding-left: 62px; }
+/* A map is up: a slowly blinking dot on the button. */
+#map-btn::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pending);
+  border: 1px solid var(--panel);
+  animation: map-btn-blink 2.4s ease-in-out infinite;
+}
+@keyframes map-btn-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #map-btn::after { animation: none; }
+}
+
+#dice-dock.has-map-btn #short-rest-btn,
+#dice-dock.has-map-btn #short-rest-tray { top: 102px; }
+#dice-dock.has-map-btn #long-rest-btn   { top: 144px; }
 
 /* ─── THE MAP VIEW ────────────────────────────────────── */
 /* The third view of the middle panel, and one switch drives the swap exactly as

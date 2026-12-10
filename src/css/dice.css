@@ -726,7 +726,7 @@
 }
 #inventory-panel.map-view #dice-dock { display: none; }
 
-/* The map button's twin, in the opposite corner. */
+/* The dock's button; the map and rest buttons hang below it. */
 #dice-dock-btn {
   position: absolute;
   top: 10px;

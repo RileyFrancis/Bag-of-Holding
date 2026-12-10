@@ -223,7 +223,7 @@ function syncCharacterViewUI() {
   // The canvas has no size until the panel is showing it; both halves are
   // no-ops when nothing changed.
   if (showMap) onMapViewShown(); else onMapViewHidden();
-  syncMapButton(); // the corner button is the way in, so it stands down once you are there
+  syncMapButton(); // the dock's map button is the way in, so it stands down once you are there
   renderCharacterTabs();
   syncSidebarTabs(); // the sidebar's tabs answer the same question
   syncLeftPanel();   // and so does the left panel's

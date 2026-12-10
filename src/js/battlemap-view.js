@@ -135,7 +135,7 @@ function isMapViewShowing() {
   return state.view === 'map' && !!getViewedMap();
 }
 
-// The corner button exists only when there is something behind it — no revealed
+// The dock's map button exists only when there is something behind it — no revealed
 // map, or no campaign, means no button; and none while the map is already up.
 function syncMapButton() {
   const btn = document.getElementById('map-btn');
@@ -144,8 +144,8 @@ function syncMapButton() {
   const shouldShow = !!map && state.view !== 'map';
   btn.classList.toggle('hidden', !shouldShow);
   btn.title = map ? 'Open the battle map — ' + map.name : 'Battle map';
-  // The stash header runs along the bottom of the panel; pad it clear of the button.
-  document.getElementById('inventory-panel').classList.toggle('has-map-btn', shouldShow);
+  // The rest buttons below it move down a slot to make room.
+  document.getElementById('dice-dock').classList.toggle('has-map-btn', shouldShow);
 }
 
 // ─── OPENING AND CLOSING ───

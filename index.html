@@ -235,6 +235,11 @@
       <div id="dice-dock">
         <button id="dice-dock-btn" type="button" title="Roll dice" aria-label="Roll dice"
                 aria-expanded="false" aria-controls="dice-dock-panel"><span class="ico ico-dice"></span></button>
+        <!-- The way onto the battle map, between the dice and the rests. Hidden
+             until there is an active map to open (for a player, a revealed one);
+             its blinking dot says one is up. Wired by src/js/battlemap-view.js. -->
+        <button id="map-btn" class="hidden" type="button" title="Battle map"
+                aria-label="Battle map"><span class="ico ico-map"></span></button>
         <!-- Short and long rest, stacked under the dice button. Wired by
              src/js/rest.js; the short rest's tray of remaining rests slides
              out to the left of its button. -->
@@ -715,14 +720,6 @@
            because the roll is the app's answer, not one panel's — and it is
            where a flung number lands. `pointer-events: none` throughout: it is
            a readout, and the stash it may overlap must stay clickable. -->
-      <!-- The way onto the battle map. Bottom left of the middle of the app,
-           opposite the corner rolls land in, and inside this panel for the same
-           reason the dice stack is: the map is the app's answer to "where are
-           we", not one panel's. Hidden until there is a map to open — for a
-           player that means one the GM has revealed. -->
-      <button id="map-btn" class="hidden" title="Battle map"
-              aria-label="Battle map"><span class="ico ico-map"></span></button>
-
       <div id="dice-history" class="hidden"><!-- rendered by _renderRollHistory() --></div>
     </div>
 

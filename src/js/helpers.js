@@ -77,6 +77,18 @@ function setIconLabel(el, name, text) {
   el.appendChild(document.createTextNode(text));
 }
 
+// The head of a home-screen card: a crest beside a title block of name and
+// subtitle. Shared by the character and campaign cards so they stay one shape.
+function createCardHead(crestEl, nameEl, subtitleEl) {
+  const head = document.createElement('div');
+  head.className = 'char-card-head';
+  const titleEl = document.createElement('div');
+  titleEl.className = 'char-card-title';
+  titleEl.append(nameEl, subtitleEl);
+  head.append(crestEl, titleEl);
+  return head;
+}
+
 // ─── COINS ─────────────────────────────────────────────────────────────────
 // Coin templates are found by identity, never hard-coded, since a default item's
 // id changes when its row is renamed. A coin is the `currency` item whose cost is

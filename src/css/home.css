@@ -43,17 +43,27 @@
   justify-content: space-between;
   gap: 20px;
   padding: 12px 28px;
-  background: var(--panel);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--panel) 92%, var(--emboss-hi)),
+    var(--panel));
   border-bottom: 1px solid var(--border2);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--emboss-hi);
+}
+.home-banner::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: var(--gold-line);
 }
 
 .home-banner-title {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   color: var(--accent);
+  text-shadow: 0 1px 0 var(--emboss-hi);
 }
 
 #home-settings-btn { font-size: 15px; line-height: 1; }
@@ -82,9 +92,8 @@
   content: '';
   position: absolute;
   left: 0; right: 0; bottom: -1px;
-  height: 1px;
+  height: 2px;
   background: var(--gold-line);
-  opacity: 0.8;
 }
 
 .home-header h1 {
@@ -95,6 +104,19 @@
   /* On the paper now, not the dark ground — so the paper's own ink, and no
      emboss. The accent still leads the page, in the gold rule underneath. */
   color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* A small gilt lozenge, the mark each section opens with. */
+.home-header h1::before {
+  content: '';
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .home-header-actions { display: flex; align-items: center; gap: 10px; }
@@ -119,21 +141,33 @@
   text-align: center;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-top: 2px solid var(--accent);
-  border-radius: 4px;
-  box-shadow: var(--shadow-soft);
-  padding: 36px 28px 32px;
-  margin-bottom: 44px;
+  border-top: 3px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: var(--shadow-deep), inset 0 1px 0 var(--emboss-hi);
+  background-image: radial-gradient(ellipse at top,
+    color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+  padding: 44px 32px 38px;
+  margin-bottom: 48px;
 }
 
 #home-welcome h1,
 #missing-panel h1 {
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--accent);
-  margin-bottom: 12px;
+  margin-bottom: 18px;
+}
+/* A short gilt rule between the title and the prose. */
+#home-welcome h1::after,
+#missing-panel h1::after {
+  content: '';
+  display: block;
+  width: 160px;
+  height: 2px;
+  margin: 14px auto 0;
+  background: var(--gold-line);
 }
 
 #home-welcome p,
@@ -153,13 +187,20 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+.home-welcome-actions .btn-primary { padding: 10px 20px; font-size: 14px; }
 
+/* An empty grid is a dashed slot waiting to be filled, not bare text. It spans
+   the grid so it is never squeezed into one card's column. */
 .home-empty {
-  /* Also on the paper, so the paper's dimmed ink. */
+  grid-column: 1 / -1;
   color: var(--text-dim);
   font-size: 13px;
-  padding: 40px 0;
+  font-style: italic;
+  padding: 32px 16px;
   text-align: center;
+  background: color-mix(in srgb, var(--field) 45%, transparent);
+  border: 1px dashed var(--border2);
+  border-radius: 6px;
 }
 
 #home-card-grid {
@@ -174,30 +215,78 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding: 16px 16px 14px;
+  padding: 18px 16px 14px;
   background: var(--panel);
   border: 1px solid var(--border2);
-  border-radius: 4px;
+  border-radius: 6px;
   box-shadow: var(--shadow-soft), inset 0 1px 0 var(--emboss-hi);
   transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+/* A gilt band across the top edge; it brightens with the hover. */
+.char-card::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 14px; right: 14px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--accent-soft), var(--accent), var(--accent-soft));
+  opacity: 0.55;
+  transition: opacity 0.15s;
 }
 .char-card.selectable { cursor: pointer; }
 .char-card.selectable:hover {
   border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-deep), inset 0 1px 0 var(--emboss-hi);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-deep), inset 0 1px 0 var(--emboss-hi),
+              0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
 }
+.char-card.selectable:hover::before,
+.char-card.active::before { opacity: 1; }
 .char-card.active {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--emboss-hi),
+              0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* The crest and the name and level beside it. */
+.char-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 24px; /* clear of the ⋯ button */
+  margin-bottom: 8px;
+}
+.char-card-title { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* A struck seal: the character's initial, or a campaign's die. */
+.char-card-crest {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--on-accent);
+  background: radial-gradient(circle at 35% 30%,
+    color-mix(in srgb, var(--accent) 80%, var(--paper)),
+    var(--accent) 55%,
+    var(--accent-soft));
+  border: 1px solid var(--accent-soft);
+  box-shadow: inset 0 1px 0 var(--emboss-hi), inset 0 -2px 4px var(--emboss-lo),
+              0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .char-card-name {
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--accent);
-  padding-right: 28px; /* clear of the ⋯ button */
   overflow-wrap: anywhere;
 }
 
@@ -207,7 +296,6 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-dim);
-  margin-bottom: 4px;
 }
 
 .char-card-row {
@@ -218,7 +306,7 @@
 }
 .char-card-key {
   flex-shrink: 0;
-  width: 44px;
+  width: 52px;
   padding-top: 2px;
   color: var(--text-dim);
   font-size: 10px;
@@ -228,27 +316,34 @@
 }
 .char-card-val { color: var(--text); overflow-wrap: anywhere; }
 
+/* Pushed to the bottom, so cards of unequal content in one row share a footline. */
 .char-card-foot {
-  margin-top: 10px;
-  padding-top: 8px;
+  margin-top: auto;
+  padding-top: 9px;
   border-top: 1px solid var(--border);
   font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
   color: var(--text-dim);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
 }
+/* The foot's own margin is spent on the push, so the last row holds the gap.
+   Not `:last-of-type`, which counts divs and would land on the foot. */
+.char-card-row:has(+ .char-card-foot) { margin-bottom: 10px; }
 
 .char-card-badge {
   position: absolute;
   left: 16px;
-  bottom: -8px;
-  padding: 2px 7px;
+  bottom: -9px;
+  padding: 2px 8px;
   font-size: 9px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--on-accent);
   background: var(--accent);
-  border-radius: 2px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 10px;
   box-shadow: var(--shadow-soft);
 }
 

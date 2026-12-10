@@ -37,9 +37,16 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-dim);
-  margin-bottom: 4px;
 }
 .campaign-card-role.gm { color: var(--accent); }
+
+/* The GM's seal is struck in gold; a player's is the same seal, uninked. */
+.campaign-card-crest { font-size: 20px; }
+.campaign-card-crest.player {
+  color: var(--accent);
+  background: var(--field);
+  border-color: var(--border2);
+}
 
 /* The code is read aloud and typed in by other people, so it is set apart from
    the prose around it: tracked out, accented, and with the digits on a fixed

@@ -475,15 +475,22 @@ function _buildCharacterCard(slot) {
   });
   card.appendChild(menuBtn);
 
+  // Head: the initial as a crest, beside the name and level.
+  const crestEl = document.createElement('span');
+  crestEl.className = 'char-card-crest';
+  crestEl.setAttribute('aria-hidden', 'true');
+  // Array.from so an initial outside the BMP isn't split in half.
+  crestEl.textContent = (Array.from((c.name ?? '').trim())[0] ?? '?').toUpperCase();
+
   const nameEl = document.createElement('div');
   nameEl.className = 'char-card-name';
   nameEl.textContent = c.name;
-  card.appendChild(nameEl);
 
   const levelEl = document.createElement('div');
   levelEl.className = 'char-card-level';
   levelEl.textContent = 'Level ' + c.level;
-  card.appendChild(levelEl);
+
+  card.appendChild(createCardHead(crestEl, nameEl, levelEl));
 
   [['Class', describeCharacterClasses(c) || '—'],
    ['Species', c.race || '—']].forEach(([label, value]) => {

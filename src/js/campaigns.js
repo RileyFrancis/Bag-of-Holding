@@ -269,15 +269,20 @@ function _createCampaignCard(c) {
   });
   card.appendChild(menuBtn);
 
+  const crestEl = document.createElement('span');
+  crestEl.className = 'char-card-crest campaign-card-crest ' + c.role;
+  crestEl.setAttribute('aria-hidden', 'true');
+  crestEl.appendChild(createIconEl(isGM ? 'd20' : 'dice'));
+
   const nameEl = document.createElement('div');
   nameEl.className = 'char-card-name';
   nameEl.textContent = c.name || c.code;
-  card.appendChild(nameEl);
 
   const roleEl = document.createElement('div');
   roleEl.className = 'campaign-card-role ' + c.role;
   roleEl.textContent = isGM ? 'Game Master' : 'Player';
-  card.appendChild(roleEl);
+
+  card.appendChild(createCardHead(crestEl, nameEl, roleEl));
 
   // Every row is drawn whether filled or not — a row that vanished would shuffle
   // the others along (same as the sheet's identity block).

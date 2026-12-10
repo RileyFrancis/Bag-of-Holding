@@ -27,7 +27,8 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-.homebrew-empty { padding: 24px 12px; }
+/* Already inside the tree's panel, so it drops the empty grid's dashed slot. */
+.homebrew-empty { padding: 24px 12px; background: none; border: none; }
 
 /* ─── ROWS ───────────────────────────────────────────────── */
 .hb-row {

@@ -13,6 +13,13 @@ export type Palette = {
   textDim: string;
   accent: string;
   accentSoft: string;
+  // Recessed wells: text inputs.
+  field: string;
+  // Text on an accent fill.
+  onAccent: string;
+  danger: string;
+  // The veil behind a modal (the root's backdrop gradient at its edge).
+  scrim: string;
 };
 
 // The grounds are tokens.css's oklch() values converted to sRGB hex.
@@ -26,6 +33,10 @@ export const LIGHT_PALETTE: Palette = {
   textDim: '#71603f',
   accent: '#8a5a1c',
   accentSoft: '#b08542',
+  field: '#ded0ae',
+  onAccent: '#fdf6e4',
+  danger: '#a3291f',
+  scrim: 'rgba(12, 8, 3, 0.72)',
 };
 
 export const DARK_PALETTE: Palette = {
@@ -38,6 +49,10 @@ export const DARK_PALETTE: Palette = {
   textDim: '#a08d6c',
   accent: '#d4a24c',
   accentSoft: '#b8873a',
+  field: '#14100b',
+  onAccent: '#1a1206',
+  danger: '#d9584f',
+  scrim: 'rgba(12, 8, 3, 0.72)',
 };
 
 // The palette for the device's current light/dark setting.

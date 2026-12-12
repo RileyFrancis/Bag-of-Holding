@@ -46,10 +46,33 @@ settings; stage 2 and 6) feeds `addHomebrewToGameData()`, and the pickers themse
 
 ## 2. Accounts and sync
 
-- Firebase JS SDK (modular), auth persisted with AsyncStorage on native.
-- Email/password sign-in; Google sign-in needs a development build (not Expo Go).
-- Cloud save read/write with the conflict modal; never resolved on the user's behalf.
-- App state store (Zustand or a reducer) shaped like the root `state`.
+- [x] Firebase JS SDK (modular, v13) started lazily on the client from `EXPO_PUBLIC_FIREBASE_*`
+      (`client/.env`, see `.env.example`); auth persisted with AsyncStorage on native through
+      `create-auth.native.ts`, the browser default on web. No config means offline, as in the root.
+- [x] Email/password sign-in, sign-up with a display name, password reset, sign-out, and account
+      deletion (re-authenticate, delete the cloud save, leave every campaign, delete the user).
+      Google sign-in works on web only; iOS and Android need a development build with a native
+      Google module, so the button is hidden there.
+- [x] Cloud save (`users/<uid>/save`, one JSON string) with the sign-in reconcile, debounced
+      push, echo skipping and the conflict modal, which nothing but the user's choice settles.
+- [x] App state store: Zustand, shaped like the root `state`. The roster ⇄ working copy bridge
+      (`commitActiveCharacter`, `loadActiveCharacterIntoLive`, `ensureCharacter`, applying and
+      building the save) is pure in `core/app-state.ts`.
+
+The bridge is checked against the root `characters.js` and `persistence.js` on 600 random saves
+that are applied, edited, committed and switched. The sync runs against a fake database in Node
+tests, and account deletion's campaign cleanup against the root `campaigns.js`.
+`EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` points a build at the local Firebase emulators.
+
+Two deliberate differences from the root:
+- Nothing is pushed before the sign-in reconcile settles or while the conflict is open. The
+  root's debounced push can fire in that window and silently overwrite the account.
+- A save the root throws on loading (a non-array `equipLayout`, a null instance beside a
+  homebrew item) loads here instead.
+
+Open: like the root, a device that was closed while another changed the save asks on its next
+launch, even when it has no edits of its own. Remembering the last synced JSON on the device
+would let it take the account's save quietly instead.
 
 ## 3. Roster and character sheet
 
@@ -89,6 +112,5 @@ Map view (Skia), tokens, fog ray-fans, elevation, initiative.
 
 ## Open decisions
 
-- State library (Zustand vs. a reducer with context).
 - Phone layout for the inventory and the three-panel desktop views.
 - Whether the web build keeps desktop features (hotkeys, hover cards) through platform files.

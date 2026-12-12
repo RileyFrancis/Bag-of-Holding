@@ -23,7 +23,8 @@ Port the pure logic into `src/core/` as typed modules, with Node tests:
 - [x] `items.csv` + `magic-items.json` loading and the variant/abstract family build
       (parity-tested against the root `items.js`)
 - [x] legacy template id migration
-- save normalization (`normalizeSavePayload`, needs character meta and classes)
+- [x] save normalization: character meta and classLevels, abilities, campaign bookmarks and
+      settings, homebrew store, the cloud record (fuzz-tested against the root code)
 - grid occupancy, shapes and rotation, `rebuildGrid` unplacing
 - abilities, proficiency, multiclass spell slots, Pact Magic
 - tags parser, effects, feature choices

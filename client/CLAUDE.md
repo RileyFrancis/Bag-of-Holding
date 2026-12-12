@@ -21,6 +21,8 @@ stages. The root CLAUDE.md invariants still describe the behavior to reproduce.
 - **A port is checked against the root code it replaces**: `src/core/test-support/root-app.ts`
   runs root scripts in a `vm` sandbox on the real data files. Compare large results item by
   item and report only the first difference; a full diff of the catalogue exhausts memory.
+  The sandbox stubs the DOM and any global from a file it didn't load, so only load-time wiring
+  is faked: never compare a value that came from a stub.
 - `npm test` runs `src/**/*.test.ts`; also run `npm run typecheck` and `npx expo lint`.
 - Every colour comes from `src/theme/palette.ts`; never write a colour literal in a component.
 

@@ -29,3 +29,33 @@ export const RARITY_LABELS: Record<Rarity, string> = {
 export function isRarity(value: string): value is Rarity {
   return (RARITY_ORDER as readonly string[]).includes(value);
 }
+
+// ─── CHARACTERS ───
+
+export type AbilityId = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
+
+export const ABILITIES: readonly { id: AbilityId; label: string }[] = [
+  { id: 'str', label: 'Strength' },
+  { id: 'dex', label: 'Dexterity' },
+  { id: 'con', label: 'Constitution' },
+  { id: 'int', label: 'Intelligence' },
+  { id: 'wis', label: 'Wisdom' },
+  { id: 'cha', label: 'Charisma' },
+];
+
+export const ABILITY_SCORE_MAX = 30; // the highest an ability score goes, tags included
+export const MAX_LEVEL = 20; // highest character and class level
+
+// ─── HOMEBREW ───
+
+export type HomebrewKind = 'class' | 'subclass' | 'species' | 'background' | 'feat' | 'item' | 'spell';
+
+export const HOMEBREW_KINDS: readonly { id: HomebrewKind; label: string }[] = [
+  { id: 'class', label: 'Class' },
+  { id: 'subclass', label: 'Subclass' },
+  { id: 'species', label: 'Species' },
+  { id: 'background', label: 'Background' },
+  { id: 'feat', label: 'Feat' },
+  { id: 'item', label: 'Item' },
+  { id: 'spell', label: 'Spell' },
+];

@@ -30,19 +30,64 @@ class RepoFileRequest {
   }
 }
 
-// Loads root src/js files into one shared global scope, in the order given, and
-// returns that scope. `globals` seeds names the scripts expect from other files.
-export function loadRootScripts(files: string[], globals: Record<string, unknown> = {}): vm.Context {
-  const context = vm.createContext({
+// A stand-in that accepts any property read, call or construction and returns
+// itself, so a root script's load-time DOM wiring (getElementById(…).addEventListener)
+// runs without a browser.
+function createPermissiveStub(): unknown {
+  const stub: unknown = new Proxy(function stubTarget() {}, {
+    get(_target, property) {
+      if (property === Symbol.toPrimitive) return () => '';
+      if (property === 'then') return undefined; // not a promise
+      return stub;
+    },
+    apply: () => stub,
+    construct: () => stub as object,
+    set: () => true,
+  });
+  return stub;
+}
+
+const MAX_STUBBED_GLOBALS = 100; // gives up rather than loop on a script that can never load
+
+function createRootContext(globals: Record<string, unknown>, stubbedNames: Set<string>): vm.Context {
+  return vm.createContext({
     console: { ...console, warn: () => {}, error: console.error },
     XMLHttpRequest: RepoFileRequest,
+    document: createPermissiveStub(),
+    window: createPermissiveStub(),
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    ...Object.fromEntries([...stubbedNames].map(name => [name, createPermissiveStub()])),
     ...globals,
   });
-  files.forEach(file => {
-    const source = readFileSync(resolve(REPO_ROOT, 'src/js', file), 'utf8');
-    vm.runInContext(source, context, { filename: file });
-  });
-  return context;
+}
+
+// The name in a "<name> is not defined" error. Read off the message, not with
+// `instanceof`: errors thrown inside the context belong to its own realm.
+function getMissingGlobalName(error: unknown): string | null {
+  const message = String((error as { message?: unknown } | null)?.message ?? '');
+  return message.match(/^(\S+) is not defined$/)?.[1] ?? null;
+}
+
+// Loads root src/js files into one shared global scope, in the order given, and
+// returns that scope. `globals` seeds names the scripts expect from other files.
+// A global from a file not loaded (one only its load-time wiring calls) is stubbed:
+// each miss restarts the load in a fresh context, since a half-run script can't rerun.
+export function loadRootScripts(files: string[], globals: Record<string, unknown> = {}): vm.Context {
+  const stubbedNames = new Set<string>();
+  for (;;) {
+    const context = createRootContext(globals, stubbedNames);
+    try {
+      files.forEach(file => {
+        const source = readFileSync(resolve(REPO_ROOT, 'src/js', file), 'utf8');
+        vm.runInContext(source, context, { filename: file });
+      });
+      return context;
+    } catch (error) {
+      const missingName = getMissingGlobalName(error);
+      if (!missingName || stubbedNames.has(missingName) || stubbedNames.size >= MAX_STUBBED_GLOBALS) throw error;
+      stubbedNames.add(missingName);
+    }
+  }
 }
 
 // Evaluates an expression in the scripts' shared scope, where their top-level

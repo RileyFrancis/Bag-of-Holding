@@ -75,6 +75,16 @@
 #account-name  { font-size: 12px; font-weight: 700; }
 #account-email { font-size: 11px; color: var(--text-dim); }
 #account-sync-status.sync-error { color: var(--danger); font-style: normal; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ─── DELETE ACCOUNT ─────────────────────────────────────── */
+#delete-account-confirm-btn {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+#delete-account-confirm-btn:disabled { opacity: 0.4; cursor: default; }
 
 /* ─── TWO INVENTORIES (first sign-in) ────────────────────── */
 .cloud-choice-row { display: flex; gap: 10px; }

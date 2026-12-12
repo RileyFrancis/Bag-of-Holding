@@ -1937,6 +1937,41 @@
   </div>
 </div>
 
+<!-- ===== DELETE ACCOUNT MODAL ===== -->
+<!-- Firebase only deletes an account after a fresh sign-in, so this asks for the
+     password (or a Google popup) as its confirmation. See auth.js. -->
+<div id="delete-account-modal" class="modal hidden" data-backdrop-close="false">
+  <div class="modal-box narrow">
+    <h2>Delete Account</h2>
+    <p class="modal-note">
+      This permanently deletes your account and the characters saved to it.
+      Campaigns you run are deleted for everyone in them. In campaigns you play
+      in, your seat, your character and your shared homebrew are removed.
+      Chat messages and rolls you sent stay until their campaign is deleted.
+    </p>
+    <p class="modal-note">
+      Characters in this browser stay here, as they are when signed out. Delete
+      them from the home screen if you want them gone too.
+    </p>
+
+    <label class="field" id="delete-account-password-field">
+      <span>Password</span>
+      <input type="password" id="delete-account-password" autocomplete="current-password" placeholder="••••••••">
+    </label>
+    <p class="modal-note hidden" id="delete-account-google-note">
+      Google will ask you to sign in once more to confirm it's you.
+    </p>
+
+    <p id="delete-account-error" class="auth-error hidden"></p>
+
+    <button id="delete-account-confirm-btn" class="btn-sm danger">Delete My Account</button>
+
+    <div class="modal-footer">
+      <button class="cancel-btn btn-sm">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== CLOUD SAVE CONFLICT MODAL ===== -->
 <!-- First sign-in with an inventory already in both places. Never silent: one
      of the two is about to be replaced, so the user picks which. -->
@@ -2030,7 +2065,10 @@
           <span id="account-email"></span>
         </div>
         <p class="setting-hint hidden" id="account-sync-status"></p>
-        <button id="account-signout-btn" class="btn-sm danger">Sign Out</button>
+        <div class="account-actions">
+          <button id="account-signout-btn" class="btn-sm danger">Sign Out</button>
+          <button id="account-delete-btn" class="btn-sm danger">Delete Account</button>
+        </div>
       </div>
     </div>
 

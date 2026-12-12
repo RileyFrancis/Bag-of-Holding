@@ -44,6 +44,15 @@ function _stopCloudSync() {
   if (cloudSaveRef) { cloudSaveRef.off(); cloudSaveRef = null; }
 }
 
+// Stops sync, then deletes the account's cloud save; account deletion calls it.
+// Stopping first cancels any queued push that would otherwise recreate the save.
+async function deleteCloudSave(uid) {
+  _stopCloudSync();
+  _setCloudStatus('off');
+  if (!uid || !firebaseDb) return;
+  await firebaseDb.ref(`users/${uid}/save`).remove();
+}
+
 function _isCloudSyncActive() {
   return !!(cloudSaveRef && cloudUser);
 }

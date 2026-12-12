@@ -96,7 +96,7 @@ In load order.
 | `paper-edge.js` | Paints the torn paper edge's border-image from the live palette, for browsers without mask-border |
 | `firebase-config.js` | Parses `.env` into `FIREBASE_CONFIG` (`null` when absent) |
 | `party.js` | Firebase party sync and party UI |
-| `auth.js` | Firebase sign-in, the login modal, the Settings account row |
+| `auth.js` | Firebase sign-in, the login modal, the Settings account row, account deletion |
 | `cloud-save.js` | Mirrors the save file to `users/<uid>/save` while signed in |
 | `character-tabs.js` | Per-character tabs, and the sheet/inventory switch |
 | `characters.js` | The account's roster of characters, and the home screen |

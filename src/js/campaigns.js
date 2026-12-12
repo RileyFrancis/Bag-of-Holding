@@ -204,6 +204,46 @@ async function _leaveCampaign(code) {
   forgetCampaign(code);
 }
 
+// Takes a deleted account out of every bookmarked campaign: one it runs is deleted
+// outright, as _leaveCampaign() does; one it plays in loses its seat and homebrew.
+// Returns the codes it could not reach. Every bookmark is forgotten either way.
+async function removeAccountFromCampaigns(uid) {
+  if (state.party.active) leaveParty();
+  const codes = Object.keys(state.campaigns);
+  const unreachable = [];
+
+  if (firebaseDb && uid) {
+    await Promise.all(codes.map(async code => {
+      try {
+        await _removeAccountFromCampaign(code, uid);
+      } catch (e) {
+        console.warn('Could not remove the account from campaign ' + code + ':', e);
+        unreachable.push(code);
+      }
+    }));
+  }
+
+  codes.forEach(forgetCampaign);
+  return unreachable;
+}
+
+// Asks the party who its GM is, never the bookmark's `role` (see _enterCampaign()).
+async function _removeAccountFromCampaign(code, uid) {
+  const metaGmSnap = await firebaseDb.ref(`parties/${code}/meta/gmUid`).get();
+  const gmUid = metaGmSnap.exists()
+    ? metaGmSnap.val()
+    : (await firebaseDb.ref(`parties/${code}/gm/uid`).get()).val();
+
+  if (gmUid === uid) {
+    await firebaseDb.ref(`parties/${code}`).remove();
+    return;
+  }
+  await Promise.all([
+    firebaseDb.ref(`parties/${code}/players/${uid}`).remove(),
+    firebaseDb.ref(`parties/${code}/homebrew/${uid}`).remove(),
+  ]);
+}
+
 async function _renameCampaign(code, name) {
   const entry = state.campaigns[code];
   if (!entry || entry.role !== 'gm' || !firebaseDb) return;

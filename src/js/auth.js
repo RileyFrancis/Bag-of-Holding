@@ -147,6 +147,8 @@ function _getAuthErrorMessage(err) {
     case 'auth/popup-blocked':           return 'Your browser blocked the Google popup. Allow popups for this site and try again.';
     case 'auth/unauthorized-domain':     return 'This site is not an authorised domain for your Firebase project. ' +
                                                  'Add it under Authentication → Settings → Authorized domains.';
+    case 'auth/user-mismatch':           return 'That is a different account from the one signed in here.';
+    case 'auth/requires-recent-login':   return 'For your security, sign in again and retry.';
     case 'auth/operation-not-allowed':   return 'That sign-in method is switched off in your Firebase project. ' +
                                                  'Enable it under Authentication → Sign-in method.';
     default:                             return (err && err.message) || 'Sign-in failed.';
@@ -224,6 +226,86 @@ async function _signOutUser() {
   }
 }
 
+// ─── DELETING THE ACCOUNT ────────────────────────────────────────────────────
+// Firebase refuses to delete an account without a recent sign-in, so the modal
+// re-authenticates first: the password for an email account, else a Google popup.
+
+function _hasPasswordSignIn(user) {
+  return (user.providerData ?? []).some(p => p && p.providerId === 'password');
+}
+
+function _openDeleteAccountModal() {
+  const user = firebaseAuth?.currentUser;
+  if (!user) return;
+  const usesPassword = _hasPasswordSignIn(user);
+
+  document.getElementById('delete-account-password').value = '';
+  document.getElementById('delete-account-password-field').classList.toggle('hidden', !usesPassword);
+  document.getElementById('delete-account-google-note').classList.toggle('hidden', usesPassword);
+  _showDeleteAccountError('');
+  _setDeleteAccountBusy(false);
+
+  hideModal('settings-modal');
+  showModal('delete-account-modal');
+  if (usesPassword) setTimeout(() => document.getElementById('delete-account-password').focus(), 0);
+}
+
+function _showDeleteAccountError(message) {
+  const el = document.getElementById('delete-account-error');
+  el.textContent = message;
+  el.classList.toggle('hidden', !message);
+}
+
+// Disabling Cancel also blocks Escape, which presses it (modals.js).
+function _setDeleteAccountBusy(isBusy) {
+  document.getElementById('delete-account-confirm-btn').disabled = isBusy;
+  document.querySelector('#delete-account-modal .cancel-btn').disabled = isBusy;
+}
+
+// Re-authenticates, then deletes the cloud save, the campaign seats and the account.
+async function _submitDeleteAccount() {
+  const user = firebaseAuth?.currentUser;
+  if (!user || document.getElementById('delete-account-confirm-btn').disabled) return;
+  const usesPassword = _hasPasswordSignIn(user);
+  const password =document.getElementById('delete-account-password').value;
+  if (usesPassword && !password) { _showDeleteAccountError('Enter your password.'); return; }
+
+  // Nothing awaits before the popup opens, or the browser blocks it as unprompted.
+  _setDeleteAccountBusy(true);
+  _showDeleteAccountError('');
+  try {
+    await (usesPassword
+      ? user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, password))
+      : user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()));
+  } catch (err) {
+    _showDeleteAccountError(_getAuthErrorMessage(err));
+    _setDeleteAccountBusy(false);
+    return;
+  }
+
+  // Data before the account: once the account is gone, the database rules no
+  // longer let anyone delete what it owned.
+  let unreachableCodes;
+  try {
+    await deleteCloudSave(user.uid);
+    unreachableCodes = await removeAccountFromCampaigns(user.uid);
+    await user.delete(); // onAuthStateChanged then signs this tab out
+  } catch (err) {
+    onAuthUserChanged(state.auth.user); // the account survived, so resume its sync
+    _showDeleteAccountError('Your account could not be deleted: ' + _getAuthErrorMessage(err));
+    _setDeleteAccountBusy(false);
+    return;
+  }
+
+  hideModal('delete-account-modal');
+  let message = 'Your account has been deleted.';
+  if (unreachableCodes.length) {
+    message += '\n\nThese campaigns could not be reached, so your seat may still be in them: ' +
+      unreachableCodes.join(', ') + '. Their GM can remove you.';
+  }
+  alert(message);
+}
+
 // ─── ACCOUNT UI (in Settings) ────────────────────────────────────────────────
 // The signed-in user's name, falling back to their email's local part; '' when signed out.
 function getAccountDisplayName() {
@@ -281,4 +363,10 @@ document.getElementById('account-signin-btn').addEventListener('click', () => {
 
 document.getElementById('account-signout-btn').addEventListener('click', () => {
   if (confirm('Sign out? Your inventory stays in this browser.')) _signOutUser();
+});
+
+document.getElementById('account-delete-btn').addEventListener('click', _openDeleteAccountModal);
+document.getElementById('delete-account-confirm-btn').addEventListener('click', _submitDeleteAccount);
+document.getElementById('delete-account-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); _submitDeleteAccount(); }
 });

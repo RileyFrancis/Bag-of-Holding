@@ -21,6 +21,7 @@ import {
 } from './inventory-grid.ts';
 import { buildItemCatalogue } from './item-catalogue.ts';
 import type { ItemInstance, ItemTemplate } from './item-types.ts';
+import { createRandom, pick } from './test-support/random.ts';
 import { evaluateInRootScope, loadRootScripts, readSharedDataFile, toPlainData } from './test-support/root-app.ts';
 
 const catalogue = buildItemCatalogue(
@@ -80,21 +81,6 @@ function runRootRebuild(instances: InstanceMap, strength: number): RootGridResul
 }
 
 // ─── SEEDED RANDOM INVENTORIES ───
-
-function createRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function pick<T>(random: () => number, values: readonly T[]): T {
-  return values[Math.floor(random() * values.length)];
-}
 
 function pickTemplate(random: () => number): ItemTemplate {
   const roll = random();

@@ -59,3 +59,46 @@ export const HOMEBREW_KINDS: readonly { id: HomebrewKind; label: string }[] = [
   { id: 'item', label: 'Item' },
   { id: 'spell', label: 'Spell' },
 ];
+
+// ─── SHEET AND CLASSES ───
+
+// The eighteen skills, alphabetical as printed, each tied to its ability.
+export const SKILLS = [
+  { id: 'acrobatics', label: 'Acrobatics', ability: 'dex' },
+  { id: 'animalHandling', label: 'Animal Handling', ability: 'wis' },
+  { id: 'arcana', label: 'Arcana', ability: 'int' },
+  { id: 'athletics', label: 'Athletics', ability: 'str' },
+  { id: 'deception', label: 'Deception', ability: 'cha' },
+  { id: 'history', label: 'History', ability: 'int' },
+  { id: 'insight', label: 'Insight', ability: 'wis' },
+  { id: 'intimidation', label: 'Intimidation', ability: 'cha' },
+  { id: 'investigation', label: 'Investigation', ability: 'int' },
+  { id: 'medicine', label: 'Medicine', ability: 'wis' },
+  { id: 'nature', label: 'Nature', ability: 'int' },
+  { id: 'perception', label: 'Perception', ability: 'wis' },
+  { id: 'performance', label: 'Performance', ability: 'cha' },
+  { id: 'persuasion', label: 'Persuasion', ability: 'cha' },
+  { id: 'religion', label: 'Religion', ability: 'int' },
+  { id: 'sleightOfHand', label: 'Sleight of Hand', ability: 'dex' },
+  { id: 'stealth', label: 'Stealth', ability: 'dex' },
+  { id: 'survival', label: 'Survival', ability: 'wis' },
+] as const satisfies readonly { id: string; label: string; ability: AbilityId }[];
+
+export type Skill = (typeof SKILLS)[number];
+export type SkillId = Skill['id'];
+
+// Three-state, not a checkbox: the 2024 rules keep expertise.
+export const PROF_NONE = 0;
+export const PROF_PROFICIENT = 1;
+export const PROF_EXPERTISE = 2;
+
+export const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
+
+export const HIT_DIE_SIZES = ['d6', 'd8', 'd10', 'd12'];
+
+// How a class adds to the Multiclass Spellcaster table. "third" belongs only to a
+// subclass (Eldritch Knight), since the class alone grants nothing.
+export type ClassSpellcasting = 'none' | 'full' | 'half' | 'pact';
+export type SubclassSpellcasting = 'none' | 'third';
+export const CLASS_SPELLCASTING_TYPES: readonly ClassSpellcasting[] = ['none', 'full', 'half', 'pact'];
+export const SUBCLASS_SPELLCASTING_TYPES: readonly SubclassSpellcasting[] = ['none', 'third'];

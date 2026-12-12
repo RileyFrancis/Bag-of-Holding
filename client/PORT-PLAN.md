@@ -27,11 +27,22 @@ Port the pure logic into `src/core/` as typed modules, with Node tests:
       settings, homebrew store, the cloud record (fuzz-tested against the root code)
 - [x] grid occupancy, `rebuildGrid` unplacing, carried weight and encumbrance (fuzz-tested
       against the root code; Strength is passed in until effects are ported)
-- abilities, proficiency, multiclass spell slots, Pact Magic
-- tags parser, effects, feature choices
-- the markdown parser, producing a node tree, not an HTML string
+- [x] the rules registries (classes, species, feats, spells, slot tables, statuses) as one
+      `GameData` value, with usable homebrew merged in by `addHomebrewToGameData()`
+- [x] abilities, proficiency, skills and saves, multiclass spell slots, Pact Magic, casting
+      options and slot spending
+- [x] tags parser, effects (item grants and undo as pure slot edits), feature rows and choices,
+      pending picks, feat prerequisites, ref lookups
+- [x] the markdown parser, producing a sanitized node tree, not an HTML string (parse5 parses
+      raw HTML the way a browser `<template>` does)
 
-Port the existing `tools/test-tags.js` and `tools/test-effects.js` cases first; they are the spec.
+The root `tools/test-tags.js` and `tools/test-effects.js` cases are ported as the spec. Random
+characters with random tagged homebrew are checked against the root rules on every derived
+value, and the root `markdown.js` renders into a parse5 mini DOM so its sanitizer and tree are
+compared directly.
+
+Left for later stages: which homebrew is usable (access targets, party sharing and campaign
+settings; stage 2 and 6) feeds `addHomebrewToGameData()`, and the pickers themselves are UI.
 
 ## 2. Accounts and sync
 

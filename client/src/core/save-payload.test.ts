@@ -17,6 +17,7 @@ import {
   parseCloudSaveRecord,
   readSavePayload,
 } from './save-payload.ts';
+import { createRandom, pick } from './test-support/random.ts';
 import { evaluateInRootScope, loadRootScripts, toPlainData } from './test-support/root-app.ts';
 
 type RootSaveFunctions = {
@@ -40,18 +41,6 @@ const ROOT_SAVE_SCRIPTS = [
 const root = loadRootScripts(ROOT_SAVE_SCRIPTS) as unknown as RootSaveFunctions;
 
 // ─── SEEDED RANDOM PAYLOADS ───
-
-// mulberry32: a small seeded PRNG, so a failing case can be replayed by seed.
-function createRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const ODD_VALUES: unknown[] = [
   undefined,
@@ -101,10 +90,6 @@ const ODD_VALUES: unknown[] = [
   1000,
   'A name well past the forty-character limit!',
 ];
-
-function pick<T>(random: () => number, values: readonly T[]): T {
-  return values[Math.floor(random() * values.length)];
-}
 
 function maybe(random: () => number, value: () => unknown): unknown {
   return random() < 0.5 ? value() : pick(random, ODD_VALUES);

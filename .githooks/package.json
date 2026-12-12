@@ -1,0 +1,17 @@
+{
+  "name": "bag-of-holding-githooks",
+  "private": true,
+  "description": "Formatters and linters run by the git hooks in this folder",
+  "scripts": {
+    "format": "cd .. && prettier --write \"**/*.{js,css,html,ts,tsx}\" && eslint --config .githooks/eslint.config.js --fix && sh .githooks/run-ruff.sh check --fix && sh .githooks/run-ruff.sh format",
+    "lint": "cd .. && prettier --check \"**/*.{js,css,html,ts,tsx}\" && eslint --config .githooks/eslint.config.js && sh .githooks/run-ruff.sh check && sh .githooks/run-ruff.sh format --check"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "espree": "10.4.0",
+    "globals": "17.15.0",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.2"
+  }
+}

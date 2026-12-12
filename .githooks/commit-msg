@@ -1,0 +1,28 @@
+#!/bin/sh
+# commit-msg: rejects a commit unless its subject is "(X.Y.Z): ..." and X.Y.Z
+# matches the staged VERSION file. Enable with: git config core.hooksPath .githooks
+
+message_file="$1"
+
+# Git hasn't stripped comment lines yet, so take the first non-comment, non-blank line.
+subject=$(grep -v '^#' "$message_file" | grep -v '^[[:space:]]*$' | head -n 1)
+
+# Git's own generated subjects: merges, and fixups that a rebase squashes away.
+case "$subject" in
+  "Merge "*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+message_version=$(printf '%s\n' "$subject" | sed -n 's/^(\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)): [^[:space:]].*$/\1/p')
+if [ -z "$message_version" ]; then
+  echo "commit-msg: subject must look like '(X.Y.Z): Add a thing', got:" >&2
+  echo "  $subject" >&2
+  exit 1
+fi
+
+# Read VERSION from the index (GIT_INDEX_FILE is honoured, so `commit -a` sees its own staging).
+staged_version=$(git show :VERSION 2>/dev/null | tr -d '[:space:]')
+if [ "$message_version" != "$staged_version" ]; then
+  echo "commit-msg: message says ($message_version) but the staged VERSION file says (${staged_version:-missing})." >&2
+  echo "  Bump VERSION to $message_version and stage it, or fix the message." >&2
+  exit 1
+fi

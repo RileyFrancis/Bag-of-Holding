@@ -46,6 +46,16 @@ tools/
   validate-items.py     Checks items.csv + magic-items.json (ids, bases, shapes, name clashes)
 ```
 
+Formatting and linting run only as git hooks, so the app still has no build step
+and no root `package.json`. Their tooling lives in `.githooks/` (its own
+`package.json`, the ESLint config, the hooks) beside the root dot-files
+`.prettierrc.json`, `.prettierignore`, `.ruff.toml` and `.lintstagedrc.cjs`. The
+dot-paths keep it off the deploy: Cloudflare Pages serves the repo root and
+skips dot-paths, and a root `package.json` could make it install `node_modules`
+into the served folder. The ESLint config reads every top-level name in
+`src/js/` as a global, since the classic scripts share one scope; that keeps
+`no-undef` able to catch a misspelled name.
+
 ## Load order is behavior
 
 The JS files are **classic scripts sharing globals — not ES modules**. There are

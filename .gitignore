@@ -27,3 +27,6 @@ __pycache__/
 *.log
 scratch/
 tmp/
+
+# Git hook tooling (npm --prefix .githooks install)
+.githooks/node_modules/

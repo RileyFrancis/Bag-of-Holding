@@ -1,0 +1,12 @@
+#!/bin/sh
+# pre-commit: formats and lints the staged files through lint-staged, re-staging the fixes.
+# What runs on which files is in .lintstagedrc.cjs (and client/.lintstagedrc.cjs for the app).
+
+hooks_dir=$(dirname "$0")
+lint_staged="$hooks_dir/node_modules/.bin/lint-staged"
+
+if [ ! -x "$lint_staged" ]; then
+  echo "pre-commit: the hook tools aren't installed. Run: npm --prefix .githooks install" >&2
+  exit 1
+fi
+exec "$lint_staged"

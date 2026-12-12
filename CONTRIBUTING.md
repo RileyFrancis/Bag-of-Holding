@@ -26,6 +26,24 @@ Please keep commits conscise and simple. They should change/add/remove one thing
 
 **IMPORTANT:** You must bump the one-line [`VERSION`](ARCHITECTURE.md#versioning) file to match your commit version.
 
+## Git hooks
+
+The hooks in `.githooks/` check every commit. Set them up once per clone (needs Node, and
+[uv](https://docs.astral.sh/uv/) or Ruff for Python files):
+
+```
+git config core.hooksPath .githooks
+npm --prefix .githooks install
+```
+
+- **pre-commit** formats and lints the staged files and stages the fixes: Prettier for JS, CSS,
+  HTML and the app's TypeScript, ESLint for JS (the Expo app uses its own config, which also sorts
+  imports), and Ruff for Python. A lint error it can't fix blocks the commit.
+- **commit-msg** rejects a message that doesn't match the format above, or whose version differs
+  from the staged `VERSION`.
+
+To format or check everything by hand: `npm --prefix .githooks run format` (or `run lint`).
+
 ## Issues and pull requests
 
 Bug reports are extremely useful! To help squash spotted bugs, please include the steps to reproduce the bug and what you expected

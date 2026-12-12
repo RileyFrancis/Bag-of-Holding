@@ -1,0 +1,10 @@
+# Ruff: formatter (black), import sorter (isort) and linter for the Python tools.
+line-length = 120
+
+[lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade; the formatter owns line length.
+select = ["E", "W", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[format]
+quote-style = "single"

@@ -19,9 +19,11 @@ phone).
 
 Port the pure logic into `src/core/` as typed modules, with Node tests:
 
-- constants, item templates, stack helpers (`getItemStackSize`, `isStackable`, `getItemUnitWeight`)
-- `items.csv` + `magic-items.json` loading and the variant/abstract family build
-- save normalization and template id migration (must read today's cloud saves)
+- [x] constants, item templates, stack helpers, costs, shapes
+- [x] `items.csv` + `magic-items.json` loading and the variant/abstract family build
+      (parity-tested against the root `items.js`)
+- [x] legacy template id migration
+- save normalization (`normalizeSavePayload`, needs character meta and classes)
 - grid occupancy, shapes and rotation, `rebuildGrid` unplacing
 - abilities, proficiency, multiclass spell slots, Pact Magic
 - tags parser, effects, feature choices

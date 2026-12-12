@@ -17,6 +17,11 @@ stages. The root CLAUDE.md invariants still describe the behavior to reproduce.
 - Saves from the root app must load here: port `normalizeSavePayload()`,
   `migrateInstanceTemplateIds()` and `LEGACY_ITEM_IDS` as they are, with their tests.
 - Rules logic (no React, no platform APIs) goes in `src/core/` so it can be tested with plain Node.
+  Core imports use relative paths with the `.ts` extension (Node runs them directly).
+- **A port is checked against the root code it replaces**: `src/core/test-support/root-app.ts`
+  runs root scripts in a `vm` sandbox on the real data files. Compare large results item by
+  item and report only the first difference; a full diff of the catalogue exhausts memory.
+- `npm test` runs `src/**/*.test.ts`; also run `npm run typecheck` and `npx expo lint`.
 - Every colour comes from `src/theme/palette.ts`; never write a colour literal in a component.
 
 ## Style

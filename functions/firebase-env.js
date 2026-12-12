@@ -41,7 +41,7 @@ export function onRequestGet(context) {
   if (!env.FIREBASE_DATABASE_URL) {
     return new Response(
       '# FIREBASE_DATABASE_URL is not set for this deployment.\n' +
-      '# Add the FIREBASE_* variables under Pages → Settings → Variables and Secrets.\n',
+        '# Add the FIREBASE_* variables under Pages → Settings → Variables and Secrets.\n',
       { status: 404, headers: TEXT_HEADERS },
     );
   }

@@ -49,18 +49,24 @@ function _loadDefaultClasses() {
 // usable features is dropped.
 function _sanitizeClassList(raw) {
   if (!Array.isArray(raw)) return [];
-  return raw.map(c => {
-    const id = String(c?.id ?? '').trim();
-    const name = String(c?.name ?? '').trim();
-    if (!id || !name) return null;
-    const features = (Array.isArray(c.features) ? c.features : [])
-      .map(f => sanitizeFeature(f))
-      .filter(Boolean);
-    return features.length
-      ? { id, name, source: cleanSource(c.source), ...normalizeClassBasics(c),
-          subclasses: _sanitizeSubclassList(c.subclasses), features }
-      : null;
-  }).filter(Boolean);
+  return raw
+    .map(c => {
+      const id = String(c?.id ?? '').trim();
+      const name = String(c?.name ?? '').trim();
+      if (!id || !name) return null;
+      const features = (Array.isArray(c.features) ? c.features : []).map(f => sanitizeFeature(f)).filter(Boolean);
+      return features.length
+        ? {
+            id,
+            name,
+            source: cleanSource(c.source),
+            ...normalizeClassBasics(c),
+            subclasses: _sanitizeSubclassList(c.subclasses),
+            features,
+          }
+        : null;
+    })
+    .filter(Boolean);
 }
 
 // The class-wide facts Character Setup and the Spells view read: hit die (or ''
@@ -85,23 +91,30 @@ function normalizeSubclassSpellcasting(raw) {
 // by level. It carries no `subclasses` of its own.
 function _sanitizeSubclassList(raw) {
   if (!Array.isArray(raw)) return [];
-  return raw.map(s => {
-    const id = String(s?.id ?? '').trim();
-    const name = String(s?.name ?? '').trim();
-    if (!id || !name) return null;
-    const features = (Array.isArray(s.features) ? s.features : [])
-      .map(f => sanitizeFeature(f))
-      .filter(Boolean);
-    return features.length
-      ? { id, name, source: cleanSource(s.source),
-          spellcasting: normalizeSubclassSpellcasting(s.spellcasting), features }
-      : null;
-  }).filter(Boolean);
+  return raw
+    .map(s => {
+      const id = String(s?.id ?? '').trim();
+      const name = String(s?.name ?? '').trim();
+      if (!id || !name) return null;
+      const features = (Array.isArray(s.features) ? s.features : []).map(f => sanitizeFeature(f)).filter(Boolean);
+      return features.length
+        ? {
+            id,
+            name,
+            source: cleanSource(s.source),
+            spellcasting: normalizeSubclassSpellcasting(s.spellcasting),
+            features,
+          }
+        : null;
+    })
+    .filter(Boolean);
 }
 
 // Short book label ("PHB"), free text and trimmed.
 function cleanSource(raw) {
-  return String(raw ?? '').trim().slice(0, 40);
+  return String(raw ?? '')
+    .trim()
+    .slice(0, 40);
 }
 
 // One class or subclass feature in its stored shape, or null when unusable.
@@ -111,7 +124,8 @@ function sanitizeFeature(f) {
   const level = parseInt(f?.level, 10);
   if (!id || !name || !Number.isFinite(level)) return null;
   return {
-    id, name,
+    id,
+    name,
     level: Math.max(1, Math.min(20, level)),
     description: normalizeDescription(f?.description),
     unlocks: normalizeUnlocks(f?.unlocks),
@@ -141,9 +155,7 @@ function normalizeUnlocks(raw) {
 function normalizeDescription(raw) {
   if (!Array.isArray(raw)) return String(raw ?? '');
 
-  const blocks = raw.map(b => Array.isArray(b)
-    ? b.map(line => String(line ?? '')).join('\n')
-    : String(b ?? ''));
+  const blocks = raw.map(b => (Array.isArray(b) ? b.map(line => String(line ?? '')).join('\n') : String(b ?? '')));
 
   return blocks.reduce((acc, block, i) => {
     if (i === 0) return block;
@@ -167,7 +179,9 @@ function getAllClasses() {
 // Names are typed by hand — trimmed, case-insensitive; ids matched too, so a
 // stored id survives a display-name edit.
 function findClassByName(name) {
-  const key = String(name ?? '').trim().toLowerCase();
+  const key = String(name ?? '')
+    .trim()
+    .toLowerCase();
   if (!key) return null;
   return getAllClasses().find(c => c.name.toLowerCase() === key || c.id === key) ?? null;
 }
@@ -175,10 +189,11 @@ function findClassByName(name) {
 // A character's free-text `subclass` field, matched against the subclasses of
 // whichever class they hold.
 function findSubclassByName(classDef, name) {
-  const key = String(name ?? '').trim().toLowerCase();
+  const key = String(name ?? '')
+    .trim()
+    .toLowerCase();
   if (!key || !classDef) return null;
-  return (classDef.subclasses ?? []).find(
-    s => s.name.toLowerCase() === key || s.id === key) ?? null;
+  return (classDef.subclasses ?? []).find(s => s.name.toLowerCase() === key || s.id === key) ?? null;
 }
 
 // Everything the character's classes offer, in section order: by level, then
@@ -194,36 +209,38 @@ function _getClassFeatureRows(character) {
     if (!def) return;
     const level = entry.level; // each class is read at its own level
 
-    def.features.forEach((f, i) => rows.push({
-      ...f,
-      className: def.name,
-      showClass: isMulticlass, // one class needs no label on every card
-      sub: 0,                  // base features sort before the subclass's
-      order: i,
-      owned: f.level <= level,
-    }));
+    def.features.forEach((f, i) =>
+      rows.push({
+        ...f,
+        className: def.name,
+        showClass: isMulticlass, // one class needs no label on every card
+        sub: 0, // base features sort before the subclass's
+        order: i,
+        owned: f.level <= level,
+      }),
+    );
 
     // The chosen subclass's features: interleaved by level, after base features
     // at a shared level, always tagged with the subclass name.
     const subclass = findSubclassByName(def, entry.subclass);
     if (subclass) {
-      subclass.features.forEach((f, i) => rows.push({
-        ...f,
-        className: def.name,
-        subclassName: subclass.name,
-        showClass: isMulticlass,
-        sub: 1,
-        order: i,
-        owned: f.level <= level,
-      }));
+      subclass.features.forEach((f, i) =>
+        rows.push({
+          ...f,
+          className: def.name,
+          subclassName: subclass.name,
+          showClass: isMulticlass,
+          sub: 1,
+          order: i,
+          owned: f.level <= level,
+        }),
+      );
     }
   });
 
-  rows.sort((a, b) =>
-    a.level - b.level ||
-    a.className.localeCompare(b.className) ||
-    a.sub - b.sub ||
-    a.order - b.order);
+  rows.sort(
+    (a, b) => a.level - b.level || a.className.localeCompare(b.className) || a.sub - b.sub || a.order - b.order,
+  );
   return rows;
 }
 
@@ -234,7 +251,9 @@ function getOwnedClassFeatureRows(character) {
 
 // Names typed that this app has never heard of. Not an error — the section says so.
 function _getUnknownClassNames(character) {
-  return getClassEntries(character).map(e => e.name).filter(n => !findClassByName(n));
+  return getClassEntries(character)
+    .map(e => e.name)
+    .filter(n => !findClassByName(n));
 }
 
 // ─── UNLOCKS ───
@@ -265,7 +284,9 @@ function _areClassUnlocksAuthoritative(character) {
 function getClassUnlockKeys(classDef, subclassName, level) {
   if (!classDef) return null;
   const keys = new Set();
-  const collect = f => { if (f.level <= level) f.unlocks.forEach(k => keys.add(k)); };
+  const collect = f => {
+    if (f.level <= level) f.unlocks.forEach(k => keys.add(k));
+  };
   classDef.features.forEach(collect);
   findSubclassByName(classDef, subclassName)?.features.forEach(collect);
   return keys;
@@ -283,8 +304,8 @@ function isSubclassChoicePending(entry) {
 // half. Authoritative only when both halves are: if either cannot be reasoned
 // about, a hidden box might be one the character should have.
 function _applyFeatureUnlocks() {
-  const isAuthoritative = _areClassUnlocksAuthoritative(state.character)
-                       && areSpeciesUnlocksAuthoritative(state.character);
+  const isAuthoritative =
+    _areClassUnlocksAuthoritative(state.character) && areSpeciesUnlocksAuthoritative(state.character);
 
   let keys = null;
   if (isAuthoritative) {
@@ -319,12 +340,15 @@ function _toggleFeatureCollapsed(key) {
 function _getClassFeaturesSignature() {
   const c = state.character || {};
   return [
-    getClassEntries(c).map(e => `${e.name}:${e.level}:${e.subclass}`).join('␟'),
-    c.level ?? '', c.race || '',
+    getClassEntries(c)
+      .map(e => `${e.name}:${e.level}:${e.subclass}`)
+      .join('␟'),
+    c.level ?? '',
+    c.race || '',
     showLockedFeatures ? '1' : '0',
     getHomebrewUsableKey(), // a homebrew class enabled or edited under the sheet
     getFeatureChoicesSignature(c), // a pick made here or synced in redraws its card
-    getEffectsSignature(c),        // a tag elsewhere can grant a feature
+    getEffectsSignature(c), // a tag elsewhere can grant a feature
   ].join('‖');
 }
 
@@ -348,8 +372,11 @@ function renderClassFeatures() {
   // A toggle that cannot change what you see is noise.
   if (btn) {
     btn.classList.toggle('hidden', lockedCount === 0);
-    setIconLabel(btn, showLockedFeatures ? 'hide' : 'show',
-      showLockedFeatures ? 'Hide locked' : `Show all (${lockedCount})`);
+    setIconLabel(
+      btn,
+      showLockedFeatures ? 'hide' : 'show',
+      showLockedFeatures ? 'Hide locked' : `Show all (${lockedCount})`,
+    );
     btn.title = showLockedFeatures
       ? 'Show only the features you have'
       : 'Also show features from levels you have not reached';
@@ -367,7 +394,8 @@ function renderClassFeatures() {
     box.appendChild(buildFeatureCard(row));
   });
   getGrantedFeatureRows(state.character).forEach(row =>
-    box.appendChild(buildFeatureCard(row, { badge: false, scope: 'grant' })));
+    box.appendChild(buildFeatureCard(row, { badge: false, scope: 'grant' })),
+  );
 
   if (!box.children.length) box.appendChild(buildFeatureNote('Nothing unlocked at this level yet.'));
 
@@ -376,8 +404,7 @@ function renderClassFeatures() {
 
   const unknown = _getUnknownClassNames(state.character);
   if (unknown.length) {
-    box.appendChild(buildFeatureNote(
-      `No features known for ${unknown.map(n => `“${n}”`).join(', ')}.`));
+    box.appendChild(buildFeatureNote(`No features known for ${unknown.map(n => `“${n}”`).join(', ')}.`));
   }
 }
 
@@ -404,9 +431,8 @@ function buildFeatureCard(row, opts = {}) {
   const isExpanded = !collapsedFeatures.has(key);
 
   const card = document.createElement('article');
-  card.className = 'feature-card' + (row.owned ? '' : ' locked')
-                 + (hasBadge ? '' : ' no-badge')
-                 + (isExpanded ? '' : ' collapsed');
+  card.className =
+    'feature-card' + (row.owned ? '' : ' locked') + (hasBadge ? '' : ' no-badge') + (isExpanded ? '' : ' collapsed');
   card.dataset.featureKey = key;
 
   const level = document.createElement('span');
@@ -429,9 +455,15 @@ function buildFeatureCard(row, opts = {}) {
 
   // A row's own `tag` (a feat's category and source); otherwise the class name
   // when multiclassed, and the subclass name whenever a feature comes from one.
-  const tagText = row.tag ?? (row.subclassName
-    ? (row.showClass ? `${row.className} · ${row.subclassName}` : row.subclassName)
-    : (row.showClass ? row.className : ''));
+  const tagText =
+    row.tag ??
+    (row.subclassName
+      ? row.showClass
+        ? `${row.className} · ${row.subclassName}`
+        : row.subclassName
+      : row.showClass
+        ? row.className
+        : '');
   if (tagText) {
     const tag = document.createElement('span');
     tag.className = 'feature-class';
@@ -449,8 +481,12 @@ function buildFeatureCard(row, opts = {}) {
   _renderFeatureDescription(desc, row.description);
   // An owned card's tag choices are live pickers; a locked one keeps the plain chip.
   if (row.owned) {
-    mountTagChoicePickers(desc, row.description, key,
-      opts.preview ? { getChoice: opts.preview.getChoice, readOnly: false } : undefined);
+    mountTagChoicePickers(
+      desc,
+      row.description,
+      key,
+      opts.preview ? { getChoice: opts.preview.getChoice, readOnly: false } : undefined,
+    );
   }
 
   const text = document.createElement('div');
@@ -470,9 +506,11 @@ function buildFeatureCard(row, opts = {}) {
 
 function _buildFeatureEmptyState(character) {
   const names = getClassEntries(character).map(e => e.name);
-  return buildFeatureNote(names.length
-    ? `No features known for ${names.map(n => `“${n}”`).join(', ')}.`
-    : 'Add a class in Character Setup to see its features.');
+  return buildFeatureNote(
+    names.length
+      ? `No features known for ${names.map(n => `“${n}”`).join(', ')}.`
+      : 'Add a class in Character Setup to see its features.',
+  );
 }
 
 // Builds a quiet note paragraph for a feature section.

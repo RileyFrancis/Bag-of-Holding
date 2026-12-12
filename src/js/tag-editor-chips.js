@@ -54,8 +54,9 @@ function _buildEditorTagChip(node, ctx, path, onRemove) {
     chip.appendChild(_buildEditorField(node, field, ctx, path.concat(field.name)));
   });
 
-  chip.appendChild(_createEditorButton('te-remove', TE_REMOVE_GLYPH, `Remove this /${node.name}`,
-    path.concat('x'), onRemove));
+  chip.appendChild(
+    _createEditorButton('te-remove', TE_REMOVE_GLYPH, `Remove this /${node.name}`, path.concat('x'), onRemove),
+  );
   syncEditorChipProblems(chip, node);
   return chip;
 }
@@ -89,11 +90,33 @@ function _buildEditorField(node, field, ctx, path) {
   const type = field.type;
   let el;
   switch (type.kind) {
-    case 'number': el = _buildEditorNumber(node, field, ctx, path); break;
-    case 'enum':   el = _buildEditorSelect(node, field, ctx, path, type.values.map(v => [v, v])); break;
-    case 'stat':   el = _buildEditorSelect(node, field, ctx, path, TAG_STAT_TARGETS.map(t => [t.id, t.label])); break;
-    case 'list':   el = _buildEditorList(node, field, ctx, path); break;
-    default:       el = _buildEditorSlot(node, field, ctx, path); break;
+    case 'number':
+      el = _buildEditorNumber(node, field, ctx, path);
+      break;
+    case 'enum':
+      el = _buildEditorSelect(
+        node,
+        field,
+        ctx,
+        path,
+        type.values.map(v => [v, v]),
+      );
+      break;
+    case 'stat':
+      el = _buildEditorSelect(
+        node,
+        field,
+        ctx,
+        path,
+        TAG_STAT_TARGETS.map(t => [t.id, t.label]),
+      );
+      break;
+    case 'list':
+      el = _buildEditorList(node, field, ctx, path);
+      break;
+    default:
+      el = _buildEditorSlot(node, field, ctx, path);
+      break;
   }
   if (field.isRequired && value === undefined) el.classList.add('te-missing');
   return el;
@@ -177,8 +200,15 @@ function _buildEditorSlot(node, field, ctx, path) {
   else if (value?.type === 'tag') box.appendChild(_buildEditorTagChip(value, ctx, path, clear));
   else if (value) box.appendChild(_buildEditorInvalidValue(value, clear, path));
   else {
-    box.appendChild(_createEditorButton('te-add', `${TE_ADD_GLYPH} ${field.name}`, `Choose the ${field.name}`,
-      path.concat('+'), btn => ctx.openSlotMenu(btn, field.type, set)));
+    box.appendChild(
+      _createEditorButton(
+        'te-add',
+        `${TE_ADD_GLYPH} ${field.name}`,
+        `Choose the ${field.name}`,
+        path.concat('+'),
+        btn => ctx.openSlotMenu(btn, field.type, set),
+      ),
+    );
   }
   return box;
 }
@@ -209,11 +239,14 @@ function _buildEditorList(node, field, ctx, path) {
     else box.appendChild(_buildEditorInvalidValue(item, remove, itemPath));
   });
 
-  box.appendChild(_createEditorButton('te-add', TE_ADD_GLYPH, `Add to ${field.name}`, path.concat('+'),
-    btn => ctx.openSlotMenu(btn, field.type, picked => {
-      items.push(picked);
-      ctx.onStructure(path.concat(items.length - 1).join('.'));
-    })));
+  box.appendChild(
+    _createEditorButton('te-add', TE_ADD_GLYPH, `Add to ${field.name}`, path.concat('+'), btn =>
+      ctx.openSlotMenu(btn, field.type, picked => {
+        items.push(picked);
+        ctx.onStructure(path.concat(items.length - 1).join('.'));
+      }),
+    ),
+  );
   return box;
 }
 
@@ -255,9 +288,10 @@ function _createEditorButton(className, text, title, path, onPress) {
 // the first one inside the item or field the key names, else the chip itself.
 function focusEditorChipControl(chip, key) {
   const all = [...chip.querySelectorAll('[data-focus-key]')];
-  const target = all.find(el => el.dataset.focusKey === key)
-    ?? all.find(el => el.dataset.focusKey.startsWith(key + '.') && !el.classList.contains('te-remove'))
-    ?? all.find(el => !el.classList.contains('te-remove'));
+  const target =
+    all.find(el => el.dataset.focusKey === key) ??
+    all.find(el => el.dataset.focusKey.startsWith(key + '.') && !el.classList.contains('te-remove')) ??
+    all.find(el => !el.classList.contains('te-remove'));
   target?.focus();
   // A number already filled in is selected, so typing replaces it.
   if (target?.tagName === 'INPUT') target.select();

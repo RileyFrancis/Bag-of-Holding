@@ -7,6 +7,7 @@ Mirrors what items.js does at load — slug ids, appliesTo matching, nameFormat
 filling — so a typo in the data shows up here instead of as an item quietly
 missing from the Browse list. Exits non-zero on any error; warnings don't fail.
 """
+
 import csv
 import json
 import re
@@ -16,12 +17,47 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RARITIES = {'common', 'uncommon', 'rare', 'very_rare', 'legendary', 'artifact', 'special'}
 TYPES = {'Armor', 'Weapon', 'Wondrous Item', 'Potion', 'Ring', 'Rod', 'Scroll', 'Staff', 'Wand'}
-MATCH_WORDS = {'weapon', 'melee', 'ranged', 'simple', 'martial', 'ammunition',
-               'armor', 'light', 'medium', 'heavy', 'shield', 'sword', 'axe'}
-FIELDS = {'id', 'name', 'type', 'typeNote', 'rarity', 'attunement', 'attunementNote',
-          'consumable', 'srd', 'source', 'tags', 'appliesTo', 'nameFormat', 'shape',
-          'stackSize', 'damage', 'damageType', 'properties', 'container',
-          'containerRows', 'containerCols', 'variants', 'description', 'cost'}
+MATCH_WORDS = {
+    'weapon',
+    'melee',
+    'ranged',
+    'simple',
+    'martial',
+    'ammunition',
+    'armor',
+    'light',
+    'medium',
+    'heavy',
+    'shield',
+    'sword',
+    'axe',
+}
+FIELDS = {
+    'id',
+    'name',
+    'type',
+    'typeNote',
+    'rarity',
+    'attunement',
+    'attunementNote',
+    'consumable',
+    'srd',
+    'source',
+    'tags',
+    'appliesTo',
+    'nameFormat',
+    'shape',
+    'stackSize',
+    'damage',
+    'damageType',
+    'properties',
+    'container',
+    'containerRows',
+    'containerCols',
+    'variants',
+    'description',
+    'cost',
+}
 VARIANT_FIELDS = {'id', 'label', 'rarity', 'attunement', 'note', 'cost'}
 
 errors, warnings = [], []
@@ -179,8 +215,7 @@ def main():
         print('warning:', w)
     for e in errors:
         print('error:', e)
-    print(f'{len(items)} magic items, {len(ids)} templates generated, '
-          f'{len(errors)} errors, {len(warnings)} warnings')
+    print(f'{len(items)} magic items, {len(ids)} templates generated, {len(errors)} errors, {len(warnings)} warnings')
     return 1 if errors else 0
 
 

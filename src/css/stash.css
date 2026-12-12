@@ -67,7 +67,9 @@
   max-width: 200px;
   position: relative;
 }
-.stash-card:hover { border-color: var(--accent); }
+.stash-card:hover {
+  border-color: var(--accent);
+}
 
 .stash-shape {
   display: grid;
@@ -81,7 +83,9 @@
   border-radius: 1px;
   background: transparent;
 }
-.stash-cell.filled { opacity: 0.85; }
+.stash-cell.filled {
+  opacity: 0.85;
+}
 
 .stash-name {
   font-size: 11px;
@@ -97,7 +101,9 @@
   transition: opacity 0.1s;
   flex-shrink: 0;
 }
-.stash-card:hover .stash-remove { opacity: 1; }
+.stash-card:hover .stash-remove {
+  opacity: 1;
+}
 
 /* ─── CONTAINER TABS ─────────────────────────────────────── */
 #container-tabs {
@@ -110,7 +116,9 @@
   padding: 0 8px;
   scrollbar-width: none;
 }
-#container-tabs::-webkit-scrollbar { display: none; }
+#container-tabs::-webkit-scrollbar {
+  display: none;
+}
 
 .container-tab {
   padding: 6px 14px;
@@ -120,8 +128,14 @@
   border-bottom: 2px solid transparent;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
 }
-.container-tab:hover:not(.active) { color: var(--text); }
-.container-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-
+.container-tab:hover:not(.active) {
+  color: var(--text);
+}
+.container-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}

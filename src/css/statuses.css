@@ -23,7 +23,9 @@
   cursor: default;
   transition: border-color 0.12s;
 }
-.status-chip:hover { border-color: var(--accent); }
+.status-chip:hover {
+  border-color: var(--accent);
+}
 
 /* Worked out from the inventory, not picked — the header readout's colours, so
    the two read as the same fact. */
@@ -32,7 +34,7 @@
   border-color: color-mix(in srgb, var(--enc-warn) 55%, var(--border2));
   background: color-mix(in srgb, var(--enc-warn) 10%, var(--panel));
 }
-.status-chip.derived[data-status="heavily-encumbered"] {
+.status-chip.derived[data-status='heavily-encumbered'] {
   color: var(--enc-heavy);
   border-color: color-mix(in srgb, var(--enc-heavy) 55%, var(--border2));
   background: color-mix(in srgb, var(--enc-heavy) 10%, var(--panel));
@@ -59,7 +61,9 @@
   color: var(--text-dim);
   border-radius: 50%;
 }
-.status-chip-remove:hover { color: var(--danger); }
+.status-chip-remove:hover {
+  color: var(--danger);
+}
 
 /* ── The picker ── */
 #status-picker {
@@ -74,9 +78,13 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   border-radius: 3px;
-  box-shadow: var(--shadow-deep), inset 0 0 0 1px var(--emboss-hi);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 0 0 1px var(--emboss-hi);
 }
-#status-picker > .feature-note { padding: 7px 10px; }
+#status-picker > .feature-note {
+  padding: 7px 10px;
+}
 
 .status-option {
   display: flex;
@@ -87,8 +95,12 @@
   border-radius: 2px;
   transition: background 0.1s;
 }
-.status-option + .status-option { border-top: 1px solid var(--border); }
-.status-option:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.status-option + .status-option {
+  border-top: 1px solid var(--border);
+}
+.status-option:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
 
 .status-option-head {
   display: flex;
@@ -107,7 +119,9 @@
   font-weight: 700;
   color: var(--text);
 }
-.status-option.active .status-option-name { color: var(--accent); }
+.status-option.active .status-option-name {
+  color: var(--accent);
+}
 
 .status-option-level {
   margin-left: auto;
@@ -115,11 +129,17 @@
   font-weight: 600;
   color: var(--text-dim);
 }
-.status-option.active .status-option-level { color: var(--accent); }
+.status-option.active .status-option-level {
+  color: var(--accent);
+}
 
 /* A stacking status at its maximum — still listed, but another click does nothing. */
-.status-option.maxed { cursor: default; }
-.status-option.maxed:hover { background: none; }
+.status-option.maxed {
+  cursor: default;
+}
+.status-option.maxed:hover {
+  background: none;
+}
 
 /* The tooltip's Markdown rules (.tip-desc, tooltip.css) do the rest. Two
    classes deep because tooltip.css comes later in the cascade and sets its own

@@ -9,8 +9,8 @@
 // session-only, a guess overridden by the toggle: a section with writing opens
 // formatted, an empty one opens in the editor. See markdown.js for the sanitizer.
 
-const proseModes = {};         // sectionKey -> 'edit' | 'preview', once chosen
-let proseCharacterId = null;   // whose sheet the modes above belong to
+const proseModes = {}; // sectionKey -> 'edit' | 'preview', once chosen
+let proseCharacterId = null; // whose sheet the modes above belong to
 
 // A section's mode: the reader's choice if made, else the guess (writing →
 // preview, empty → edit).

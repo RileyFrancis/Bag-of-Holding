@@ -16,7 +16,9 @@
 }
 
 /* A chip inside a chip (the spell in "Gain Mending") sits a little tighter. */
-.tag-chip .tag-chip { padding: 0 3px; }
+.tag-chip .tag-chip {
+  padding: 0 3px;
+}
 
 /* ─── REFS ───────────────────────────────────────────────── */
 .tag-ref {
@@ -25,10 +27,14 @@
   border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   cursor: help;
 }
-.tag-ref:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.tag-ref:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
 
 /* Spell names are italic in the rules text, so they are here too. */
-.tag-ref[data-ref-kind="spell"] { font-style: italic; }
+.tag-ref[data-ref-kind='spell'] {
+  font-style: italic;
+}
 
 .tag-ref.missing {
   color: var(--text-dim);
@@ -44,7 +50,9 @@
   background: color-mix(in srgb, var(--accent-soft) 15%, transparent);
   border-color: color-mix(in srgb, var(--accent-soft) 55%, transparent);
 }
-.tag-effect .tag-effect { font-weight: 500; }
+.tag-effect .tag-effect {
+  font-weight: 500;
+}
 
 .tag-choice-label {
   color: var(--accent);
@@ -53,8 +61,14 @@
 }
 
 /* Half-built: a required field is missing or holds the wrong kind of value. */
-.tag-effect.has-problems { border-style: dashed; border-color: var(--danger); }
-.tag-missing { color: var(--danger); font-weight: 700; }
+.tag-effect.has-problems {
+  border-style: dashed;
+  border-color: var(--danger);
+}
+.tag-missing {
+  color: var(--danger);
+  font-weight: 700;
+}
 
 /* ─── BROKEN TAGS ────────────────────────────────────────── */
 /* Its own text, so nothing the author wrote vanishes; it does nothing. */
@@ -65,7 +79,9 @@
 }
 
 /* ─── REF HOVER CARD ─────────────────────────────────────── */
-.tag-tip-subtitle { font-style: italic; }
+.tag-tip-subtitle {
+  font-style: italic;
+}
 
 /* ─── CHOICE PICKERS ─────────────────────────────────────── */
 /* A /choice on an owned card (src/js/tag-choices.js). All spans, since it sits
@@ -89,10 +105,20 @@
   text-transform: uppercase;
   color: var(--text-dim);
 }
-.tag-choice-picker[data-status="made"] > .tag-choice-head { color: var(--accent); }
-.tag-choice-stale { font-size: 11px; font-style: italic; color: var(--danger); }
+.tag-choice-picker[data-status='made'] > .tag-choice-head {
+  color: var(--accent);
+}
+.tag-choice-stale {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--danger);
+}
 
-.tag-choice-options { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag-choice-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
 .tag-choice-option {
   padding: 2px 6px;
   font-size: 11.5px;
@@ -102,13 +128,31 @@
   border-radius: 3px;
   cursor: pointer;
 }
-.tag-choice-option:hover:not(:disabled) { border-color: var(--accent); }
-.tag-choice-option[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.tag-choice-option:disabled { cursor: default; }
-.tag-choice-option:disabled:not([aria-pressed="true"]) { opacity: 0.5; }
+.tag-choice-option:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.tag-choice-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tag-choice-option:disabled {
+  cursor: default;
+}
+.tag-choice-option:disabled:not([aria-pressed='true']) {
+  opacity: 0.5;
+}
 /* The option's chip already has the button's frame around it. */
-.tag-choice-option > .tag-chip { border: none; background: none; padding: 0; }
+.tag-choice-option > .tag-chip {
+  border: none;
+  background: none;
+  padding: 0;
+}
 
 /* A choice inside a picked option asks on its own line beneath. */
-.tag-choice-nested { flex-basis: 100%; }
-.tag-choice-nested > .tag-choice-picker { margin: 2px 0 0; background: var(--panel); }
+.tag-choice-nested {
+  flex-basis: 100%;
+}
+.tag-choice-nested > .tag-choice-picker {
+  margin: 2px 0 0;
+  background: var(--panel);
+}

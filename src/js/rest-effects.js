@@ -7,7 +7,7 @@
 // Every function here edits the live character, so callers make sure it is the
 // player's own (not another member's sheet) before calling.
 
-const FOOD_CAMP_SUPPLY_FALLBACK   = 5;  // supplies per unit of a food item with no value of its own
+const FOOD_CAMP_SUPPLY_FALLBACK = 5; // supplies per unit of a food item with no value of its own
 
 // ─── RESTORING ───
 
@@ -19,7 +19,7 @@ function _healByPercent(percent) {
   const max = getEffectiveHpMax(c);
   const before = hp.current ?? 0;
   if (max <= 0 || percent <= 0) return 0;
-  hp.current = Math.min(max, before + Math.ceil(max * percent / 100));
+  hp.current = Math.min(max, before + Math.ceil((max * percent) / 100));
   if (hp.current > 0) c.deathSaves = { successes: 0, failures: 0 };
   return hp.current - before;
 }
@@ -142,8 +142,13 @@ function getOwnFoodStock() {
     if (equippedIds.has(inst.id)) return;
     const t = state.db[inst.templateId];
     if (!_isFoodTemplate(t)) return;
-    const row = byTemplate.get(t.id) ?? { templateId: t.id, name: t.name, units: 0,
-                                          value: getFoodCampSupplyValue(t), isSpoiled: isSpoiledItem(t) };
+    const row = byTemplate.get(t.id) ?? {
+      templateId: t.id,
+      name: t.name,
+      units: 0,
+      value: getFoodCampSupplyValue(t),
+      isSpoiled: isSpoiledItem(t),
+    };
     row.units += _getInstanceUnits(inst);
     byTemplate.set(t.id, row);
   });

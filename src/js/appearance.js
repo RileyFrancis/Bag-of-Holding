@@ -29,12 +29,12 @@ const ACCENT_ROLES = {
   surface: {
     label: 'Panels',
     tokens: [
-      { name: '--panel',   light: { s: 66, l: 91 }, dark: { s: 25, l: 12 } },
-      { name: '--surface', light: { s: 55, l: 86 }, dark: { s: 29, l:  9 } },
-      { name: '--field',   light: { s: 42, l: 78 }, dark: { s: 29, l:  6 } },
-      { name: '--border',  light: { s: 37, l: 63 }, dark: { s: 28, l: 19 } },
+      { name: '--panel', light: { s: 66, l: 91 }, dark: { s: 25, l: 12 } },
+      { name: '--surface', light: { s: 55, l: 86 }, dark: { s: 29, l: 9 } },
+      { name: '--field', light: { s: 42, l: 78 }, dark: { s: 29, l: 6 } },
+      { name: '--border', light: { s: 37, l: 63 }, dark: { s: 28, l: 19 } },
       { name: '--border2', light: { s: 29, l: 50 }, dark: { s: 30, l: 28 } },
-      { name: '--desk',    light: { s: 27, l: 48 }, dark: { s: 24, l:  4 } },
+      { name: '--desk', light: { s: 27, l: 48 }, dark: { s: 24, l: 4 } },
 
       // The inventory grid is deliberately not here: it keeps the palette's own colours.
 
@@ -49,7 +49,7 @@ const ACCENT_ROLES = {
 // Every property this module may write on <html>, so a reset can remove what it
 // no longer sets and hand the palette back to tokens.css.
 const ACCENT_MANAGED = ['--on-accent', '--crit', '--fumble', '--pending', '--spoiled'].concat(
-  Object.values(ACCENT_ROLES).flatMap(r => r.tokens.map(t => t.name))
+  Object.values(ACCENT_ROLES).flatMap(r => r.tokens.map(t => t.name)),
 );
 
 // A natural 20/1 is told apart from an ordinary (accent-coloured) roll by colour,
@@ -60,7 +60,7 @@ const ACCENT_MANAGED = ['--on-accent', '--crit', '--fumble', '--pending', '--spo
 //   - the same hue family, however bright (a vivid green clears the distance test
 //     but still reads as green). Judged only once the accent has real chroma.
 const CRIT_MIN_DISTANCE = 0.08;
-const CRIT_MIN_HUE_GAP = 22;     // degrees of OKLCH hue
+const CRIT_MIN_HUE_GAP = 22; // degrees of OKLCH hue
 const CRIT_HUE_MIN_CHROMA = 0.06;
 
 // The reminder glow (`--pending`) and spoiled food's tint (`--spoiled`) have to
@@ -86,13 +86,17 @@ let isWheelDragging = false;
 
 function _getDefaultAccentPrefs() {
   const out = { vars: { light: {}, dark: {} } };
-  Object.keys(ACCENT_ROLES).forEach(role => { out[role] = null; });
+  Object.keys(ACCENT_ROLES).forEach(role => {
+    out[role] = null;
+  });
   return out;
 }
 
 // The token a role is named by: its swatch, its wheel face, and what its
 // family's saturations are measured against.
-function _getRoleReferenceToken(role) { return ACCENT_ROLES[role].tokens[0]; }
+function _getRoleReferenceToken(role) {
+  return ACCENT_ROLES[role].tokens[0];
+}
 
 function _getCurrentThemeName() {
   return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -107,13 +111,22 @@ function _hslToHex(h, s, l) {
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = l - c / 2;
   let rgb;
-  if (h < 60)       rgb = [c, x, 0];
+  if (h < 60) rgb = [c, x, 0];
   else if (h < 120) rgb = [x, c, 0];
   else if (h < 180) rgb = [0, c, x];
   else if (h < 240) rgb = [0, x, c];
   else if (h < 300) rgb = [x, 0, c];
-  else              rgb = [c, 0, x];
-  return '#' + rgb.map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+  else rgb = [c, 0, x];
+  return (
+    '#' +
+    rgb
+      .map(v =>
+        Math.round((v + m) * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
 }
 
 // WCAG relative luminance: a saturated yellow and blue at the same HSL lightness
@@ -130,17 +143,22 @@ function _getRelativeLuminance(hex) {
 // An sRGB colour in OKLab (sRGB → linear → LMS → OKLab), as [L, a, b].
 function _getOklab(hex) {
   const n = parseInt(hex.slice(1), 16);
-  const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  const r = lin((n >> 16) & 255), g = lin((n >> 8) & 255), b = lin(n & 255);
+  const lin = v => {
+    v /= 255;
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  const r = lin((n >> 16) & 255),
+    g = lin((n >> 8) & 255),
+    b = lin(n & 255);
 
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
 
   return [
-    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
 }
 
@@ -154,7 +172,8 @@ function _getOklchHue(hex) {
 
 // How different two colours look: straight-line OKLab distance, 0 = identical.
 function _getColorDistance(a, b) {
-  const p = _getOklab(a), q = _getOklab(b);
+  const p = _getOklab(a),
+    q = _getOklab(b);
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 }
 
@@ -171,7 +190,8 @@ function _getHueGap(a, b) {
 }
 
 function _getContrastRatio(a, b) {
-  const la = _getRelativeLuminance(a), lb = _getRelativeLuminance(b);
+  const la = _getRelativeLuminance(a),
+    lb = _getRelativeLuminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
@@ -197,7 +217,7 @@ function _getCritPalette() {
     const css = getComputedStyle(root);
     const read = name => css.getPropertyValue(name).trim();
     out[theme] = {
-      crit:   { main: read('--crit-main'),   alt: read('--crit-alt') },
+      crit: { main: read('--crit-main'), alt: read('--crit-alt') },
       fumble: { main: read('--fumble-main'), alt: read('--fumble-alt') },
       pending: { main: read('--pending-main'), alt: read('--pending-alt') },
       spoiled: { main: read('--spoiled-main'), alt: read('--spoiled-alt') },
@@ -211,8 +231,7 @@ function _getCritPalette() {
 
 function _isTooCloseToAccent(accentHex, hex) {
   if (_getColorDistance(accentHex, hex) < CRIT_MIN_DISTANCE) return true;
-  return _getOklchChroma(accentHex) > CRIT_HUE_MIN_CHROMA &&
-         _getHueGap(accentHex, hex) < CRIT_MIN_HUE_GAP;
+  return _getOklchChroma(accentHex) > CRIT_HUE_MIN_CHROMA && _getHueGap(accentHex, hex) < CRIT_MIN_HUE_GAP;
 }
 
 // The `--crit`/`--fumble` overrides this accent needs at one theme; empty when the
@@ -223,7 +242,10 @@ function _getCritColorSwaps(accentHex, theme) {
   const isHex = v => /^#[0-9a-f]{6}$/i.test(v);
   if (!isHex(accentHex)) return out;
   const pal = _getCritPalette()[theme];
-  [['crit', '--crit'], ['fumble', '--fumble']].forEach(([key, prop]) => {
+  [
+    ['crit', '--crit'],
+    ['fumble', '--fumble'],
+  ].forEach(([key, prop]) => {
     const { main, alt } = pal[key];
     if (!isHex(main) || !isHex(alt)) return; // unreadable: leave the default
     if (_isTooCloseToAccent(accentHex, main) && !_isTooCloseToAccent(accentHex, alt)) {
@@ -303,8 +325,10 @@ function _computeAccentVars(prefs) {
       Object.assign(out[theme], _resolveRoleTokens('secondary', secondary, theme));
     } else if (primary) {
       // Untouched, the secondary follows the primary eight points calmer.
-      Object.assign(out[theme], _resolveRoleTokens(
-        'secondary', { h: primary.h, s: Math.max(0, primary.s - 8) }, theme));
+      Object.assign(
+        out[theme],
+        _resolveRoleTokens('secondary', { h: primary.h, s: Math.max(0, primary.s - 8) }, theme),
+      );
     }
 
     // The panels are independent: nothing follows them and they follow nothing.
@@ -333,7 +357,11 @@ function applyAccentVars() {
 // ─── PERSISTENCE ───
 function _loadAccentPrefs() {
   let raw = null;
-  try { raw = JSON.parse(localStorage.getItem(ACCENT_KEY)); } catch (e) { raw = null; }
+  try {
+    raw = JSON.parse(localStorage.getItem(ACCENT_KEY));
+  } catch (e) {
+    raw = null;
+  }
   accentPrefs = _sanitizeAccentPrefs(raw);
 }
 
@@ -343,7 +371,8 @@ function _sanitizeAccentPrefs(raw) {
   Object.keys(ACCENT_ROLES).forEach(role => {
     const v = raw[role];
     if (!v || typeof v !== 'object') return;
-    const h = parseFloat(v.h), s = parseFloat(v.s);
+    const h = parseFloat(v.h),
+      s = parseFloat(v.s);
     if (!Number.isFinite(h) || !Number.isFinite(s)) return;
     out[role] = { h: ((h % 360) + 360) % 360, s: Math.max(0, Math.min(100, s)) };
   });
@@ -354,7 +383,11 @@ function _sanitizeAccentPrefs(raw) {
 }
 
 function _saveAccentPrefs() {
-  try { localStorage.setItem(ACCENT_KEY, JSON.stringify(accentPrefs)); } catch (e) { /* non-fatal */ }
+  try {
+    localStorage.setItem(ACCENT_KEY, JSON.stringify(accentPrefs));
+  } catch (e) {
+    /* non-fatal */
+  }
 }
 
 // ─── SETTING A COLOUR ───
@@ -423,13 +456,16 @@ function _getWheelValueAt(clientX, clientY) {
 function _placeWheelKnob(role) {
   const knob = document.getElementById('color-wheel-knob');
   const pick = accentPrefs[role];
-  if (!pick) { knob.classList.add('hidden'); return; }
+  if (!pick) {
+    knob.classList.add('hidden');
+    return;
+  }
   knob.classList.remove('hidden');
   // Back out from hue/saturation to the point that produced them.
   const rad = ((pick.h - 90) * Math.PI) / 180;
   const dist = pick.s / 2; // percent of the wheel's width, from the centre
   knob.style.left = `${50 + Math.cos(rad) * dist}%`;
-  knob.style.top  = `${50 + Math.sin(rad) * dist}%`;
+  knob.style.top = `${50 + Math.sin(rad) * dist}%`;
   knob.style.background = _getCurrentAccentHex(role);
 }
 
@@ -489,8 +525,8 @@ function _applyWheelPoint(x, y, commit) {
 function updateAppearanceUI() {
   Object.keys(ACCENT_ROLES).forEach(role => {
     const swatch = document.getElementById(`color-swatch-${role}`);
-    const value  = document.getElementById(`color-value-${role}`);
-    const clear  = document.querySelector(`.color-clear[data-role="${role}"]`);
+    const value = document.getElementById(`color-value-${role}`);
+    const clear = document.querySelector(`.color-clear[data-role="${role}"]`);
     if (!swatch) return;
 
     const hex = _getCurrentAccentHex(role);

@@ -36,15 +36,15 @@ function _loadDefaultSpecies() {
 // A species with no usable traits is dropped.
 function _sanitizeSpeciesList(raw) {
   if (!Array.isArray(raw)) return [];
-  return raw.map(s => {
-    const id = String(s?.id ?? '').trim();
-    const name = String(s?.name ?? '').trim();
-    if (!id || !name) return null;
-    const traits = (Array.isArray(s.traits) ? s.traits : [])
-      .map(t => sanitizeTrait(t))
-      .filter(Boolean);
-    return traits.length ? { id, name, ...normalizeSpeciesBasics(s), traits } : null;
-  }).filter(Boolean);
+  return raw
+    .map(s => {
+      const id = String(s?.id ?? '').trim();
+      const name = String(s?.name ?? '').trim();
+      if (!id || !name) return null;
+      const traits = (Array.isArray(s.traits) ? s.traits : []).map(t => sanitizeTrait(t)).filter(Boolean);
+      return traits.length ? { id, name, ...normalizeSpeciesBasics(s), traits } : null;
+    })
+    .filter(Boolean);
 }
 
 // A species' size (one of SIZES, "Small or Medium", or '' when unknown) and
@@ -66,11 +66,12 @@ function sanitizeTrait(t) {
   if (!id || !name) return null;
   const level = parseInt(t?.level, 10);
   return {
-    id, name,
+    id,
+    name,
     level: Number.isFinite(level) ? Math.max(1, Math.min(20, level)) : 1,
     description: normalizeDescription(t?.description), // shared with class-features.js
-    unlocks: normalizeUnlocks(t?.unlocks),              // shared with class-features.js
-    options: normalizeFeatureOptions(t?.options),       // shared with class-features.js
+    unlocks: normalizeUnlocks(t?.unlocks), // shared with class-features.js
+    options: normalizeFeatureOptions(t?.options), // shared with class-features.js
   };
 }
 
@@ -86,7 +87,9 @@ function getAllSpecies() {
 // A species by its typed name, or null. Trimmed, case-insensitive; ids matched
 // too, so a stored id survives a rename.
 function findSpeciesByName(name) {
-  const key = String(name ?? '').trim().toLowerCase();
+  const key = String(name ?? '')
+    .trim()
+    .toLowerCase();
   if (!key) return null;
   return getAllSpecies().find(s => s.name.toLowerCase() === key || s.id === key) ?? null;
 }
@@ -144,8 +147,13 @@ function areSpeciesUnlocksAuthoritative(character) {
 // `renderCharacterSheet()` calls it on every keystroke; this gates the rebuild.
 function _getSpeciesTraitsSignature() {
   const c = state.character || {};
-  return [c.race || '', c.level ?? '', showLockedTraits ? '1' : '0', getHomebrewUsableKey(),
-    getFeatureChoicesSignature(c)].join('‖');
+  return [
+    c.race || '',
+    c.level ?? '',
+    showLockedTraits ? '1' : '0',
+    getHomebrewUsableKey(),
+    getFeatureChoicesSignature(c),
+  ].join('‖');
 }
 
 // Draws the species traits section of the sheet.
@@ -164,8 +172,11 @@ function renderSpeciesTraits() {
   // A toggle that cannot change what you see is noise.
   if (btn) {
     btn.classList.toggle('hidden', lockedCount === 0);
-    setIconLabel(btn, showLockedTraits ? 'hide' : 'show',
-      showLockedTraits ? 'Hide locked' : `Show all (${lockedCount})`);
+    setIconLabel(
+      btn,
+      showLockedTraits ? 'hide' : 'show',
+      showLockedTraits ? 'Hide locked' : `Show all (${lockedCount})`,
+    );
     btn.title = showLockedTraits
       ? 'Show only the traits you have'
       : 'Also show traits from levels you have not reached';
@@ -185,8 +196,7 @@ function renderSpeciesTraits() {
   const isGraded = drawn.some(r => r.level > 1);
 
   drawn.forEach(row => {
-    box.appendChild(buildFeatureCard({ ...row, showClass: false },
-      { badge: isGraded, scope: 'species' }));
+    box.appendChild(buildFeatureCard({ ...row, showClass: false }, { badge: isGraded, scope: 'species' }));
   });
 
   // Every trait is locked and the reader has chosen not to see them.
@@ -195,9 +205,9 @@ function renderSpeciesTraits() {
 
 function _buildSpeciesEmptyState(character) {
   const unknown = _getUnknownSpeciesName(character);
-  return buildFeatureNote(unknown
-    ? `No traits known for “${unknown}”.`
-    : 'Set a species in Character Setup to see its traits.');
+  return buildFeatureNote(
+    unknown ? `No traits known for “${unknown}”.` : 'Set a species in Character Setup to see its traits.',
+  );
 }
 
 document.getElementById('trait-toggle-locked').addEventListener('click', () => {

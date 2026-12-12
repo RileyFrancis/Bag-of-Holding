@@ -16,9 +16,9 @@
 // Only ever adds a class and positions an overlay; it owns no state of its own.
 
 const PENDING_GLOW_CLASS = 'needs-choice';
-const PENDING_PULSE_MS = 2400;     // one glow cycle, matches pending.css
-const PENDING_EDGE_HEIGHT = 28;    // px, matches .pending-edge in pending.css
-const PENDING_EDGE_SLACK = 6;      // px a target may sit past its scroller's edge and still count as seen
+const PENDING_PULSE_MS = 2400; // one glow cycle, matches pending.css
+const PENDING_EDGE_HEIGHT = 28; // px, matches .pending-edge in pending.css
+const PENDING_EDGE_SLACK = 6; // px a target may sit past its scroller's edge and still count as seen
 
 // The elements glowing now, and the on-page targets watched for scrolling away.
 let pendingGlowEls = new Set();
@@ -105,21 +105,34 @@ function _addSubclassRoute(route) {
 // A card's own pick glows at its picker; a homebrew tag choice at its picker in
 // the description, or at its card while that is folded shut.
 function _addFeatureRoute(route, key) {
-  if (!_isInventoryPanelShowing('sheet-view')) { _addViewRoute(route, 'sheet'); return; }
+  if (!_isInventoryPanelShowing('sheet-view')) {
+    _addViewRoute(route, 'sheet');
+    return;
+  }
   const tagPicker = document.querySelector(`#character-sheet .tag-choice-picker[data-choice-key="${CSS.escape(key)}"]`);
-  const card = tagPicker?.closest('.feature-card')
-    ?? document.querySelector(`#character-sheet .feature-card[data-feature-key="${CSS.escape(key)}"]`);
-  const target = tagPicker?.getClientRects().length ? tagPicker
-    : tagPicker ? card : card?.querySelector('.feature-choice') ?? card;
+  const card =
+    tagPicker?.closest('.feature-card') ??
+    document.querySelector(`#character-sheet .feature-card[data-feature-key="${CSS.escape(key)}"]`);
+  const target = tagPicker?.getClientRects().length
+    ? tagPicker
+    : tagPicker
+      ? card
+      : (card?.querySelector('.feature-choice') ?? card);
   if (!target) return;
   route.glow.push(target);
   route.watch.push(target);
 }
 
 function _addSpellsRoute(route) {
-  if (!_isInventoryPanelShowing('spell-view')) { _addViewRoute(route, 'spells'); return; }
+  if (!_isInventoryPanelShowing('spell-view')) {
+    _addViewRoute(route, 'spells');
+    return;
+  }
   const tabBtn = document.querySelector('#sidebar-tabs .tab-btn[data-tab="spellbook"]');
-  if (tabBtn && !tabBtn.classList.contains('active')) { route.glow.push(tabBtn); return; }
+  if (tabBtn && !tabBtn.classList.contains('active')) {
+    route.glow.push(tabBtn);
+    return;
+  }
   route.glow.push(document.getElementById('spellbook-list'));
 }
 
@@ -199,8 +212,12 @@ function _syncPendingEdges() {
     const scroller = _getScrollParent(el);
     const view = _getVisibleRect(scroller);
     const rect = el.getBoundingClientRect();
-    const side = rect.bottom < view.top + PENDING_EDGE_SLACK ? 'top'
-               : rect.top > view.bottom - PENDING_EDGE_SLACK ? 'bottom' : null;
+    const side =
+      rect.bottom < view.top + PENDING_EDGE_SLACK
+        ? 'top'
+        : rect.top > view.bottom - PENDING_EDGE_SLACK
+          ? 'bottom'
+          : null;
     if (!side) return;
     const sides = byScroller.get(scroller) ?? new Set();
     if (!sides.has(side)) edges.push({ side, view });
@@ -244,8 +261,10 @@ function _getVisibleRect(scroller) {
   if (!scroller) return { top: 0, bottom: height, left: 0, right: width };
   const r = scroller.getBoundingClientRect();
   return {
-    top: Math.max(0, r.top), bottom: Math.min(height, r.bottom),
-    left: Math.max(0, r.left), right: Math.min(width, r.right),
+    top: Math.max(0, r.top),
+    bottom: Math.min(height, r.bottom),
+    left: Math.max(0, r.left),
+    right: Math.min(width, r.right),
   };
 }
 
@@ -253,7 +272,8 @@ function _getVisibleRect(scroller) {
 // Capture phase so a handler that stops propagation cannot hide an edit; the
 // recompute itself waits a frame, after every handler has run.
 ['click', 'input', 'change', 'keyup', 'focusin'].forEach(type =>
-  document.addEventListener(type, schedulePendingChoicesSync, true));
+  document.addEventListener(type, schedulePendingChoicesSync, true),
+);
 window.addEventListener('popstate', schedulePendingChoicesSync);
 window.addEventListener('resize', schedulePendingChoicesSync);
 document.addEventListener('scroll', _schedulePendingEdgeSync, { capture: true, passive: true });

@@ -37,7 +37,7 @@ function _parseRoute() {
   const segment = location.pathname.split('/').filter(Boolean).pop() ?? '';
   const arg = decodeURIComponent(location.hash.slice(1));
   if (segment === 'character' && arg) return { page: 'character', id: arg };
-  if (segment === 'campaign'  && arg) return { page: 'campaign',  code: arg };
+  if (segment === 'campaign' && arg) return { page: 'campaign', code: arg };
   return { page: 'home' };
 }
 
@@ -61,7 +61,9 @@ function syncRoute({ replace = false } = {}) {
   const shouldPush = !replace && !applyingRoute;
   try {
     history[shouldPush ? 'pushState' : 'replaceState'](null, '', target.href);
-  } catch { /* a sandboxed frame may refuse — the app itself does not care */ }
+  } catch {
+    /* a sandboxed frame may refuse — the app itself does not care */
+  }
 }
 
 // Makes state match a route, as far as it can. An id not in this roster gets the
@@ -70,7 +72,10 @@ function syncRoute({ replace = false } = {}) {
 // caller rewrites the URL to whatever is really on screen.
 function _applyRoute(route) {
   if (route.page === 'character') {
-    if (!state.characters[route.id]) { _openMissingScreen(); return; }
+    if (!state.characters[route.id]) {
+      _openMissingScreen();
+      return;
+    }
     if (!state.party.active) {
       activateCharacter(route.id); // a no-op when it is already the live one
       if (state.screen !== 'app') closeHomeScreen(); // home, or the not-found page
@@ -90,7 +95,10 @@ function _applyRoute(route) {
 // Boot: in place of the unconditional openHomeScreen() — a reload of a
 // character's page lands back on that character. A bare `/` becomes `/home`.
 function applyBootRoute() {
-  if (!ROUTER_ON) { openHomeScreen(); return; }
+  if (!ROUTER_ON) {
+    openHomeScreen();
+    return;
+  }
   state.screen = 'home'; // so a honoured character route runs closeHomeScreen()
   applyingRoute = true;
   try {
@@ -107,8 +115,11 @@ if (ROUTER_ON) {
   // Back/Forward, and a hand-edited hash (`hashchange` alone would miss Back).
   const onNavigate = () => {
     applyingRoute = true;
-    try { _applyRoute(_parseRoute()); }
-    finally { applyingRoute = false; }
+    try {
+      _applyRoute(_parseRoute());
+    } finally {
+      applyingRoute = false;
+    }
     syncRoute({ replace: true });
   };
   window.addEventListener('popstate', onNavigate);
@@ -149,8 +160,11 @@ function retryMissingRoute() {
   const route = _parseRoute();
   if (!(route.page === 'character' && state.characters[route.id])) return;
   applyingRoute = true; // same entry, now honoured — not a new one
-  try { _applyRoute(route); }
-  finally { applyingRoute = false; }
+  try {
+    _applyRoute(route);
+  } finally {
+    applyingRoute = false;
+  }
 }
 
 document.getElementById('missing-home-btn').addEventListener('click', () => openHomeScreen());
@@ -161,4 +175,8 @@ document.getElementById('missing-signin-btn').addEventListener('click', () => {
   requireAuth('Sign in to load your characters from your cloud save.', () => renderMissingScreen());
 });
 
-registerEscapeLayer(ESCAPE_TIER.SCREEN, () => state.screen === 'missing', () => openHomeScreen());
+registerEscapeLayer(
+  ESCAPE_TIER.SCREEN,
+  () => state.screen === 'missing',
+  () => openHomeScreen(),
+);

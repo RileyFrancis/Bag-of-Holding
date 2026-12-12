@@ -19,12 +19,16 @@ function registerEscapeLayer(tier, isOpen, close) {
 // Capture on window, and registered before any other file's listener, so this
 // runs first and no other handler acts on an Escape it used. An Escape with
 // nothing open passes through untouched (a search box still clears itself).
-window.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || e.isComposing) return;
-  const layer = escapeLayers.find(l => l.isOpen());
-  if (!layer) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  // A held key would otherwise strip every layer in a blink.
-  if (!e.repeat) layer.close();
-}, { capture: true });
+window.addEventListener(
+  'keydown',
+  e => {
+    if (e.key !== 'Escape' || e.isComposing) return;
+    const layer = escapeLayers.find(l => l.isOpen());
+    if (!layer) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    // A held key would otherwise strip every layer in a blink.
+    if (!e.repeat) layer.close();
+  },
+  { capture: true },
+);

@@ -17,7 +17,9 @@ function _loadAppVersion() {
       appVersion = version;
       document.getElementById('app-version').textContent = 'v' + version;
     })
-    .catch(() => { /* no VERSION file: the footer stays empty */ });
+    .catch(() => {
+      /* no VERSION file: the footer stays empty */
+    });
 }
 
 // Fades and removes the boot-time loading screen. transitionend doesn't fire in
@@ -33,22 +35,24 @@ function _hideLoadingScreen() {
 
 function _initApp() {
   _loadAppVersion(); // async; everything below runs without waiting for it
-  initTheme();       // before any render: rarity colours are read from the active palette
+  initTheme(); // before any render: rarity colours are read from the active palette
   loadPanelLayout(); // side-panel widths / collapsed state, stored per browser
   loadDefaultItems();
-  DEFAULT_ITEMS.forEach(t => { state.db[t.id] = t; });
-  autoLoad();        // restore the whole roster of characters
+  DEFAULT_ITEMS.forEach(t => {
+    state.db[t.id] = t;
+  });
+  autoLoad(); // restore the whole roster of characters
   ensureCharacter(); // never no character: a first run mints one
-  loadFolders();     // Browse-list folders, stored per browser, not in the save file
-  loadItemSort();    // Browse-list sort order, likewise per browser
-  loadSlotConfig();  // migrate old config or apply defaults if layout not yet set
-  rebuildGrid();     // sizes grid from the restored Strength, places saved instances
+  loadFolders(); // Browse-list folders, stored per browser, not in the save file
+  loadItemSort(); // Browse-list sort order, likewise per browser
+  loadSlotConfig(); // migrate old config or apply defaults if layout not yet set
+  rebuildGrid(); // sizes grid from the restored Strength, places saved instances
   renderItemList();
   renderEquipPanel();
   syncCharacterViewUI(); // character tabs; solo, that is the one own-tab
-  applyBootRoute();  // /home, or the character the URL names (router.js)
+  applyBootRoute(); // /home, or the character the URL names (router.js)
   initFirebase();
-  initAuth();        // restores a previous session, which then starts cloud sync
+  initAuth(); // restores a previous session, which then starts cloud sync
   _hideLoadingScreen();
 }
 

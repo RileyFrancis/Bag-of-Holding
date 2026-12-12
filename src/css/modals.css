@@ -36,10 +36,19 @@
     inset 0 0 0 1px var(--emboss-hi),
     inset 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
 }
-.modal-box::-webkit-scrollbar { width: 5px; }
-.modal-box::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
-.modal-box.wide { width: 580px; }
-.modal-box.narrow { width: 320px; }
+.modal-box::-webkit-scrollbar {
+  width: 5px;
+}
+.modal-box::-webkit-scrollbar-thumb {
+  background: var(--border2);
+  border-radius: 3px;
+}
+.modal-box.wide {
+  width: 580px;
+}
+.modal-box.narrow {
+  width: 320px;
+}
 
 .modal-box h2 {
   position: relative; /* anchors the fleuron to the heading, not the box */
@@ -73,8 +82,19 @@
   gap: 4px;
   margin-bottom: 12px;
 }
-.field span, .field-label { font-size: 11px; color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-.field input, .field select, .field textarea { width: 100%; }
+.field span,
+.field-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+}
 
 .form-two-col {
   display: grid;
@@ -82,13 +102,31 @@
   gap: 12px;
   margin-bottom: 12px;
 }
-.form-two-col .field { margin-bottom: 0; }
+.form-two-col .field {
+  margin-bottom: 0;
+}
 
-.field-group { margin-bottom: 12px; }
-.checkbox-label { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; }
-.checkbox-label input[type=checkbox] { width: 16px; height: 16px; }
+.field-group {
+  margin-bottom: 12px;
+}
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.checkbox-label input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+}
 
-.modal-note { font-size: 11px; color: var(--text-dim); margin-bottom: 10px; line-height: 1.5; }
+.modal-note {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
 
 .modal-footer {
   display: flex;
@@ -112,11 +150,26 @@
 /* ─── SHAPE EDITOR ───────────────────────────────────────── */
 /* In the item form it is only a preview and a button; the drawing happens in
    #shape-modal, the painter over it (shape-painter.js). */
-#shape-editor-section { margin-bottom: 12px; }
-#shape-editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-#shape-weight-display { font-size: 12px; color: var(--text-dim); }
+#shape-editor-section {
+  margin-bottom: 12px;
+}
+#shape-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+#shape-weight-display {
+  font-size: 12px;
+  color: var(--text-dim);
+}
 
-.shape-preview-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.shape-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .shape-preview {
   display: grid;
   gap: 1px;
@@ -127,16 +180,28 @@
   border-radius: 4px;
   transition: border-color 0.15s;
 }
-.shape-preview:hover { border-color: var(--accent); }
-.shape-preview-cell { width: 14px; height: 14px; border-radius: 2px; }
-.shape-preview-cell.on { background: var(--accent); }
+.shape-preview:hover {
+  border-color: var(--accent);
+}
+.shape-preview-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+.shape-preview-cell.on {
+  background: var(--accent);
+}
 
 /* ─── SHAPE PAINTER ──────────────────────────────────────── */
 /* Over another modal: it takes its own clicks (a click beside the box cancels)
    instead of letting them fall through to the shared backdrop, which would
    close the item form underneath too. */
-#shape-modal { pointer-events: all; }
-#shape-modal .modal-box { width: auto; }
+#shape-modal {
+  pointer-events: all;
+}
+#shape-modal .modal-box {
+  width: auto;
+}
 
 #shape-painter-readout {
   display: flex;
@@ -145,7 +210,9 @@
   font-size: 12px;
   color: var(--text-dim);
 }
-#shape-painter-readout strong { color: var(--text); }
+#shape-painter-readout strong {
+  color: var(--text);
+}
 
 /* A fixed size, so the box never resizes (and re-centres) as the canvas grows
    under the pointer: room for the widest shape an inventory takes (15 cells)
@@ -169,7 +236,9 @@
   touch-action: none; /* a drag paints, never scrolls */
   user-select: none;
 }
-#shape-modal .modal-footer #shape-painter-clear { margin-right: auto; }
+#shape-modal .modal-footer #shape-painter-clear {
+  margin-right: auto;
+}
 
 .shape-cell {
   width: 28px;
@@ -178,13 +247,18 @@
   border-radius: 3px;
   background: var(--field);
   cursor: pointer;
-  transition: background 0.1s, border-color 0.1s;
+  transition:
+    background 0.1s,
+    border-color 0.1s;
 }
 .shape-cell.on {
   background: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 80%, white);
 }
-.shape-cell:hover:not(.on):not(.blocked) { background: var(--panel); border-color: var(--accent); }
+.shape-cell:hover:not(.on):not(.blocked) {
+  background: var(--panel);
+  border-color: var(--accent);
+}
 /* Filling it would make the item bigger than an inventory allows. */
 .shape-cell.blocked {
   background: transparent;

@@ -14,7 +14,7 @@
 // Under it, the problems list names every broken tag, unfilled field and link
 // to something missing; clicking one jumps to its chip in the form.
 
-const HB_PREVIEW_DELAY_MS = 150;  // after the last edit
+const HB_PREVIEW_DELAY_MS = 150; // after the last edit
 const HB_PREVIEW_SAMPLE_SCORE = 10;
 const HB_PREVIEW_FLASH_MS = 1200; // how long a jumped-to chip is highlighted
 const HB_PREVIEW_TRY_KINDS = ['class', 'subclass', 'species', 'feat', 'background'];
@@ -85,18 +85,24 @@ function _getHomebrewPreviewModel({ kind, entry }) {
   const name = entry.name || `Unnamed ${getHomebrewKindLabel(kind).toLowerCase()}`;
   switch (kind) {
     case 'class':
-    case 'subclass': return _getPartsPreviewModel(entry, name, entry.features ?? [], kind);
-    case 'species':  return _getPartsPreviewModel(entry, name, entry.traits ?? [], kind);
-    case 'feat':     return _getFeatPreviewModel(entry, name);
+    case 'subclass':
+      return _getPartsPreviewModel(entry, name, entry.features ?? [], kind);
+    case 'species':
+      return _getPartsPreviewModel(entry, name, entry.traits ?? [], kind);
+    case 'feat':
+      return _getFeatPreviewModel(entry, name);
     case 'background': {
       const row = _getPreviewRow({ id: 'background', name, description: entry.description ?? '' }, true);
       return {
-        sources: [_getPreviewSource(row)], hasLevels: false,
+        sources: [_getPreviewSource(row)],
+        hasLevels: false,
         build: () => _buildPreviewCards(name, [], '', [row], false),
       };
     }
-    case 'spell':    return { sources: [], hasLevels: false, build: () => _buildSpellPreview(entry, name) };
-    default:         return { sources: [], hasLevels: false, build: () => _buildItemPreview(entry, name) };
+    case 'spell':
+      return { sources: [], hasLevels: false, build: () => _buildSpellPreview(entry, name) };
+    default:
+      return { sources: [], hasLevels: false, build: () => _buildItemPreview(entry, name) };
   }
 }
 
@@ -106,11 +112,17 @@ function _getPartsPreviewModel(entry, name, parts, kind) {
   const rows = parts
     .map((p, i) => ({ ...p, order: i }))
     .sort((a, b) => (a.level ?? 1) - (b.level ?? 1) || a.order - b.order)
-    .map(p => _getPreviewRow({
-      ...p, name: String(p.name ?? '').trim() || 'Unnamed',
-      className: kind === 'species' ? '' : (kind === 'subclass' ? entry.className : name),
-      subclassName: kind === 'subclass' ? name : undefined,
-    }, (p.level ?? 1) <= hbPreviewLevel));
+    .map(p =>
+      _getPreviewRow(
+        {
+          ...p,
+          name: String(p.name ?? '').trim() || 'Unnamed',
+          className: kind === 'species' ? '' : kind === 'subclass' ? entry.className : name,
+          subclassName: kind === 'subclass' ? name : undefined,
+        },
+        (p.level ?? 1) <= hbPreviewLevel,
+      ),
+    );
   const hasLevels = kind !== 'species' || parts.some(p => (p.level ?? 1) > 1);
   return {
     sources: rows.filter(r => r.owned).map(_getPreviewSource),
@@ -121,12 +133,17 @@ function _getPartsPreviewModel(entry, name, parts, kind) {
 
 function _getFeatPreviewModel(entry, name) {
   const feat = {
-    id: 'preview', name, category: entry.category ?? 'general', prerequisite: entry.prerequisite ?? '',
-    description: normalizeDescription(entry.description), abilityIncrease: null,
+    id: 'preview',
+    name,
+    category: entry.category ?? 'general',
+    prerequisite: entry.prerequisite ?? '',
+    description: normalizeDescription(entry.description),
+    abilityIncrease: null,
   };
   const row = { ...buildFeatRow(feat, 'feat', ''), owned: true };
   return {
-    sources: [_getPreviewSource(row)], hasLevels: false,
+    sources: [_getPreviewSource(row)],
+    hasLevels: false,
     build: () => _buildPreviewCards(name, _getPreviewFacts(entry, 'feat'), '', [row], false),
   };
 }
@@ -144,20 +161,36 @@ function _getPreviewSource(row) {
 // The one-line facts under the name: "d10 hit die · Saves: Strength, Constitution".
 function _getPreviewFacts(entry, kind) {
   const abilityNames = ids => (ids ?? []).map(id => ABILITIES.find(a => a.id === id)?.label ?? id).join(', ');
-  const casting = { full: 'Full caster', half: 'Half caster', pact: 'Pact Magic', third: 'Third caster' }[entry.spellcasting];
+  const casting = { full: 'Full caster', half: 'Half caster', pact: 'Pact Magic', third: 'Third caster' }[
+    entry.spellcasting
+  ];
   switch (kind) {
-    case 'class': return [entry.hitDie ? `${entry.hitDie} hit die` : '',
-      entry.savingThrows?.length ? `Saves: ${abilityNames(entry.savingThrows)}` : '', casting].filter(Boolean);
-    case 'subclass': return [entry.className ? `${entry.className} subclass` : 'Subclass', casting].filter(Boolean);
-    case 'species': return [entry.creatureType, entry.size, entry.speed !== '' && entry.speed != null ? `${entry.speed} ft.` : '']
-      .filter(Boolean);
+    case 'class':
+      return [
+        entry.hitDie ? `${entry.hitDie} hit die` : '',
+        entry.savingThrows?.length ? `Saves: ${abilityNames(entry.savingThrows)}` : '',
+        casting,
+      ].filter(Boolean);
+    case 'subclass':
+      return [entry.className ? `${entry.className} subclass` : 'Subclass', casting].filter(Boolean);
+    case 'species':
+      return [
+        entry.creatureType,
+        entry.size,
+        entry.speed !== '' && entry.speed != null ? `${entry.speed} ft.` : '',
+      ].filter(Boolean);
     case 'feat': {
       const inc = entry.abilityIncrease;
-      return [`${getFeatCategoryLabel(entry.category)} feat`, entry.repeatable ? 'Repeatable' : '',
-        inc ? `+1 ${inc.abilities.length ? abilityNames(inc.abilities).replace(/, ([^,]*)$/, ' or $1') : 'to any score'} (max ${inc.max})` : '']
-        .filter(Boolean);
+      return [
+        `${getFeatCategoryLabel(entry.category)} feat`,
+        entry.repeatable ? 'Repeatable' : '',
+        inc
+          ? `+1 ${inc.abilities.length ? abilityNames(inc.abilities).replace(/, ([^,]*)$/, ' or $1') : 'to any score'} (max ${inc.max})`
+          : '',
+      ].filter(Boolean);
     }
-    default: return [];
+    default:
+      return [];
   }
 }
 
@@ -214,7 +247,9 @@ function _buildItemPreview(entry, name) {
   card.className = 'hb-preview-item';
   const facts = [
     RARITY_META[entry.rarity]?.label,
-    isStackable(entry) ? `${formatWeight(getItemUnitWeight(entry))} lb each` : `${getShapeWeight(entry.shape ?? [[1]])} lb`,
+    isStackable(entry)
+      ? `${formatWeight(getItemUnitWeight(entry))} lb each`
+      : `${getShapeWeight(entry.shape ?? [[1]])} lb`,
     hasCost(entry.cost) ? formatCost(entry.cost) : '',
     entry.damage ? `${entry.damage}${entry.damageType ? ' ' + entry.damageType : ''}` : '',
     entry.mastery ? `Mastery: ${entry.mastery}` : '',
@@ -263,7 +298,8 @@ function _renderHomebrewPreviewTry(draft, model) {
   title.textContent = 'Try it';
   const who = document.createElement('span');
   who.className = 'hb-preview-section-note';
-  who.textContent = model.hasLevels ? `Level ${hbPreviewLevel}, every score ${HB_PREVIEW_SAMPLE_SCORE}`
+  who.textContent = model.hasLevels
+    ? `Level ${hbPreviewLevel}, every score ${HB_PREVIEW_SAMPLE_SCORE}`
     : `Every score ${HB_PREVIEW_SAMPLE_SCORE}`;
   head.append(title, who);
   if (Object.keys(hbPreviewChoices).length) {
@@ -271,7 +307,10 @@ function _renderHomebrewPreviewTry(draft, model) {
     reset.type = 'button';
     reset.className = 'btn-sm hb-preview-reset';
     reset.textContent = 'Clear picks';
-    reset.addEventListener('click', () => { hbPreviewChoices = {}; renderHomebrewPreview(); });
+    reset.addEventListener('click', () => {
+      hbPreviewChoices = {};
+      renderHomebrewPreview();
+    });
     head.appendChild(reset);
   }
   box.appendChild(head);
@@ -294,29 +333,40 @@ function _renderHomebrewPreviewTry(draft, model) {
 function _getHomebrewPreviewTryLines(draft, report) {
   const lines = [];
   const stats = new Map();
-  report.effects.filter(e => e.kind === 'stat').forEach(e => {
-    if (!stats.has(e.stat)) stats.set(e.stat, []);
-    stats.get(e.stat).push(e);
-  });
+  report.effects
+    .filter(e => e.kind === 'stat')
+    .forEach(e => {
+      if (!stats.has(e.stat)) stats.set(e.stat, []);
+      stats.get(e.stat).push(e);
+    });
   TAG_STAT_TARGETS.forEach(target => {
     const effects = stats.get(target.id);
     if (!effects) return;
     const base = _getHomebrewPreviewStatBase(target.id, draft);
     const isAbility = ABILITIES.some(a => a.id === target.id);
     const { total } = applyStatEffects(base, effects, isAbility ? { min: 0, max: ABILITY_SCORE_MAX } : { min: 0 });
-    lines.push({ text: target.id === 'hp-max'
-      ? `${target.label} ${total - base >= 0 ? '+' : '−'}${Math.abs(total - base)}`
-      : `${target.label} ${base} → ${total}` });
+    lines.push({
+      text:
+        target.id === 'hp-max'
+          ? `${target.label} ${total - base >= 0 ? '+' : '−'}${Math.abs(total - base)}`
+          : `${target.label} ${base} → ${total}`,
+    });
   });
 
-  report.effects.filter(e => e.kind === 'prof').forEach(e => {
-    lines.push({ text: `${e.level === PROF_EXPERTISE ? 'Expertise' : 'Proficiency'} in ${getRefDisplayName(e.refKind, e.id)}` });
-  });
-  report.effects.filter(e => e.kind === 'grant').forEach(e => {
-    const what = REF_KIND_SINGULAR[e.refKind]?.toLowerCase() ?? e.refKind;
-    const count = e.refKind === 'item' && e.count > 1 ? `${e.count} × ` : '';
-    lines.push({ text: `Gains ${count}${getRefDisplayName(e.refKind, e.id)} (${what})` });
-  });
+  report.effects
+    .filter(e => e.kind === 'prof')
+    .forEach(e => {
+      lines.push({
+        text: `${e.level === PROF_EXPERTISE ? 'Expertise' : 'Proficiency'} in ${getRefDisplayName(e.refKind, e.id)}`,
+      });
+    });
+  report.effects
+    .filter(e => e.kind === 'grant')
+    .forEach(e => {
+      const what = REF_KIND_SINGULAR[e.refKind]?.toLowerCase() ?? e.refKind;
+      const count = e.refKind === 'item' && e.count > 1 ? `${e.count} × ` : '';
+      lines.push({ text: `Gains ${count}${getRefDisplayName(e.refKind, e.id)} (${what})` });
+    });
 
   const pending = Object.values(report.choices).filter(c => c.status !== 'made').length;
   if (pending) lines.push({ text: `${pending} choice${pending === 1 ? '' : 's'} still to make`, isQuiet: true });
@@ -327,10 +377,14 @@ function _getHomebrewPreviewTryLines(draft, report) {
 function _getHomebrewPreviewStatBase(statId, draft) {
   if (ABILITIES.some(a => a.id === statId)) return HB_PREVIEW_SAMPLE_SCORE;
   switch (statId) {
-    case 'ac':                 return 10;
-    case 'speed':              return draft.kind === 'species' && draft.entry.speed !== '' ? Number(draft.entry.speed) || 0 : 30;
-    case 'passive-perception': return 10;
-    default:                   return 0;
+    case 'ac':
+      return 10;
+    case 'speed':
+      return draft.kind === 'species' && draft.entry.speed !== '' ? Number(draft.entry.speed) || 0 : 30;
+    case 'passive-perception':
+      return 10;
+    default:
+      return 0;
   }
 }
 
@@ -345,9 +399,11 @@ function _onHomebrewPreviewChoiceClick(e) {
   const next = getNextTagChoicePicks(choice, hbPreviewChoices[key]?.picks, Number(btn.dataset.index));
   if (!next) return;
   // An option leaving the set takes its nested picks with it.
-  next.undone.forEach(j => Object.keys(hbPreviewChoices)
-    .filter(k => isEffectKeyUnder(k, `${key}.${j}`))
-    .forEach(k => delete hbPreviewChoices[k]));
+  next.undone.forEach(j =>
+    Object.keys(hbPreviewChoices)
+      .filter(k => isEffectKeyUnder(k, `${key}.${j}`))
+      .forEach(k => delete hbPreviewChoices[k]),
+  );
   if (next.picks.length) hbPreviewChoices[key] = { picks: next.picks, fp: choice.fp };
   else delete hbPreviewChoices[key];
   renderHomebrewPreview();
@@ -357,12 +413,18 @@ function _onHomebrewPreviewChoiceClick(e) {
 
 // Every tag field of the draft: [{ label, text, fieldKey, partId }].
 function _getHomebrewTagFields(draft) {
-  const fields = [{ label: 'Description', text: draft.values.description ?? '', fieldKey: 'description', partId: null }];
+  const fields = [
+    { label: 'Description', text: draft.values.description ?? '', fieldKey: 'description', partId: null },
+  ];
   const word = draft.kind === 'species' ? 'Trait' : 'Feature';
   [...(draft.values.features ?? []), ...(draft.values.traits ?? [])].forEach(part => {
     const name = String(part.name ?? '').trim();
-    fields.push({ label: name ? `${word} “${name}”` : `Unnamed ${word.toLowerCase()}`,
-      text: part.description ?? '', fieldKey: null, partId: part.id });
+    fields.push({
+      label: name ? `${word} “${name}”` : `Unnamed ${word.toLowerCase()}`,
+      text: part.description ?? '',
+      fieldKey: null,
+      partId: part.id,
+    });
   });
   return fields;
 }
@@ -377,12 +439,18 @@ function _getHomebrewTagProblems(draft) {
     getParsedTagDoc(field.text).children.forEach(node => {
       if (node.type === 'text') return;
       ordinal++;
-      const add = message => problems.push({ where: field.label, message, fieldKey: field.fieldKey, partId: field.partId, ordinal });
-      if (node.type === 'invalid') { add(`A broken tag: ${node.error}`); return; }
+      const add = message =>
+        problems.push({ where: field.label, message, fieldKey: field.fieldKey, partId: field.partId, ordinal });
+      if (node.type === 'invalid') {
+        add(`A broken tag: ${node.error}`);
+        return;
+      }
       if (node.type === 'tag') getTagProblems(node).forEach(p => add(p.message));
       getTagTreeNodes({ children: [node] }).forEach(({ node: n }) => {
         if (n.type === 'ref' && !resolveRef(n.kind, n.id)) {
-          add(`Links to a ${(REF_KIND_SINGULAR[n.kind] ?? n.kind).toLowerCase()} that doesn't exist or isn't enabled (“${n.id}”)`);
+          add(
+            `Links to a ${(REF_KIND_SINGULAR[n.kind] ?? n.kind).toLowerCase()} that doesn't exist or isn't enabled (“${n.id}”)`,
+          );
         }
       });
     });

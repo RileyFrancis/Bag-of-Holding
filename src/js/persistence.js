@@ -11,11 +11,14 @@ const SAVE_VERSION = 4;
 document.getElementById('stash-all-btn').addEventListener('click', stashAllItems);
 document.getElementById('stash-delete-all-btn').addEventListener('click', () => {
   const activeContainerId = state.activeContainer;
-  const unplaced = Object.values(state.instances).filter(i =>
-    (i.containerId ?? null) === activeContainerId && (i.row === null || i.row === undefined)
+  const unplaced = Object.values(state.instances).filter(
+    i => (i.containerId ?? null) === activeContainerId && (i.row === null || i.row === undefined),
   );
-  if (!confirm(`Delete all ${unplaced.length} stashed item${unplaced.length > 1 ? 's' : ''}? This cannot be undone.`)) return;
-  unplaced.forEach(inst => { delete state.instances[inst.id]; });
+  if (!confirm(`Delete all ${unplaced.length} stashed item${unplaced.length > 1 ? 's' : ''}? This cannot be undone.`))
+    return;
+  unplaced.forEach(inst => {
+    delete state.instances[inst.id];
+  });
   renderStash();
   updateWeightDisplay();
   scheduleSaveAndSync();
@@ -45,8 +48,8 @@ function applySavePayload(data) {
   state.activeCharacterId = norm.activeCharacterId;
   state.campaigns = normalizeCampaigns(data.campaigns);
   state.homebrew = normalizeHomebrew(data.homebrew);
-  invalidateUsableHomebrew();     // a pulled save may enable different things
-  ensureCharacter();              // also loads the active slot into live state
+  invalidateUsableHomebrew(); // a pulled save may enable different things
+  ensureCharacter(); // also loads the active slot into live state
   loadActiveCharacterIntoLive();
 }
 
@@ -66,12 +69,14 @@ function autoLoad() {
   if (!raw) return;
   try {
     applySavePayload(JSON.parse(raw));
-  } catch {}
+  } catch {
+    // A corrupt save is ignored and the app starts fresh.
+  }
 }
 
 // Shows `text` on a button for 1.5 s, then restores its label.
 function flashButton(btn, text) {
   const originalText = btn.textContent;
   btn.textContent = text;
-  setTimeout(() => btn.textContent = originalText, 1500);
+  setTimeout(() => (btn.textContent = originalText), 1500);
 }

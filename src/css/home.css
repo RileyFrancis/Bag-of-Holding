@@ -24,7 +24,7 @@
   background: var(--desk);
   overflow-y: auto;
   display: flex;
-  flex-direction: column;  /* the banner across the top, the roster under it */
+  flex-direction: column; /* the banner across the top, the roster under it */
   align-items: center;
 }
 
@@ -43,16 +43,18 @@
   justify-content: space-between;
   gap: 20px;
   padding: 12px 28px;
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--panel) 92%, var(--emboss-hi)),
-    var(--panel));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, var(--emboss-hi)), var(--panel));
   border-bottom: 1px solid var(--border2);
-  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--emboss-hi);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 var(--emboss-hi);
 }
 .home-banner::after {
   content: '';
   position: absolute;
-  left: 0; right: 0; bottom: -1px;
+  left: 0;
+  right: 0;
+  bottom: -1px;
   height: 1px;
   background: var(--gold-line);
 }
@@ -66,7 +68,10 @@
   text-shadow: 0 1px 0 var(--emboss-hi);
 }
 
-#home-settings-btn { font-size: 15px; line-height: 1; }
+#home-settings-btn {
+  font-size: 15px;
+  line-height: 1;
+}
 
 .home-inner {
   /* The `.paper-sheet`'s 62px margin on every side, so the torn edge has room
@@ -91,7 +96,9 @@
 .home-header::after {
   content: '';
   position: absolute;
-  left: 0; right: 0; bottom: -1px;
+  left: 0;
+  right: 0;
+  bottom: -1px;
   height: 2px;
   background: var(--gold-line);
 }
@@ -119,7 +126,11 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.home-header-actions { display: flex; align-items: center; gap: 10px; }
+.home-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
 .home-note {
   font-size: 12px;
@@ -143,9 +154,10 @@
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
   border-radius: 6px;
-  box-shadow: var(--shadow-deep), inset 0 1px 0 var(--emboss-hi);
-  background-image: radial-gradient(ellipse at top,
-    color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 1px 0 var(--emboss-hi);
+  background-image: radial-gradient(ellipse at top, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
   padding: 44px 32px 38px;
   margin-bottom: 48px;
 }
@@ -187,7 +199,10 @@
   flex-wrap: wrap;
   gap: 12px;
 }
-.home-welcome-actions .btn-primary { padding: 10px 20px; font-size: 14px; }
+.home-welcome-actions .btn-primary {
+  padding: 10px 20px;
+  font-size: 14px;
+}
 
 /* An empty grid is a dashed slot waiting to be filled, not bare text. It spans
    the grid so it is never squeezed into one card's column. */
@@ -219,34 +234,49 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   border-radius: 6px;
-  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--emboss-hi);
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 var(--emboss-hi);
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 /* A gilt band across the top edge; it brightens with the hover. */
 .char-card::before {
   content: '';
   position: absolute;
-  top: -1px; left: 14px; right: 14px;
+  top: -1px;
+  left: 14px;
+  right: 14px;
   height: 3px;
   border-radius: 0 0 3px 3px;
   background: linear-gradient(90deg, var(--accent-soft), var(--accent), var(--accent-soft));
   opacity: 0.55;
   transition: opacity 0.15s;
 }
-.char-card.selectable { cursor: pointer; }
+.char-card.selectable {
+  cursor: pointer;
+}
 .char-card.selectable:hover {
   border-color: var(--accent);
   transform: translateY(-3px);
-  box-shadow: var(--shadow-deep), inset 0 1px 0 var(--emboss-hi),
-              0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 1px 0 var(--emboss-hi),
+    0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .char-card.selectable:hover::before,
-.char-card.active::before { opacity: 1; }
+.char-card.active::before {
+  opacity: 1;
+}
 .char-card.active {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 7%, var(--panel));
-  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--emboss-hi),
-              0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 var(--emboss-hi),
+    0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 /* The crest and the name and level beside it. */
@@ -257,7 +287,12 @@
   padding-right: 24px; /* clear of the ⋯ button */
   margin-bottom: 8px;
 }
-.char-card-title { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.char-card-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 /* A struck seal: the character's initial, or a campaign's die. */
 .char-card-crest {
@@ -272,25 +307,33 @@
   font-weight: 700;
   line-height: 1;
   color: var(--on-accent);
-  background: radial-gradient(circle at 35% 30%,
+  background: radial-gradient(
+    circle at 35% 30%,
     color-mix(in srgb, var(--accent) 80%, var(--paper)),
     var(--accent) 55%,
-    var(--accent-soft));
+    var(--accent-soft)
+  );
   border: 1px solid var(--accent-soft);
-  box-shadow: inset 0 1px 0 var(--emboss-hi), inset 0 -2px 4px var(--emboss-lo),
-              0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--emboss-hi),
+    inset 0 -2px 4px var(--emboss-lo),
+    0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 /* A colour the player chose (`--crest-color`, set inline with its readable
    ink): the same seal, lit with the paper and shaded with the ink. */
 .char-card-crest.custom {
   color: var(--crest-ink);
-  background: radial-gradient(circle at 35% 30%,
+  background: radial-gradient(
+    circle at 35% 30%,
     color-mix(in srgb, var(--crest-color) 72%, var(--paper)),
     var(--crest-color) 55%,
-    color-mix(in srgb, var(--crest-color) 78%, var(--ink)));
+    color-mix(in srgb, var(--crest-color) 78%, var(--ink))
+  );
   border-color: color-mix(in srgb, var(--crest-color) 70%, var(--ink));
-  box-shadow: inset 0 1px 0 var(--emboss-hi), inset 0 -2px 4px var(--emboss-lo),
-              0 0 0 3px color-mix(in srgb, var(--crest-color) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--emboss-hi),
+    inset 0 -2px 4px var(--emboss-lo),
+    0 0 0 3px color-mix(in srgb, var(--crest-color) 16%, transparent);
 }
 /* An emoji brings its own colours; the display face has no glyphs for it. */
 .char-card-crest.emoji {
@@ -332,7 +375,10 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.char-card-val { color: var(--text); overflow-wrap: anywhere; }
+.char-card-val {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
 
 /* Pushed to the bottom, so cards of unequal content in one row share a footline. */
 .char-card-foot {
@@ -347,7 +393,9 @@
 }
 /* The foot's own margin is spent on the push, so the last row holds the gap.
    Not `:last-of-type`, which counts divs and would land on the foot. */
-.char-card-row:has(+ .char-card-foot) { margin-bottom: 10px; }
+.char-card-row:has(+ .char-card-foot) {
+  margin-bottom: 10px;
+}
 
 .char-card-badge {
   position: absolute;
@@ -375,7 +423,9 @@
   line-height: 1;
   border-radius: 3px;
   color: var(--text-dim);
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 .char-card-menu-btn:hover {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -392,22 +442,27 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   border-radius: 3px;
-  box-shadow: var(--shadow-deep), inset 0 0 0 1px var(--emboss-hi);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 0 0 1px var(--emboss-hi);
 }
 #char-card-menu button {
   padding: 7px 12px;
   text-align: left;
   border-radius: 2px;
   font-size: 12px;
-  transition: background 0.1s, color 0.1s;
+  transition:
+    background 0.1s,
+    color 0.1s;
 }
 #char-card-menu button:hover {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
 }
-#char-card-menu button.danger { color: var(--danger); }
+#char-card-menu button.danger {
+  color: var(--danger);
+}
 #char-card-menu button.danger:hover {
   background: color-mix(in srgb, var(--danger) 14%, transparent);
   color: var(--danger);
 }
-

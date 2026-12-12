@@ -17,8 +17,12 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   border-radius: 4px;
-  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--emboss-hi);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 var(--emboss-hi);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 /* Only the tree background says "top level"; a folder row says "in here". */
@@ -28,7 +32,11 @@
 }
 
 /* Already inside the tree's panel, so it drops the empty grid's dashed slot. */
-.homebrew-empty { padding: 24px 12px; background: none; border: none; }
+.homebrew-empty {
+  padding: 24px 12px;
+  background: none;
+  border: none;
+}
 
 /* ─── ROWS ───────────────────────────────────────────────── */
 .hb-row {
@@ -46,15 +54,23 @@
   color: var(--text);
   cursor: grab;
   user-select: none;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 .hb-row:hover {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   border-color: var(--border);
 }
-.hb-row.hb-dragging { opacity: 0.4; border-style: dashed; border-color: var(--border2); }
+.hb-row.hb-dragging {
+  opacity: 0.4;
+  border-style: dashed;
+  border-color: var(--border2);
+}
 
-.hb-folder { cursor: pointer; }
+.hb-folder {
+  cursor: pointer;
+}
 .hb-folder .hb-name {
   font-family: var(--font-display);
   font-weight: 700;
@@ -67,9 +83,16 @@
 }
 
 /* A file lines up under its folder's name, not its caret. */
-.hb-file { padding-left: calc(8px + 17px + var(--depth, 0) * 20px); }
+.hb-file {
+  padding-left: calc(8px + 17px + var(--depth, 0) * 20px);
+}
 
-.hb-caret { width: 9px; font-size: 10px; color: var(--text-dim); flex-shrink: 0; }
+.hb-caret {
+  width: 9px;
+  font-size: 10px;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
 
 .hb-name {
   min-width: 0;
@@ -108,10 +131,16 @@
   border: 1px solid var(--border2);
   border-radius: 2px;
 }
-.hb-detail + .hb-kind { margin-left: 0; }
+.hb-detail + .hb-kind {
+  margin-left: 0;
+}
 
 /* ─── FOLDER ACTIONS ─────────────────────────────────────── */
-.hb-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.hb-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
 .hb-btn {
   width: 22px;
   height: 22px;
@@ -120,21 +149,38 @@
   border-radius: 2px;
   color: var(--text-dim);
   opacity: 0;
-  transition: opacity 0.12s, color 0.12s, background 0.12s;
+  transition:
+    opacity 0.12s,
+    color 0.12s,
+    background 0.12s;
 }
 .hb-row:hover .hb-btn,
-.hb-btn:focus-visible { opacity: 1; }
-.hb-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.hb-btn.danger:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.hb-btn:focus-visible {
+  opacity: 1;
+}
+.hb-btn:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.hb-btn.danger:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
 
 /* No hover on a touch screen, so the actions stay visible there. */
 @media (hover: none) {
-  .hb-btn { opacity: 1; }
+  .hb-btn {
+    opacity: 1;
+  }
 }
 
 /* An entry of this account's own opens in the editor on a click. */
-.hb-file.hb-editable { cursor: pointer; }
-.hb-file.hb-editable:hover .hb-name { color: var(--accent); }
+.hb-file.hb-editable {
+  cursor: pointer;
+}
+.hb-file.hb-editable:hover .hb-name {
+  color: var(--accent);
+}
 
 /* ─── THE NEW HOMEBREW PANEL ─────────────────────────────── */
 /* A large sheet, not the item editor's 580px: a class's twenty levels want the
@@ -147,7 +193,9 @@
   display: flex;
   flex-direction: column;
 }
-.homebrew-box h2 { font-size: 20px; }
+.homebrew-box h2 {
+  font-size: 20px;
+}
 
 .hb-close {
   position: absolute;
@@ -160,9 +208,14 @@
   font-size: 14px;
   color: var(--text-dim);
 }
-.hb-close:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.hb-close:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
 
-#homebrew-picker { padding-bottom: 28px; }
+#homebrew-picker {
+  padding-bottom: 28px;
+}
 
 #homebrew-pick-grid {
   display: grid;
@@ -182,14 +235,21 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   border-radius: 4px;
-  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--emboss-hi);
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 var(--emboss-hi);
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 .hb-pick:hover,
 .hb-pick:focus-visible {
   border-color: var(--accent);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-deep), inset 0 1px 0 var(--emboss-hi);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 1px 0 var(--emboss-hi);
 }
 .hb-pick-title {
   font-family: var(--font-display);
@@ -197,7 +257,11 @@
   font-weight: 700;
   color: var(--accent);
 }
-.hb-pick-blurb { font-size: 12px; line-height: 1.5; color: var(--text-dim); }
+.hb-pick-blurb {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
 
 /* The editor face: the form scrolls, the footer stays put under it. */
 #homebrew-editor {
@@ -206,7 +270,9 @@
   min-height: 0;
   flex: 1;
 }
-#homebrew-editor.hidden { display: none; }
+#homebrew-editor.hidden {
+  display: none;
+}
 #homebrew-form {
   flex: 1;
   min-height: 0;
@@ -219,13 +285,23 @@
   border-top: 1px solid var(--border);
 }
 /* Back / Delete on the left, the commit on the right. */
-#homebrew-save-btn { margin-left: auto; }
+#homebrew-save-btn {
+  margin-left: auto;
+}
 
-.hb-field.hidden { display: none; }
-.hb-field textarea { resize: vertical; }
+.hb-field.hidden {
+  display: none;
+}
+.hb-field textarea {
+  resize: vertical;
+}
 
 /* Checkbox pills — abilities, skills, spell lists, components. */
-.hb-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+.hb-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .hb-check {
   display: inline-flex;
   align-items: center;
@@ -237,17 +313,29 @@
   border-radius: 14px;
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
 }
 .hb-check:has(input:checked) {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, var(--field));
 }
-.hb-check:has(input:disabled) { opacity: 0.45; cursor: default; }
-.hb-check input { width: 14px; height: 14px; margin: 0; }
+.hb-check:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+.hb-check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
 
 /* The item shape: a preview and a button (.shape-preview-row, modals.css). */
-.hb-shape-weight { font-size: 12px; color: var(--text-dim); }
+.hb-shape-weight {
+  font-size: 12px;
+  color: var(--text-dim);
+}
 
 /* ─── LEVEL BY LEVEL ─────────────────────────────────────── */
 /* Twenty bands, like the class table in the book: an empty level is one quiet
@@ -264,12 +352,26 @@
   border-top: 1px solid var(--border);
   background: var(--panel);
 }
-.hb-level:first-child { border-top: none; }
-.hb-level:not(.empty) { background: color-mix(in srgb, var(--accent) 5%, var(--panel)); padding-bottom: 10px; }
+.hb-level:first-child {
+  border-top: none;
+}
+.hb-level:not(.empty) {
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+  padding-bottom: 10px;
+}
 
-.hb-level-head { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+.hb-level-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+}
 /* Inside a `.field`, whose `span` rule would uppercase every label here. */
-.field .hb-level-head span { text-transform: none; letter-spacing: normal; white-space: nowrap; }
+.field .hb-level-head span {
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
 .field .hb-level-num {
   width: 64px;
   font-family: var(--font-display);
@@ -277,12 +379,33 @@
   font-weight: 700;
   color: var(--text);
 }
-.field .hb-level.empty .hb-level-num { color: var(--text-dim); }
-.field .hb-level-pb { width: 104px; font-size: 11px; font-weight: 400; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.field .hb-level-summary { flex: 1; font-size: 11px; font-weight: 400; font-style: italic; color: var(--text-dim); }
-.hb-level-add { font-size: 11px; padding: 3px 9px; }
-.hb-level.empty .hb-level-add { opacity: 0.6; }
-.hb-level:hover .hb-level-add { opacity: 1; }
+.field .hb-level.empty .hb-level-num {
+  color: var(--text-dim);
+}
+.field .hb-level-pb {
+  width: 104px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.field .hb-level-summary {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-dim);
+}
+.hb-level-add {
+  font-size: 11px;
+  padding: 3px 9px;
+}
+.hb-level.empty .hb-level-add {
+  opacity: 0.6;
+}
+.hb-level:hover .hb-level-add {
+  opacity: 1;
+}
 
 /* One feature or trait. */
 .hb-part {
@@ -296,11 +419,30 @@
   border-left: 3px solid var(--accent-soft);
   border-radius: 3px;
 }
-.hb-part-head { display: flex; align-items: center; gap: 8px; }
-.hb-part-head input[type=text] { flex: 1; min-width: 0; font-weight: 600; }
-.hb-part textarea { width: 100%; resize: vertical; }
-.hb-part-level { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-dim); }
-.hb-part-level input { width: 56px; }
+.hb-part-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hb-part-head input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.hb-part textarea {
+  width: 100%;
+  resize: vertical;
+}
+.hb-part-level {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.hb-part-level input {
+  width: 56px;
+}
 .hb-part-remove {
   width: 26px;
   height: 26px;
@@ -309,27 +451,51 @@
   font-size: 12px;
   color: var(--text-dim);
 }
-.hb-part-remove:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
-.hb-part-flag { margin: 0; font-size: 12px; color: var(--text-dim); }
+.hb-part-remove:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.hb-part-flag {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
 
-.hb-trait-list { margin-bottom: 8px; }
-.hb-trait-list .hb-part:first-child { margin-top: 0; }
+.hb-trait-list {
+  margin-bottom: 8px;
+}
+.hb-trait-list .hb-part:first-child {
+  margin-top: 0;
+}
 
 @media (max-width: 720px) {
-  .modal-box.homebrew-box { padding: 18px 16px 0; }
-  #homebrew-pick-grid { grid-template-columns: 1fr 1fr; }
-  .field .hb-level-pb { display: none; }
+  .modal-box.homebrew-box {
+    padding: 18px 16px 0;
+  }
+  #homebrew-pick-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .field .hb-level-pb {
+    display: none;
+  }
 }
 @media (max-width: 460px) {
-  #homebrew-pick-grid { grid-template-columns: 1fr; }
-  #homebrew-form .form-two-col { grid-template-columns: 1fr; }
+  #homebrew-pick-grid {
+    grid-template-columns: 1fr;
+  }
+  #homebrew-form .form-two-col {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ─── THE PREVIEW ────────────────────────────────────────── */
 /* The editor face widens to two columns: the form, and on the right the entry
    as the app will show it (src/js/homebrew-preview.js), on a parchment slip
    made the same way as Character Setup's option picker. */
-.modal-box.homebrew-box.editing { width: 1220px; max-width: 96vw; }
+.modal-box.homebrew-box.editing {
+  width: 1220px;
+  max-width: 96vw;
+}
 
 .hb-edit-body {
   flex: 1;
@@ -352,10 +518,10 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image:
-    linear-gradient(var(--paper-veil), var(--paper-veil)),
-    var(--paper-tile);
-  background-size: auto, var(--paper-tile-w) auto;
+  background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--paper-tile);
+  background-size:
+    auto,
+    var(--paper-tile-w) auto;
   box-shadow: inset 0 0 18px 4px var(--paper-edge);
   filter: url(#paper-fray-small) drop-shadow(0 4px 10px var(--paper-cast));
 }
@@ -392,23 +558,51 @@
   font-weight: 700;
   color: var(--accent);
 }
-.hb-preview-level input { width: 120px; padding: 0; box-shadow: none; background: none; border: none; accent-color: var(--accent); }
+.hb-preview-level input {
+  width: 120px;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+  border: none;
+  accent-color: var(--accent);
+}
 
-.hb-preview-name-row { margin-bottom: 8px; }
+.hb-preview-name-row {
+  margin-bottom: 8px;
+}
 .hb-preview-name {
   margin: 0;
   font-family: var(--font-display);
   font-size: 18px;
   color: var(--accent);
 }
-.hb-preview-facts { margin-top: 2px; font-size: 12px; font-style: italic; color: var(--text-dim); }
-.hb-preview-desc { margin: 6px 0 12px; font-size: 13px; }
+.hb-preview-facts {
+  margin-top: 2px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-dim);
+}
+.hb-preview-desc {
+  margin: 6px 0 12px;
+  font-size: 13px;
+}
 
-.hb-preview-cards { display: flex; flex-direction: column; gap: 10px; }
+.hb-preview-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 /* On the paper the cards let a little of it through, and nothing folds here. */
-.hb-preview .feature-card { background: color-mix(in srgb, var(--panel) 78%, transparent); cursor: default; }
-.hb-preview .spell-card { background: color-mix(in srgb, var(--panel) 78%, transparent); }
-.hb-preview-shape { margin: 4px 0 10px; }
+.hb-preview .feature-card {
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  cursor: default;
+}
+.hb-preview .spell-card {
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+}
+.hb-preview-shape {
+  margin: 4px 0 10px;
+}
 
 /* Try it, and the problems: ruled off under the entry. */
 .hb-preview-section {
@@ -416,13 +610,37 @@
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
-.hb-preview-section-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
-.hb-preview-section-note { font-size: 11px; font-style: italic; color: var(--text-dim); }
-.hb-preview-reset { margin-left: auto; font-size: 11px; padding: 2px 8px; }
+.hb-preview-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.hb-preview-section-note {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-dim);
+}
+.hb-preview-reset {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 2px 8px;
+}
 
-.hb-preview-try-list { margin: 0; padding-left: 18px; font-size: 13px; }
-.hb-preview-try-list li { margin: 2px 0; }
-.hb-preview-try-list li.quiet { list-style: none; margin-left: -18px; font-style: italic; color: var(--text-dim); }
+.hb-preview-try-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.hb-preview-try-list li {
+  margin: 2px 0;
+}
+.hb-preview-try-list li.quiet {
+  list-style: none;
+  margin-left: -18px;
+  font-style: italic;
+  color: var(--text-dim);
+}
 
 .hb-preview-problem {
   display: block;
@@ -436,11 +654,22 @@
   border-left: 3px solid var(--danger);
   border-radius: 2px;
 }
-.hb-preview-problem:hover { background: color-mix(in srgb, var(--danger) 16%, transparent); }
-.hb-preview-problem-where { display: block; font-size: 10px; font-weight: 700; color: var(--danger); }
+.hb-preview-problem:hover {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+.hb-preview-problem-where {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--danger);
+}
 
 /* The Form / Preview switch, for a dialog too narrow for both columns. */
-.hb-view-toggle { display: none; gap: 4px; margin-bottom: 8px; }
+.hb-view-toggle {
+  display: none;
+  gap: 4px;
+  margin-bottom: 8px;
+}
 .hb-view-btn {
   padding: 4px 14px;
   font-size: 12px;
@@ -448,20 +677,37 @@
   border: 1px solid var(--border2);
   border-radius: 3px;
 }
-.hb-view-btn.active { color: var(--accent); border-color: var(--accent); }
+.hb-view-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
 
 @media (max-width: 1000px) {
-  .hb-edit-body { grid-template-columns: minmax(0, 1fr); }
-  .hb-view-toggle { display: flex; }
+  .hb-edit-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hb-view-toggle {
+    display: flex;
+  }
   .hb-edit-body.show-preview #homebrew-form,
-  .hb-edit-body:not(.show-preview) .hb-preview { display: none; }
+  .hb-edit-body:not(.show-preview) .hb-preview {
+    display: none;
+  }
 }
 
 /* ─── WHO IT IS ENABLED FOR ──────────────────────────────── */
 /* Chips on a tree row: a campaign's filled (the whole table), a character's
    outlined (one person), one inherited from a folder above dimmed. */
-.hb-chips { display: inline-flex; gap: 4px; flex-shrink: 1; min-width: 0; overflow: hidden; }
-.hb-chips:empty { display: none; }
+.hb-chips {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.hb-chips:empty {
+  display: none;
+}
 .hb-chip {
   flex-shrink: 0;
   max-width: 140px;
@@ -480,18 +726,35 @@
   background: var(--accent);
   border-color: var(--accent);
 }
-.hb-chip.inherited { opacity: 0.55; }
-.hb-chip.more { color: var(--text-dim); border-color: var(--border2); background: none; }
+.hb-chip.inherited {
+  opacity: 0.55;
+}
+.hb-chip.more {
+  color: var(--text-dim);
+  border-color: var(--border2);
+  background: none;
+}
 
 /* The folder row's font is the display face; chips keep the body face. */
-.hb-folder .hb-chip { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
+.hb-folder .hb-chip {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+}
 
 /* A file row's actions sit after its kind tag. */
-.hb-file .hb-actions { margin-left: 2px; }
+.hb-file .hb-actions {
+  margin-left: 2px;
+}
 
 /* The modal. */
-.hb-access-group { margin-bottom: 14px; }
-.hb-access-group .field-label { display: block; margin-bottom: 6px; }
+.hb-access-group {
+  margin-bottom: 14px;
+}
+.hb-access-group .field-label {
+  display: block;
+  margin-bottom: 6px;
+}
 .hb-access-hint {
   margin-left: 6px;
   font-weight: 400;
@@ -509,8 +772,26 @@
   font-size: 13px;
   cursor: pointer;
 }
-.hb-access-row:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.hb-access-row input { width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
-.hb-access-row.inherited { cursor: default; color: var(--text-dim); }
-.hb-access-name { min-width: 0; overflow-wrap: anywhere; }
-.hb-access-detail { margin-left: auto; font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+.hb-access-row:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.hb-access-row input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.hb-access-row.inherited {
+  cursor: default;
+  color: var(--text-dim);
+}
+.hb-access-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hb-access-detail {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}

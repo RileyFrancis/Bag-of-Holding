@@ -21,13 +21,13 @@ function onItemContextMenu(e) {
 function _showInstanceContextMenu(instanceId, x, y) {
   ctxInstanceId = instanceId;
   const isEquipped = !!getEquippedSlot(instanceId);
-  document.getElementById('ctx-equip').style.display     = isEquipped ? 'none' : '';
-  document.getElementById('ctx-unequip').style.display   = isEquipped ? '' : 'none';
+  document.getElementById('ctx-equip').style.display = isEquipped ? 'none' : '';
+  document.getElementById('ctx-unequip').style.display = isEquipped ? '' : 'none';
   document.getElementById('ctx-duplicate').style.display = '';
-  document.getElementById('ctx-stash').style.display     = '';
-  document.getElementById('ctx-folder').style.display    = 'none'; // templates only
+  document.getElementById('ctx-stash').style.display = '';
+  document.getElementById('ctx-folder').style.display = 'none'; // templates only
   ctxMenu.style.left = x + 'px';
-  ctxMenu.style.top  = y + 'px';
+  ctxMenu.style.top = y + 'px';
   ctxMenu.classList.remove('hidden');
 }
 
@@ -36,24 +36,33 @@ function _showInstanceContextMenu(instanceId, x, y) {
 function showTemplateContextMenu(templateId, x, y) {
   ctxInstanceId = null;
   ctxMenu.style.left = x + 'px';
-  ctxMenu.style.top  = y + 'px';
+  ctxMenu.style.top = y + 'px';
   document.getElementById('ctx-rotate').style.display = 'none';
   ctxMenu.classList.remove('hidden');
   const folderBtn = document.getElementById('ctx-folder');
   folderBtn.style.display = '';
-  folderBtn.onclick = () => { openMoveToFolderModal(templateId); _hideContextMenu(); };
-  document.getElementById('ctx-edit').onclick = () => { openItemModal(templateId); _hideContextMenu(); };
-  document.getElementById('ctx-remove').onclick = () => { deleteTemplate(templateId); _hideContextMenu(); };
+  folderBtn.onclick = () => {
+    openMoveToFolderModal(templateId);
+    _hideContextMenu();
+  };
+  document.getElementById('ctx-edit').onclick = () => {
+    openItemModal(templateId);
+    _hideContextMenu();
+  };
+  document.getElementById('ctx-remove').onclick = () => {
+    deleteTemplate(templateId);
+    _hideContextMenu();
+  };
 }
 
 function _hideContextMenu() {
   ctxMenu.classList.add('hidden');
-  document.getElementById('ctx-rotate').style.display    = '';
-  document.getElementById('ctx-equip').style.display     = '';
-  document.getElementById('ctx-unequip').style.display   = 'none';
+  document.getElementById('ctx-rotate').style.display = '';
+  document.getElementById('ctx-equip').style.display = '';
+  document.getElementById('ctx-unequip').style.display = 'none';
   document.getElementById('ctx-duplicate').style.display = 'none';
-  document.getElementById('ctx-stash').style.display     = 'none';
-  document.getElementById('ctx-folder').style.display    = 'none';
+  document.getElementById('ctx-stash').style.display = 'none';
+  document.getElementById('ctx-folder').style.display = 'none';
 }
 
 registerEscapeLayer(ESCAPE_TIER.POPUP, () => !ctxMenu.classList.contains('hidden'), _hideContextMenu);

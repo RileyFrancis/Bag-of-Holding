@@ -23,7 +23,7 @@
 // Shared with test-effects.js, which runs the pure half under Node.
 
 const EFFECT_MAX_SOURCES = 200; // sources walked per character, granted ones included
-const EFFECT_MEMO_SIZE = 4;     // characters remembered (yours, plus whoever is on screen)
+const EFFECT_MEMO_SIZE = 4; // characters remembered (yours, plus whoever is on screen)
 
 // Card key prefixes a granted feat or feature adds in front of its grant key.
 const GRANTED_CARD_PREFIX_RE = /^(?:feat|grant):/;
@@ -89,16 +89,34 @@ function _collectFromTag(node, key, source, featureChoices, report) {
   const base = { key, label: source.label, cardKey: source.cardKey };
   switch (node.name) {
     case 'stat':
-      report.effects.push({ ...base, kind: 'stat', stat: f.stat.value, op: f.op.value, value: f.value.value,
-        max: f.max?.value ?? null });
+      report.effects.push({
+        ...base,
+        kind: 'stat',
+        stat: f.stat.value,
+        op: f.op.value,
+        value: f.value.value,
+        max: f.max?.value ?? null,
+      });
       return;
     case 'prof':
-      report.effects.push({ ...base, kind: 'prof', refKind: f.what.kind, id: f.what.id,
-        level: f.level.value === 'expertise' ? PROF_EXPERTISE : PROF_PROFICIENT });
+      report.effects.push({
+        ...base,
+        kind: 'prof',
+        refKind: f.what.kind,
+        id: f.what.id,
+        level: f.level.value === 'expertise' ? PROF_EXPERTISE : PROF_PROFICIENT,
+      });
       return;
     case 'grant':
-      report.effects.push({ ...base, kind: 'grant', refKind: f.what.kind, id: f.what.id,
-        prepared: f.prepared?.value ?? null, uses: f.uses?.value ?? null, count: f.count?.value ?? 1 });
+      report.effects.push({
+        ...base,
+        kind: 'grant',
+        refKind: f.what.kind,
+        id: f.what.id,
+        prepared: f.prepared?.value ?? null,
+        uses: f.uses?.value ?? null,
+        count: f.count?.value ?? 1,
+      });
       return;
     case 'choice':
       _collectFromChoice(node, key, source, featureChoices, report);
@@ -113,25 +131,38 @@ function _collectFromChoice(node, key, source, featureChoices, report) {
   const choice = { key, cardKey: source.cardKey, count, optionCount: options.length, picks: [], fp, status: 'open' };
   report.choices[key] = choice;
   if (saved === undefined || saved === null) return;
-  if (saved?.fp !== fp || !Array.isArray(saved.picks)) { choice.status = 'stale'; return; }
+  if (saved?.fp !== fp || !Array.isArray(saved.picks)) {
+    choice.status = 'stale';
+    return;
+  }
 
   choice.picks = [...new Set(saved.picks)]
     .filter(j => Number.isInteger(j) && j >= 0 && j < options.length)
     .slice(0, count);
-  choice.status = choice.picks.length >= Math.min(count, options.length) ? 'made'
-                : choice.picks.length ? 'partial' : 'open';
+  choice.status =
+    choice.picks.length >= Math.min(count, options.length) ? 'made' : choice.picks.length ? 'partial' : 'open';
 
   choice.picks.forEach(j => {
     const option = options[j];
     const optionKey = `${key}.${j}`;
-    if (option.type === 'tag') { _collectFromTag(option, optionKey, source, featureChoices, report); return; }
+    if (option.type === 'tag') {
+      _collectFromTag(option, optionKey, source, featureChoices, report);
+      return;
+    }
     // A bare ref in a choice means "grant it", or "proficient in it" for a proficiency kind.
     const base = { key: optionKey, label: source.label, cardKey: source.cardKey };
     if (TAG_PROF_REF_KINDS.includes(option.kind)) {
       report.effects.push({ ...base, kind: 'prof', refKind: option.kind, id: option.id, level: PROF_PROFICIENT });
     } else {
-      report.effects.push({ ...base, kind: 'grant', refKind: option.kind, id: option.id,
-        prepared: null, uses: null, count: 1 });
+      report.effects.push({
+        ...base,
+        kind: 'grant',
+        refKind: option.kind,
+        id: option.id,
+        prepared: null,
+        uses: null,
+        count: 1,
+      });
     }
   });
 }
@@ -163,15 +194,19 @@ function isEffectKeyUnder(key, prefix) {
 function applyStatEffects(base, effects, { min = -Infinity, max = Infinity } = {}) {
   let total = base;
   const lines = [];
-  effects.filter(e => e.op !== 'set').forEach(e => {
-    const step = e.op === 'subtract' ? -e.value : e.value;
-    total = step > 0 && e.max !== null ? Math.max(total, Math.min(total + step, e.max)) : total + step;
-    lines.push(`${step < 0 ? '−' : '+'}${Math.abs(step)} ${e.label}${e.max !== null ? ` (max ${e.max})` : ''}`);
-  });
-  effects.filter(e => e.op === 'set').forEach(e => {
-    total = Math.max(total, e.value);
-    lines.push(`Becomes ${e.value} · ${e.label}`);
-  });
+  effects
+    .filter(e => e.op !== 'set')
+    .forEach(e => {
+      const step = e.op === 'subtract' ? -e.value : e.value;
+      total = step > 0 && e.max !== null ? Math.max(total, Math.min(total + step, e.max)) : total + step;
+      lines.push(`${step < 0 ? '−' : '+'}${Math.abs(step)} ${e.label}${e.max !== null ? ` (max ${e.max})` : ''}`);
+    });
+  effects
+    .filter(e => e.op === 'set')
+    .forEach(e => {
+      total = Math.max(total, e.value);
+      lines.push(`Becomes ${e.value} · ${e.label}`);
+    });
   return { base, total: Math.max(min, Math.min(max, total)), lines };
 }
 
@@ -180,29 +215,44 @@ function applyStatEffects(base, effects, { min = -Infinity, max = Infinity } = {
 // Everything the character owns that can carry tags, as walk sources.
 function _getCharacterEffectSources(character) {
   const sources = [];
-  getOwnedSpeciesTraitRows(character).forEach(row => sources.push(
-    { cardKey: getFeatureCardKey(row, 'species'), label: row.name, description: row.description }));
-  getOwnedClassFeatureRows(character).forEach(row => sources.push({
-    cardKey: getFeatureCardKey(row, 'class'),
-    label: `${row.name} (${row.subclassName ?? row.className} ${row.level})`,
-    description: row.description,
-  }));
-  getPickedFeatRows(character).forEach(row => sources.push(
-    { cardKey: getFeatureCardKey(row, 'feat'), label: row.name, description: row.description }));
+  getOwnedSpeciesTraitRows(character).forEach(row =>
+    sources.push({ cardKey: getFeatureCardKey(row, 'species'), label: row.name, description: row.description }),
+  );
+  getOwnedClassFeatureRows(character).forEach(row =>
+    sources.push({
+      cardKey: getFeatureCardKey(row, 'class'),
+      label: `${row.name} (${row.subclassName ?? row.className} ${row.level})`,
+      description: row.description,
+    }),
+  );
+  getPickedFeatRows(character).forEach(row =>
+    sources.push({ cardKey: getFeatureCardKey(row, 'feat'), label: row.name, description: row.description }),
+  );
   const background = _findHomebrewBackground(character);
   if (background) {
-    sources.push({ cardKey: `background:${background.id}`, label: background.name,
-      description: normalizeDescription(background.description) });
+    sources.push({
+      cardKey: `background:${background.id}`,
+      label: background.name,
+      description: normalizeDescription(background.description),
+    });
   }
   return sources;
 }
 
 // The usable homebrew background the character's free-text background names, or null.
 function _findHomebrewBackground(character) {
-  const key = String(character?.background ?? '').trim().toLowerCase();
+  const key = String(character?.background ?? '')
+    .trim()
+    .toLowerCase();
   if (!key) return null;
-  return getUsableHomebrewOfKind('background')
-    .find(b => String(b.name ?? '').trim().toLowerCase() === key || b.id === key) ?? null;
+  return (
+    getUsableHomebrewOfKind('background').find(
+      b =>
+        String(b.name ?? '')
+          .trim()
+          .toLowerCase() === key || b.id === key,
+    ) ?? null
+  );
 }
 
 // A granted feat or feature as a source carrying its card row, or null when it is gone.
@@ -226,8 +276,11 @@ function getCharacterEffects(character) {
   const sig = getEffectsSignature(character);
   const hit = effectsMemo.get(sig);
   if (hit) return hit;
-  const report = collectTagEffects(_getCharacterEffectSources(character), character.featureChoices,
-    _getGrantedEffectSource);
+  const report = collectTagEffects(
+    _getCharacterEffectSources(character),
+    character.featureChoices,
+    _getGrantedEffectSource,
+  );
   if (effectsMemo.size >= EFFECT_MEMO_SIZE) effectsMemo.delete(effectsMemo.keys().next().value);
   effectsMemo.set(sig, report);
   return report;
@@ -236,8 +289,16 @@ function getCharacterEffects(character) {
 // What the effects depend on. Part of every sheet section signature that shows them.
 function getEffectsSignature(character) {
   const c = character ?? {};
-  return JSON.stringify([c.id, getClassEntries(c).map(e => [e.name, e.level, e.subclass]), c.level, c.race,
-    c.background, c.feats ?? [], c.featureChoices ?? {}, getHomebrewUsableKey()]);
+  return JSON.stringify([
+    c.id,
+    getClassEntries(c).map(e => [e.name, e.level, e.subclass]),
+    c.level,
+    c.race,
+    c.background,
+    c.feats ?? [],
+    c.featureChoices ?? {},
+    getHomebrewUsableKey(),
+  ]);
 }
 
 // ─── READING THE EFFECTS ───
@@ -273,12 +334,14 @@ function getEffectProficiency(character, refKind, id) {
 // Every proficiency of one kind an effect grants: [{ id, name, level, labels }].
 function getEffectProficiencies(character, refKind) {
   const byId = new Map();
-  _getEffectsOfKind(character, 'prof').filter(e => e.refKind === refKind).forEach(e => {
-    const entry = byId.get(e.id) ?? { id: e.id, name: getRefDisplayName(refKind, e.id), level: 0, labels: [] };
-    entry.level = Math.max(entry.level, e.level);
-    if (!entry.labels.includes(e.label)) entry.labels.push(e.label);
-    byId.set(e.id, entry);
-  });
+  _getEffectsOfKind(character, 'prof')
+    .filter(e => e.refKind === refKind)
+    .forEach(e => {
+      const entry = byId.get(e.id) ?? { id: e.id, name: getRefDisplayName(refKind, e.id), level: 0, labels: [] };
+      entry.level = Math.max(entry.level, e.level);
+      if (!entry.labels.includes(e.label)) entry.labels.push(e.label);
+      byId.set(e.id, entry);
+    });
   return [...byId.values()];
 }
 
@@ -290,20 +353,26 @@ function hasArmorTraining(character, armorId) {
 // Spells a tag grants: [{ spellId, label, key }], one per spell, first grant wins.
 function getGrantedSpellEntries(character) {
   const byId = new Map();
-  _getEffectsOfKind(character, 'grant').filter(e => e.refKind === 'spell').forEach(e => {
-    if (!byId.has(e.id)) byId.set(e.id, { spellId: e.id, label: e.label, key: e.key });
-  });
+  _getEffectsOfKind(character, 'grant')
+    .filter(e => e.refKind === 'spell')
+    .forEach(e => {
+      if (!byId.has(e.id)) byId.set(e.id, { spellId: e.id, label: e.label, key: e.key });
+    });
   return [...byId.values()];
 }
 
 // Feats a tag grants, as feature-card rows keyed by their grant.
 function getGrantedFeatRows(character) {
-  return getCharacterEffects(character).grantedSources.filter(s => s.row.isFeat).map(s => s.row);
+  return getCharacterEffects(character)
+    .grantedSources.filter(s => s.row.isFeat)
+    .map(s => s.row);
 }
 
 // Features and traits a tag grants, as feature-card rows (card scope 'grant').
 function getGrantedFeatureRows(character) {
-  return getCharacterEffects(character).grantedSources.filter(s => !s.row.isFeat).map(s => s.row);
+  return getCharacterEffects(character)
+    .grantedSources.filter(s => !s.row.isFeat)
+    .map(s => s.row);
 }
 
 // The saved state of one tag choice (see collectTagEffects()), or null when
@@ -315,7 +384,8 @@ function getTagChoiceState(character, key) {
 // Keys of every reached tag choice not yet fully picked, or picked stale.
 function getPendingTagChoiceKeys(character) {
   return Object.values(getCharacterEffects(character).choices)
-    .filter(c => c.status !== 'made').map(c => c.key);
+    .filter(c => c.status !== 'made')
+    .map(c => c.key);
 }
 
 // A class or subclass feature, or a species trait, by id; null when none has it.
@@ -346,8 +416,9 @@ function findFeatureById(id) {
 function syncTagItemGrants() {
   if (!isLiveStateOwnCharacter() || isReadOnly()) return false;
   const ledger = state.character.grantLedger ?? {};
-  const due = _getEffectsOfKind(state.character, 'grant').filter(e =>
-    e.refKind === 'item' && !ledger[e.key] && state.db[e.id] && !state.db[e.id].abstract);
+  const due = _getEffectsOfKind(state.character, 'grant').filter(
+    e => e.refKind === 'item' && !ledger[e.key] && state.db[e.id] && !state.db[e.id].abstract,
+  );
   if (!due.length) return false;
 
   const next = { ...ledger };
@@ -369,8 +440,16 @@ function _addGrantedItem(templateId, count, grantKey) {
   const perStack = isStackable(template) ? getItemStackSize(template) : 1;
   for (let left = Math.max(1, count || 1); left > 0; left -= perStack) {
     const id = createInstanceId();
-    state.instances[id] = { id, templateId, rotation: 0, row: null, col: null,
-      stackCount: Math.min(perStack, left), containerId: null, grantedBy: grantKey };
+    state.instances[id] = {
+      id,
+      templateId,
+      rotation: 0,
+      row: null,
+      col: null,
+      stackCount: Math.min(perStack, left),
+      containerId: null,
+      grantedBy: grantKey,
+    };
   }
 }
 
@@ -381,7 +460,9 @@ function undoTagGrantsUnder(prefix) {
   let touchesStrength = false;
   Object.keys(state.character.featureChoices ?? {})
     .filter(k => isEffectKeyUnder(k, prefix))
-    .forEach(k => { touchesStrength = clearFeatureChoice(k) || touchesStrength; });
+    .forEach(k => {
+      touchesStrength = clearFeatureChoice(k) || touchesStrength;
+    });
 
   if (_removeGrantedItemsUnder(prefix)) {
     renderAllItems();
@@ -389,7 +470,9 @@ function undoTagGrantsUnder(prefix) {
   }
 
   const ledger = { ...(state.character.grantLedger ?? {}) };
-  Object.keys(ledger).filter(k => isEffectKeyUnder(k, prefix)).forEach(k => delete ledger[k]);
+  Object.keys(ledger)
+    .filter(k => isEffectKeyUnder(k, prefix))
+    .forEach(k => delete ledger[k]);
   state.character.grantLedger = ledger;
   return touchesStrength;
 }
@@ -397,7 +480,9 @@ function undoTagGrantsUnder(prefix) {
 // Takes granted instances under `prefix` out of the inventory, unequipping them;
 // a granted container leaves its contents in the stash. Returns whether any went.
 function _removeGrantedItemsUnder(prefix) {
-  const doomed = Object.values(state.instances).filter(inst => inst.grantedBy && isEffectKeyUnder(inst.grantedBy, prefix));
+  const doomed = Object.values(state.instances).filter(
+    inst => inst.grantedBy && isEffectKeyUnder(inst.grantedBy, prefix),
+  );
   doomed.forEach(inst => {
     Object.values(state.instances).forEach(other => {
       if (other.containerId !== inst.id) return;
@@ -406,8 +491,13 @@ function _removeGrantedItemsUnder(prefix) {
       other.col = null;
     });
     if (state.containerGrids?.[inst.id]) delete state.containerGrids[inst.id];
-    if (state.activeContainer === inst.id) { state.activeContainer = null; buildGrid(); }
-    Object.keys(state.equipped).forEach(slot => { if (state.equipped[slot] === inst.id) delete state.equipped[slot]; });
+    if (state.activeContainer === inst.id) {
+      state.activeContainer = null;
+      buildGrid();
+    }
+    Object.keys(state.equipped).forEach(slot => {
+      if (state.equipped[slot] === inst.id) delete state.equipped[slot];
+    });
     removeFromGrid(inst.id);
     delete state.instances[inst.id];
   });

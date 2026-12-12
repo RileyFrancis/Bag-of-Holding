@@ -57,7 +57,10 @@
   text-transform: uppercase;
   color: var(--text-dim);
   border-bottom: 2px solid transparent;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
 }
 .ltab-btn.active {
   color: var(--accent);
@@ -65,11 +68,19 @@
   background: color-mix(in srgb, var(--accent) 9%, transparent);
   text-shadow: 0 1px 0 var(--emboss-hi);
 }
-.ltab-btn:hover:not(.active) { color: var(--text); }
+.ltab-btn:hover:not(.active) {
+  color: var(--text);
+}
 
-.left-pane { display: none; flex-direction: column; flex: 1; overflow: hidden; }
-.left-pane.active { display: flex; }
-
+.left-pane {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+.left-pane.active {
+  display: flex;
+}
 
 /* ─── EQUIP SETTINGS EDITOR ──────────────────────────────── */
 .es-legend {
@@ -80,7 +91,9 @@
   color: var(--text-dim);
   opacity: 0.8;
 }
-.es-legend span { font-size: 11px; }
+.es-legend span {
+  font-size: 11px;
+}
 
 /* Pinned above the scrolling list: add on the left, reset on the right, both
    reachable however far down the list you are. */
@@ -92,7 +105,10 @@
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
 }
-.es-toolbar-add { display: flex; gap: 6px; }
+.es-toolbar-add {
+  display: flex;
+  gap: 6px;
+}
 
 #equip-settings-list {
   display: flex;
@@ -120,7 +136,9 @@
 /* The row currently under the cursor mid-drag. */
 .es-row.es-dragging {
   background: color-mix(in srgb, var(--accent) 16%, var(--field));
-  box-shadow: 0 0 0 1px var(--accent), 0 3px 8px var(--emboss-lo);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 3px 8px var(--emboss-lo);
 }
 
 /* Drag handle. `touch-action: none` keeps a touch drag from scrolling the
@@ -135,11 +153,21 @@
   opacity: 0.45;
   cursor: grab;
   touch-action: none;
-  transition: opacity 0.1s, color 0.1s;
+  transition:
+    opacity 0.1s,
+    color 0.1s;
 }
-.es-row:hover .es-grip { opacity: 1; }
-.es-grip:hover { color: var(--accent); }
-.es-row.es-dragging .es-grip { opacity: 1; color: var(--accent); cursor: grabbing; }
+.es-row:hover .es-grip {
+  opacity: 1;
+}
+.es-grip:hover {
+  color: var(--accent);
+}
+.es-row.es-dragging .es-grip {
+  opacity: 1;
+  color: var(--accent);
+  cursor: grabbing;
+}
 
 .es-label-input {
   flex: 1;
@@ -152,7 +180,10 @@
   padding: 2px 6px;
   height: 24px;
 }
-.es-label-input:focus { border-color: var(--accent); outline: none; }
+.es-label-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
 
 .es-toggle {
   display: flex;
@@ -166,11 +197,23 @@
   flex-shrink: 0;
   position: relative;
   opacity: 0.35;
-  transition: opacity 0.1s, background 0.1s;
+  transition:
+    opacity 0.1s,
+    background 0.1s;
 }
-.es-toggle input[type=checkbox] { position: absolute; opacity: 0; width: 0; height: 0; }
-.es-toggle:has(input:checked) { opacity: 1; background: var(--toggle-on-bg); }
-.es-toggle span { pointer-events: none; }
+.es-toggle input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.es-toggle:has(input:checked) {
+  opacity: 1;
+  background: var(--toggle-on-bg);
+}
+.es-toggle span {
+  pointer-events: none;
+}
 
 .btn-icon {
   width: 22px;
@@ -187,11 +230,21 @@
   color: var(--text-dim);
   cursor: pointer;
 }
-.btn-icon:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
-.btn-icon:disabled { opacity: 0.3; cursor: default; }
-.btn-icon.danger { color: var(--danger); border-color: transparent; }
-.btn-icon.danger:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); }
-
+.btn-icon:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.btn-icon:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.btn-icon.danger {
+  color: var(--danger);
+  border-color: transparent;
+}
+.btn-icon.danger:hover {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+}
 
 .eq-section {
   display: flex;
@@ -237,7 +290,9 @@
   overflow: hidden;
 }
 
-.eq-card:hover { border-color: var(--accent); }
+.eq-card:hover {
+  border-color: var(--accent);
+}
 .eq-card.drag-hover {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 20%, var(--panel));
@@ -269,7 +324,9 @@
   text-overflow: ellipsis;
 }
 
-.eq-card.filled .eq-card-item { color: var(--accent); }
+.eq-card.filled .eq-card-item {
+  color: var(--accent);
+}
 
 .eq-card-unequip {
   position: absolute;
@@ -284,7 +341,9 @@
   cursor: pointer;
 }
 
-.eq-card-unequip:hover { color: var(--text); }
+.eq-card-unequip:hover {
+  color: var(--text);
+}
 
 /* Weapons: three cards side by side */
 .eq-weapons-row {
@@ -299,7 +358,8 @@
 }
 
 /* ─── EQUIP MODAL — SLOT PICKER ──────────────────────────── */
-#equip-slot-picker, #folder-picker-list {
+#equip-slot-picker,
+#folder-picker-list {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -308,14 +368,16 @@
   overflow-y: auto;
 }
 
-.equip-slot-pick-btn, .folder-pick-btn {
+.equip-slot-pick-btn,
+.folder-pick-btn {
   width: 100%;
   text-align: left;
   padding: 8px 12px;
   font-size: 13px;
 }
 
-.equip-slot-pick-btn.active, .folder-pick-btn.active {
+.equip-slot-pick-btn.active,
+.folder-pick-btn.active {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -325,7 +387,10 @@
   border-color: var(--danger);
 }
 
-.folder-pick-btn.new { color: var(--accent); font-style: italic; }
+.folder-pick-btn.new {
+  color: var(--accent);
+  font-style: italic;
+}
 
 /* ─── EQUIP BADGE ────────────────────────────────────────── */
 .equip-badge {
@@ -342,4 +407,3 @@
   pointer-events: none;
   z-index: 2;
 }
-

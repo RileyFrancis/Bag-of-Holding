@@ -30,8 +30,11 @@ function clearTooltip() {
   el.innerHTML = '';
 }
 
-registerEscapeLayer(ESCAPE_TIER.POPUP,
-  () => !document.getElementById('item-tooltip').classList.contains('hidden'), clearTooltip);
+registerEscapeLayer(
+  ESCAPE_TIER.POPUP,
+  () => !document.getElementById('item-tooltip').classList.contains('hidden'),
+  clearTooltip,
+);
 
 function _showItemTooltip(instanceId, x, y) {
   const inst = state.instances[instanceId];
@@ -53,13 +56,13 @@ function showTemplateTooltip(templateId, x, y) {
 }
 
 function _renderTooltipCard(t, weight, x, y) {
-  const el    = document.getElementById('item-tooltip');
+  const el = document.getElementById('item-tooltip');
   const color = getRarityColor(t.rarity);
 
-  const dmgHtml    = t.damage
+  const dmgHtml = t.damage
     ? `<div class="tip-row"><span>Damage</span><span>${escapeHTML(t.damage)}${t.damageType ? ' ' + escapeHTML(t.damageType) : ''}</span></div>`
     : '';
-  const costHtml   = hasCost(t.cost)
+  const costHtml = hasCost(t.cost)
     ? `<div class="tip-row"><span>Cost</span><span>${escapeHTML(formatCost(t.cost))}</span></div>`
     : '';
   const attuneHtml = t.attunement
@@ -67,8 +70,8 @@ function _renderTooltipCard(t, weight, x, y) {
     : '';
   // Left empty: a custom item's description is Markdown that syncs to Firebase,
   // so only renderMarkdownInto (markdown.js) may turn it into markup.
-  const descHtml   = t.description ? `<div class="tip-desc"></div>` : '';
-  const tagsHtml   = t.tags?.length
+  const descHtml = t.description ? `<div class="tip-desc"></div>` : '';
+  const tagsHtml = t.tags?.length
     ? `<div class="tip-tags">${t.tags.map(tag => `<span class="tag-pill">${escapeHTML(tag)}</span>`).join('')}</div>`
     : '';
 
@@ -97,12 +100,13 @@ function showTooltipAt(el, x, y) {
 
   const pad = 12;
   const tipW = _squareUpTooltip(el, Math.min(TOOLTIP_MAX_W, window.innerWidth - pad * 2));
-  let left = x + pad, top = y + pad;
+  let left = x + pad,
+    top = y + pad;
   if (left + tipW > window.innerWidth - pad) left = x - tipW - pad;
   el.style.left = left + 'px';
-  el.style.top  = top + 'px';
+  el.style.top = top + 'px';
   if (top + el.offsetHeight > window.innerHeight - pad) {
-    el.style.top = (window.innerHeight - el.offsetHeight - pad) + 'px';
+    el.style.top = window.innerHeight - el.offsetHeight - pad + 'px';
   }
 }
 

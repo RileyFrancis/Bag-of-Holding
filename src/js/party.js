@@ -3,9 +3,9 @@
 // =============================================================================
 'use strict';
 
-const PRESENCE_HEARTBEAT_MS = 40000;  // how often a live client re-states itself
-const PRESENCE_STALE_MS     = 105000; // ~2.5 missed beats before a claim lapses
-const PRESENCE_SWEEP_MS     = 15000;  // how often the panel re-checks the clock
+const PRESENCE_HEARTBEAT_MS = 40000; // how often a live client re-states itself
+const PRESENCE_STALE_MS = 105000; // ~2.5 missed beats before a claim lapses
+const PRESENCE_SWEEP_MS = 15000; // how often the panel re-checks the clock
 
 // Party play is other people's data, so it is the one part that asks for an account.
 const PARTY_AUTH_REASON = 'Campaigns need an account, so your group can tell who is who.';
@@ -26,9 +26,9 @@ let partySelfRef = null;
 // slow first snapshot cannot spoof).
 let hasSeenSelfInRoster = false;
 
-let presenceConnRef    = null; // .info/connected
-let presenceOffsetRef  = null; // .info/serverTimeOffset
-let presenceTimer      = null;
+let presenceConnRef = null; // .info/connected
+let presenceOffsetRef = null; // .info/serverTimeOffset
+let presenceTimer = null;
 let presenceSweepTimer = null;
 
 // `lastSeen` is server-stamped, so it must be read against the server's clock —
@@ -45,8 +45,10 @@ function initFirebase() {
   if (!FIREBASE_CONFIG) return; // firebase-config.js already explained why
   if (typeof firebase === 'undefined') {
     firebaseInitError = 'sdk';
-    console.warn('The Firebase SDK did not load — party features unavailable. ' +
-                 'The <script> tags in index.html pull it from gstatic.com, which needs a network connection.');
+    console.warn(
+      'The Firebase SDK did not load — party features unavailable. ' +
+        'The <script> tags in index.html pull it from gstatic.com, which needs a network connection.',
+    );
     return;
   }
   try {
@@ -64,34 +66,45 @@ function initFirebase() {
 function getPartyUnavailableMessage() {
   if (!FIREBASE_CONFIG) {
     if (location.protocol === 'file:') {
-      return 'Party play needs the app served over HTTP.\n\n' +
-             'Opened straight from disk (file://), the browser will not let it read .env, ' +
-             'so the Firebase settings never arrive.\n\n' +
-             'From the project folder run:\n' +
-             '    python3 -m http.server 8787\n' +
-             'then open http://localhost:8787';
+      return (
+        'Party play needs the app served over HTTP.\n\n' +
+        'Opened straight from disk (file://), the browser will not let it read .env, ' +
+        'so the Firebase settings never arrive.\n\n' +
+        'From the project folder run:\n' +
+        '    python3 -m http.server 8787\n' +
+        'then open http://localhost:8787'
+      );
     }
     const isLocalHost = ['localhost', '127.0.0.1', ''].includes(location.hostname);
     if (!isLocalHost) {
-      return 'Party play is off because this deploy has no Firebase settings.\n\n' +
-             '.env is gitignored, so it never reaches the host — and Cloudflare Pages ' +
-             'will not serve a file whose name starts with a dot in any case.\n\n' +
-             'Set the FIREBASE_* variables under Pages → Settings → Variables and Secrets, ' +
-             'then redeploy: functions/firebase-env.js serves them to this page at ' +
-             '/firebase-env, which is currently answering with nothing.';
+      return (
+        'Party play is off because this deploy has no Firebase settings.\n\n' +
+        '.env is gitignored, so it never reaches the host — and Cloudflare Pages ' +
+        'will not serve a file whose name starts with a dot in any case.\n\n' +
+        'Set the FIREBASE_* variables under Pages → Settings → Variables and Secrets, ' +
+        'then redeploy: functions/firebase-env.js serves them to this page at ' +
+        '/firebase-env, which is currently answering with nothing.'
+      );
     }
-    return 'Party play is off because .env could not be read.\n\n' +
-           'It must sit in the project root and be served alongside index.html — ' +
-           'check that opening /.env on this server returns the file, and that it sets ' +
-           'FIREBASE_DATABASE_URL.\n\nSee .env.example for the full list of keys.';
+    return (
+      'Party play is off because .env could not be read.\n\n' +
+      'It must sit in the project root and be served alongside index.html — ' +
+      'check that opening /.env on this server returns the file, and that it sets ' +
+      'FIREBASE_DATABASE_URL.\n\nSee .env.example for the full list of keys.'
+    );
   }
   if (firebaseInitError === 'sdk') {
-    return 'Party play is off because the Firebase SDK did not load.\n\n' +
-           'index.html pulls it from gstatic.com, so it needs a working network connection ' +
-           '(and no extension blocking it).';
+    return (
+      'Party play is off because the Firebase SDK did not load.\n\n' +
+      'index.html pulls it from gstatic.com, so it needs a working network connection ' +
+      '(and no extension blocking it).'
+    );
   }
-  return 'Party play is off because Firebase failed to start:\n\n' + firebaseInitError +
-         '\n\nCheck the values in .env against Firebase Console → Project settings → Your apps.';
+  return (
+    'Party play is off because Firebase failed to start:\n\n' +
+    firebaseInitError +
+    '\n\nCheck the values in .env against Firebase Console → Project settings → Your apps.'
+  );
 }
 
 function _generatePartyCode() {
@@ -128,32 +141,44 @@ async function _sweepLegacySelfEntries(code, name) {
     const snap = await firebaseDb.ref(`parties/${code}/players`).get();
     const players = snap.val() ?? {};
     const stale = Object.entries(players).filter(([id, p]) => _isLegacyPlayerKey(id) && p && p.name === name);
-    await Promise.all(stale.map(([id]) =>
-      firebaseDb.ref(`parties/${code}/players/${id}`).remove().catch(() => {})));
-  } catch { /* a courtesy; a failure must not block the join */ }
+    await Promise.all(
+      stale.map(([id]) =>
+        firebaseDb
+          .ref(`parties/${code}/players/${id}`)
+          .remove()
+          .catch(() => {}),
+      ),
+    );
+  } catch {
+    /* a courtesy; a failure must not block the join */
+  }
 }
 
 // The non-default item templates to save. Someone's homebrew item (`_homebrew`,
 // homebrew-share.js) is kept only while an instance still uses it.
 function getCustomDb() {
   return Object.fromEntries(
-    Object.entries(state.db).filter(([id, t]) =>
-      !DEFAULT_ITEM_IDS.has(id) && (!t?._homebrew || isHomebrewItemInUse(id)))
+    Object.entries(state.db).filter(
+      ([id, t]) => !DEFAULT_ITEM_IDS.has(id) && (!t?._homebrew || isHomebrewItemInUse(id)),
+    ),
   );
 }
 
 function _getSerializableInstances() {
   return Object.fromEntries(
-    Object.entries(state.instances).map(([id, inst]) => [id, {
-      id: inst.id,
-      templateId: inst.templateId,
-      rotation: inst.rotation,
-      row: inst.row,
-      col: inst.col,
-      stackCount: inst.stackCount,
-      containerId: inst.containerId ?? null,
-      grantedBy: inst.grantedBy ?? null,
-    }])
+    Object.entries(state.instances).map(([id, inst]) => [
+      id,
+      {
+        id: inst.id,
+        templateId: inst.templateId,
+        rotation: inst.rotation,
+        row: inst.row,
+        col: inst.col,
+        stackCount: inst.stackCount,
+        containerId: inst.containerId ?? null,
+        grantedBy: inst.grantedBy ?? null,
+      },
+    ]),
   );
 }
 
@@ -186,9 +211,15 @@ function _buildCampaignMeta(name, uid, gmName) {
 
 // Writes a new campaign with us as GM and starts the session.
 async function createCampaign(name) {
-  if (!firebaseDb) { alert(getPartyUnavailableMessage()); return null; }
+  if (!firebaseDb) {
+    alert(getPartyUnavailableMessage());
+    return null;
+  }
   const uid = getOwnPlayerId();
-  if (!uid) { alert('Creating a campaign needs an account, so your table knows who is running it.'); return null; }
+  if (!uid) {
+    alert('Creating a campaign needs an account, so your table knows who is running it.');
+    return null;
+  }
 
   const code = _generatePartyCode();
   const gmName = getAccountDisplayName() || 'Game Master';
@@ -210,7 +241,10 @@ async function createCampaign(name) {
 // The GM returning to a campaign they run. An `update`, not a `set`, so anything
 // else stored on the GM node survives.
 async function enterCampaignAsGM(code, meta) {
-  if (!firebaseDb) { alert(getPartyUnavailableMessage()); return null; }
+  if (!firebaseDb) {
+    alert(getPartyUnavailableMessage());
+    return null;
+  }
   const uid = getOwnPlayerId();
   const gmName = getAccountDisplayName() || 'Game Master';
   try {
@@ -229,9 +263,15 @@ async function enterCampaignAsGM(code, meta) {
 // A player taking their seat. `update` for the same reason: a rejoin lands on the
 // node they already had rather than making a second beside it.
 async function enterCampaignAsPlayer(code, playerName, meta) {
-  if (!firebaseDb) { alert(getPartyUnavailableMessage()); return null; }
+  if (!firebaseDb) {
+    alert(getPartyUnavailableMessage());
+    return null;
+  }
   const uid = getOwnPlayerId();
-  if (!uid) { alert('Joining a campaign needs an account, so your group can tell who is who.'); return null; }
+  if (!uid) {
+    alert('Joining a campaign needs an account, so your group can tell who is who.');
+    return null;
+  }
 
   try {
     const playerRef = firebaseDb.ref(`parties/${code}/players/${uid}`);
@@ -268,7 +308,9 @@ async function enterCampaignAsPlayer(code, playerName, meta) {
 // `.info/connected` (re-armed on every reconnect); `_endPresence()` writes the
 // `false` itself before cancelling.
 
-function _getServerNow() { return Date.now() + serverTimeOffset; }
+function _getServerNow() {
+  return Date.now() + serverTimeOffset;
+}
 
 function _getPresenceStamp() {
   return firebase.database.ServerValue.TIMESTAMP;
@@ -281,19 +323,27 @@ function _startPresence(ref) {
 
   if (!presenceOffsetRef) {
     presenceOffsetRef = firebaseDb.ref('.info/serverTimeOffset');
-    presenceOffsetRef.on('value', snap => { serverTimeOffset = snap.val() ?? 0; });
+    presenceOffsetRef.on('value', snap => {
+      serverTimeOffset = snap.val() ?? 0;
+    });
   }
 
   presenceConnRef = firebaseDb.ref('.info/connected');
   presenceConnRef.on('value', snap => {
-    if (!snap.val()) return;   // the drop itself is the server's to record
+    if (!snap.val()) return; // the drop itself is the server's to record
     const self = partySelfRef; // may have been dropped while this was in flight
     if (!self) return;
     // `connected: true` is written INSIDE the .then(), after the handler is
     // registered — a drop between the two would leave a live seat unwatched.
-    self.onDisconnect().update({ connected: false, lastSeen: _getPresenceStamp() })
-      .then(() => { if (partySelfRef === self) _sendPresenceHeartbeat(); })
-      .catch(() => { /* offline again already — the next connect re-arms */ });
+    self
+      .onDisconnect()
+      .update({ connected: false, lastSeen: _getPresenceStamp() })
+      .then(() => {
+        if (partySelfRef === self) _sendPresenceHeartbeat();
+      })
+      .catch(() => {
+        /* offline again already — the next connect re-arms */
+      });
   });
 
   clearInterval(presenceTimer);
@@ -304,8 +354,9 @@ function _startPresence(ref) {
 // node is being edited, which for a GM is one of the players.
 function _sendPresenceHeartbeat() {
   if (!partySelfRef) return;
-  partySelfRef.update({ connected: true, lastSeen: _getPresenceStamp() })
-    .catch(() => { /* a removed seat; the roster listener has it */ });
+  partySelfRef.update({ connected: true, lastSeen: _getPresenceStamp() }).catch(() => {
+    /* a removed seat; the roster listener has it */
+  });
 }
 
 // Stand down. The `false` is written before the handler is cancelled. It can
@@ -315,13 +366,20 @@ function _endPresence({ markOffline = true } = {}) {
   clearInterval(presenceTimer);
   presenceTimer = null;
 
-  if (presenceConnRef) { presenceConnRef.off(); presenceConnRef = null; }
+  if (presenceConnRef) {
+    presenceConnRef.off();
+    presenceConnRef = null;
+  }
 
   if (partySelfRef) {
     const self = partySelfRef;
     partySelfRef = null;
     if (markOffline) self.update({ connected: false, lastSeen: _getPresenceStamp() }).catch(() => {});
-    try { self.onDisconnect().cancel(); } catch { /* already gone */ }
+    try {
+      self.onDisconnect().cancel();
+    } catch {
+      /* already gone */
+    }
   }
 }
 
@@ -383,11 +441,11 @@ async function fetchCampaignMeta(code) {
 
 // Subscribes to everything the campaign shares: shops, chat, map, homebrew, meta and roster.
 function _subscribeToParty(code) {
-  subscribeToShops(code);     // the party's shops ride along with its roster
-  subscribeToChat(code);      // and so does its conversation
+  subscribeToShops(code); // the party's shops ride along with its roster
+  subscribeToChat(code); // and so does its conversation
   subscribeToBattlemap(code); // and the board they are standing on
-  subscribeToHomebrew(code);  // and whatever homebrew the table has been handed
-  subscribeToRest(code);      // and how rested they are
+  subscribeToHomebrew(code); // and whatever homebrew the table has been handed
+  subscribeToRest(code); // and how rested they are
   subscribeToCampaignSettings(code); // and the rules the GM set for all of it
 
   // The campaign's own record — a GM renaming it, or a first join that had only
@@ -414,7 +472,10 @@ function _subscribeToParty(code) {
     // kicked" flag to write, read and clean up.
     if (state.party.role === 'player') {
       if (players[state.party.playerId]) hasSeenSelfInRoster = true;
-      else if (hasSeenSelfInRoster) { _handleRemovedFromParty(); return; }
+      else if (hasSeenSelfInRoster) {
+        _handleRemovedFromParty();
+        return;
+      }
     }
 
     const viewId = state.party.viewingPlayerId;
@@ -445,8 +506,14 @@ function _subscribeToParty(code) {
 // restores the solo view. Giving up the seat for good is Leave Campaign in campaigns.js.
 function leaveParty() {
   if (!state.party.active) return;
-  if (partyPlayersRef) { partyPlayersRef.off(); partyPlayersRef = null; }
-  if (partyMetaRef) { partyMetaRef.off(); partyMetaRef = null; }
+  if (partyPlayersRef) {
+    partyPlayersRef.off();
+    partyPlayersRef = null;
+  }
+  if (partyMetaRef) {
+    partyMetaRef.off();
+    partyMetaRef = null;
+  }
   unsubscribeFromShops();
   unsubscribeFromChat();
   unsubscribeFromBattlemap();
@@ -463,9 +530,18 @@ function leaveParty() {
   if (state.party.viewingPlayerId !== null) _restoreOwnState();
 
   state.party = {
-    active: false, code: null, role: null, playerId: null, playerName: null,
-    campaignName: null, viewingPlayerId: null, ownState: null, players: {},
-    gmUid: null, homebrew: {}, settings: null,
+    active: false,
+    code: null,
+    role: null,
+    playerId: null,
+    playerName: null,
+    campaignName: null,
+    viewingPlayerId: null,
+    ownState: null,
+    players: {},
+    gmUid: null,
+    homebrew: {},
+    settings: null,
   };
   refreshHomebrewConsumers(); // the table's homebrew leaves with the table
 
@@ -481,7 +557,7 @@ function leaveParty() {
   renderRestUI(); // back to solo rests
   switchTab('browse');
   renderHomeScreen(); // the campaign card is a Resume again
-  syncRoute();        // off the table: campaign#<code> becomes character#<id>
+  syncRoute(); // off the table: campaign#<code> becomes character#<id>
 }
 
 // Kicked by the GM — nothing local is lost (the roster entry was a copy), so
@@ -491,8 +567,7 @@ function leaveParty() {
 function _handleRemovedFromParty() {
   const code = state.party.code;
   const selfId = state.party.playerId;
-  const ref = firebaseDb && code && selfId
-    ? firebaseDb.ref(`parties/${code}/players/${selfId}`) : null;
+  const ref = firebaseDb && code && selfId ? firebaseDb.ref(`parties/${code}/players/${selfId}`) : null;
   const name = getCampaignDisplayName(code);
 
   leaveParty();
@@ -500,21 +575,31 @@ function _handleRemovedFromParty() {
 
   // A sync in flight when the GM removed us lands afterwards and recreates the
   // entry — sweep our own node once we have stopped syncing.
-  if (ref) ref.remove().catch(() => { /* already gone, or no longer permitted */ });
+  if (ref)
+    ref.remove().catch(() => {
+      /* already gone, or no longer permitted */
+    });
 
-  alert(`You have been removed from ${name} by the Game Master.\n\n` +
-        'Your character and everything in your inventory are untouched. ' +
-        'Rejoining needs the campaign code again.');
+  alert(
+    `You have been removed from ${name} by the Game Master.\n\n` +
+      'Your character and everything in your inventory are untouched. ' +
+      'Rejoining needs the campaign code again.',
+  );
 }
 
 // GM only. Removing the entry is the whole operation — their client sees itself
 // gone from the roster and leaves.
 async function _kickPlayer(playerId, displayName) {
   if (!firebaseDb || !state.party.active || state.party.role !== 'gm') return;
-  if (!confirm(`Remove ${displayName} from the campaign?\n\n` +
-               'They lose their seat, not their character: their own inventory is ' +
-               'untouched, but the campaign stops remembering them and rejoining ' +
-               'needs the code again.')) return;
+  if (
+    !confirm(
+      `Remove ${displayName} from the campaign?\n\n` +
+        'They lose their seat, not their character: their own inventory is ' +
+        'untouched, but the campaign stops remembering them and rejoining ' +
+        'needs the code again.',
+    )
+  )
+    return;
 
   if (state.party.viewingPlayerId === playerId) switchViewToOwn();
 
@@ -522,7 +607,10 @@ async function _kickPlayer(playerId, displayName) {
     await firebaseDb.ref(`parties/${state.party.code}/players/${playerId}`).remove();
     // Their shared homebrew stops counting with their seat (partyHomebrewMembers
     // filters on the roster); the node is swept so it doesn't linger either.
-    firebaseDb.ref(`parties/${state.party.code}/homebrew/${playerId}`).remove().catch(() => {});
+    firebaseDb
+      .ref(`parties/${state.party.code}/homebrew/${playerId}`)
+      .remove()
+      .catch(() => {});
   } catch (e) {
     alert('Could not remove that player: ' + e.message);
   }
@@ -533,7 +621,10 @@ async function _kickPlayer(playerId, displayName) {
 function scheduleSaveAndSync() {
   // A GM editing a player's inventory must not overwrite their own save with it.
   const isGmEditing = state.party.active && state.party.role === 'gm' && state.party.viewingPlayerId !== null;
-  if (!isGmEditing) { autoSave(); scheduleCloudSave(); }
+  if (!isGmEditing) {
+    autoSave();
+    scheduleCloudSave();
+  }
   if (!state.party.active) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(_syncPartyState, 400);
@@ -568,12 +659,14 @@ function _loadPlayerStateIntoView(playerData) {
   if (playerData.character) state.character = { ...playerData.character };
 
   state.db = {};
-  DEFAULT_ITEMS.forEach(t => { state.db[t.id] = t; });
+  DEFAULT_ITEMS.forEach(t => {
+    state.db[t.id] = t;
+  });
   if (playerData.customDb) Object.assign(state.db, playerData.customDb);
 
   // Another member's client may not have migrated to slug ids yet (items.js).
   state.instances = playerData.instances ? migrateInstanceTemplateIds(playerData.instances) : {};
-  state.equipped  = playerData.equipped  ? { ...playerData.equipped  } : {};
+  state.equipped = playerData.equipped ? { ...playerData.equipped } : {};
   syncHomebrewItems();
   syncNextId();
   rebuildGrid();
@@ -583,7 +676,7 @@ function _loadPlayerStateIntoView(playerData) {
 
 function _applyRemoteEditToOwnState(playerData) {
   if (playerData.instances !== undefined) state.instances = migrateInstanceTemplateIds(playerData.instances) ?? {};
-  if (playerData.equipped  !== undefined) state.equipped  = { ...playerData.equipped  };
+  if (playerData.equipped !== undefined) state.equipped = { ...playerData.equipped };
   if (playerData.customDb) Object.assign(state.db, playerData.customDb);
   syncNextId();
   rebuildGrid();
@@ -595,8 +688,8 @@ function _saveOwnState() {
   state.party.ownState = {
     character: { ...state.character },
     instances: JSON.parse(JSON.stringify(state.instances)),
-    equipped:  { ...state.equipped },
-    customDb:  JSON.parse(JSON.stringify(getCustomDb())),
+    equipped: { ...state.equipped },
+    customDb: JSON.parse(JSON.stringify(getCustomDb())),
   };
 }
 
@@ -605,9 +698,11 @@ function _restoreOwnState() {
   if (!own) return;
   state.character = { ...own.character };
   state.instances = { ...own.instances };
-  state.equipped  = { ...(own.equipped ?? {}) };
+  state.equipped = { ...(own.equipped ?? {}) };
   state.db = {};
-  DEFAULT_ITEMS.forEach(t => { state.db[t.id] = t; });
+  DEFAULT_ITEMS.forEach(t => {
+    state.db[t.id] = t;
+  });
   Object.assign(state.db, own.customDb);
   state.party.ownState = null;
   syncHomebrewItems();
@@ -647,7 +742,9 @@ function switchViewToOwn() {
     state.character = { id: null, name: 'Game Master', strength: 10, level: 1, race: '', classLevels: [] };
     state.instances = {};
     state.db = {};
-    DEFAULT_ITEMS.forEach(t => { state.db[t.id] = t; });
+    DEFAULT_ITEMS.forEach(t => {
+      state.db[t.id] = t;
+    });
     syncHomebrewItems(); // the table's homebrew, for the GM's shop editor
     initGrid();
     buildGrid();
@@ -669,12 +766,19 @@ function isReadOnly() {
 
 function _getCarriedWeightFor(instances, customDb) {
   const db = {};
-  DEFAULT_ITEMS.forEach(t => { db[t.id] = t; });
+  DEFAULT_ITEMS.forEach(t => {
+    db[t.id] = t;
+  });
   Object.assign(db, customDb ?? {});
   return Object.values(instances ?? {}).reduce((sum, inst) => {
     const t = db[getCurrentTemplateId(inst.templateId)];
     if (!t) return sum;
-    return sum + (isStackable(t) ? getItemUnitWeight(t) * inst.stackCount : getShapeWeight(getRotatedShape(t.shape, inst.rotation)));
+    return (
+      sum +
+      (isStackable(t)
+        ? getItemUnitWeight(t) * inst.stackCount
+        : getShapeWeight(getRotatedShape(t.shape, inst.rotation)))
+    );
   }, 0);
 }
 
@@ -705,7 +809,7 @@ function _updatePartyUI() {
     gmPlaceholder.classList.toggle('hidden', !(state.party.role === 'gm' && state.party.viewingPlayerId === null));
 
     document.getElementById('char-summary').style.visibility =
-      (state.party.role === 'gm' && state.party.viewingPlayerId === null) ? 'hidden' : '';
+      state.party.role === 'gm' && state.party.viewingPlayerId === null ? 'hidden' : '';
   } else {
     document.getElementById('char-summary').style.visibility = '';
     document.getElementById('gm-placeholder').classList.add('hidden');
@@ -740,10 +844,8 @@ function _updatePartyPanel() {
     const canClick = !isOwn;
 
     const entry = document.createElement('div');
-    entry.className = 'party-player-entry' +
-      (isViewing ? ' viewing' : '') +
-      (isOwn ? ' own' : '') +
-      (canClick ? ' clickable' : '');
+    entry.className =
+      'party-player-entry' + (isViewing ? ' viewing' : '') + (isOwn ? ' own' : '') + (canClick ? ' clickable' : '');
 
     const top = document.createElement('div');
     top.className = 'party-entry-top';
@@ -867,9 +969,14 @@ document.getElementById('copy-code-btn').addEventListener('click', () => {
 // Ends the session, not the membership. Giving up the seat is Leave Campaign, on
 // the home screen.
 document.getElementById('leave-party-btn').addEventListener('click', () => {
-  if (confirm('Leave this session?\n\n' +
-              'You keep your seat in the campaign — it is on your home screen, and ' +
-              'opening it puts you straight back in.')) leaveParty();
+  if (
+    confirm(
+      'Leave this session?\n\n' +
+        'You keep your seat in the campaign — it is on your home screen, and ' +
+        'opening it puts you straight back in.',
+    )
+  )
+    leaveParty();
 });
 
 document.getElementById('return-to-own-btn').addEventListener('click', switchViewToOwn);

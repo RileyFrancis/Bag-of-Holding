@@ -13,13 +13,13 @@ const CAMPAIGN_SETTINGS_DEFAULTS = {
   longRest: {
     suppliesRequired: true,
     suppliesPerCharacter: 20, // camp supplies per resting character
-    hpRestore: 'full',        // 'full' | 'percent'
-    hpPercent: 100,           // % of max HP, when 'percent'
+    hpRestore: 'full', // 'full' | 'percent'
+    hpPercent: 100, // % of max HP, when 'percent'
   },
   shortRest: {
-    perLongRest: 2,           // short rests the party gets between long rests
-    healing: 'hitDice',       // 'hitDice' | 'none' | 'percent'
-    healPercent: 25,          // % of max HP, when 'percent'
+    perLongRest: 2, // short rests the party gets between long rests
+    healing: 'hitDice', // 'hitDice' | 'none' | 'percent'
+    healPercent: 25, // % of max HP, when 'percent'
   },
   homebrew: {
     allowPlayerHomebrew: true,
@@ -29,19 +29,19 @@ const CAMPAIGN_SETTINGS_DEFAULTS = {
     abilityMethod: 'pointBuy', // 'pointBuy' | 'rolled' | 'manual'; not enforced yet
   },
   progression: {
-    mode: 'xp',                // 'xp' | 'milestone'
+    mode: 'xp', // 'xp' | 'milestone'
   },
 };
 
 const CAMPAIGN_SUPPLIES_MAX = 999; // per character
-const SHORT_RESTS_MAX       = 10;  // per long rest
+const SHORT_RESTS_MAX = 10; // per long rest
 
 const campaignSettingsModalEl = document.getElementById('campaign-settings-modal');
 
 let campaignSettingsRef = null;
-let campaignSettingsDraft = null;   // the modal's working copy
-let campaignSettingsSaved = '';     // the loaded settings as JSON, to tell an edited draft
-let campaignSettingsCode = null;    // which campaign the modal is editing
+let campaignSettingsDraft = null; // the modal's working copy
+let campaignSettingsSaved = ''; // the loaded settings as JSON, to tell an edited draft
+let campaignSettingsCode = null; // which campaign the modal is editing
 
 const ABILITY_METHOD_LABELS = { pointBuy: 'Point buy', rolled: 'Rolled', manual: 'Manual' };
 
@@ -60,11 +60,18 @@ function _clampSetting(value, min, max, fallback) {
 function normalizeCampaignSettings(raw) {
   const d = CAMPAIGN_SETTINGS_DEFAULTS;
   const r = raw && typeof raw === 'object' ? raw : {};
-  const lr = r.longRest ?? {}, sr = r.shortRest ?? {}, hb = r.homebrew ?? {};
+  const lr = r.longRest ?? {},
+    sr = r.shortRest ?? {},
+    hb = r.homebrew ?? {};
   return {
     longRest: {
       suppliesRequired: typeof lr.suppliesRequired === 'boolean' ? lr.suppliesRequired : d.longRest.suppliesRequired,
-      suppliesPerCharacter: _clampSetting(lr.suppliesPerCharacter, 0, CAMPAIGN_SUPPLIES_MAX, d.longRest.suppliesPerCharacter),
+      suppliesPerCharacter: _clampSetting(
+        lr.suppliesPerCharacter,
+        0,
+        CAMPAIGN_SUPPLIES_MAX,
+        d.longRest.suppliesPerCharacter,
+      ),
       hpRestore: _pickSetting(lr.hpRestore, ['full', 'percent'], d.longRest.hpRestore),
       hpPercent: _clampSetting(lr.hpPercent, 0, 100, d.longRest.hpPercent),
     },
@@ -74,13 +81,17 @@ function normalizeCampaignSettings(raw) {
       healPercent: _clampSetting(sr.healPercent, 0, 100, d.shortRest.healPercent),
     },
     homebrew: {
-      allowPlayerHomebrew: typeof hb.allowPlayerHomebrew === 'boolean'
-        ? hb.allowPlayerHomebrew : d.homebrew.allowPlayerHomebrew,
+      allowPlayerHomebrew:
+        typeof hb.allowPlayerHomebrew === 'boolean' ? hb.allowPlayerHomebrew : d.homebrew.allowPlayerHomebrew,
       // A kind missing from the map is allowed, so a kind added later starts on.
       kinds: Object.fromEntries(HOMEBREW_KINDS.map(k => [k.id, hb.kinds?.[k.id] !== false])),
     },
     creation: {
-      abilityMethod: _pickSetting(r.creation?.abilityMethod, ['pointBuy', 'rolled', 'manual'], d.creation.abilityMethod),
+      abilityMethod: _pickSetting(
+        r.creation?.abilityMethod,
+        ['pointBuy', 'rolled', 'manual'],
+        d.creation.abilityMethod,
+      ),
     },
     progression: {
       mode: _pickSetting(r.progression?.mode, ['xp', 'milestone'], d.progression.mode),
@@ -89,8 +100,11 @@ function normalizeCampaignSettings(raw) {
 }
 
 function _parseCampaignSettingsNode(node) {
-  try { return normalizeCampaignSettings(JSON.parse(node?.json ?? '{}')); }
-  catch { return normalizeCampaignSettings(null); }
+  try {
+    return normalizeCampaignSettings(JSON.parse(node?.json ?? '{}'));
+  } catch {
+    return normalizeCampaignSettings(null);
+  }
 }
 
 // The settings of one campaign as last seen: live when seated there, else the
@@ -128,7 +142,10 @@ function subscribeToCampaignSettings(code) {
 
 // Stops listening; the table's rules leave with the table.
 function unsubscribeFromCampaignSettings() {
-  if (campaignSettingsRef) { campaignSettingsRef.off(); campaignSettingsRef = null; }
+  if (campaignSettingsRef) {
+    campaignSettingsRef.off();
+    campaignSettingsRef = null;
+  }
   state.party.settings = null;
 }
 
@@ -159,7 +176,10 @@ function _writeDraftSetting(path, value) {
 // Opens the settings for a campaign this account runs, read fresh from Firebase.
 async function openCampaignSettings(code) {
   if (state.campaigns[code]?.role !== 'gm') return;
-  if (!firebaseDb) { alert(getPartyUnavailableMessage()); return; }
+  if (!firebaseDb) {
+    alert(getPartyUnavailableMessage());
+    return;
+  }
   let settings;
   try {
     const snap = await firebaseDb.ref(`parties/${code}/settings`).get();
@@ -191,11 +211,19 @@ function _getCampaignSettingsSummaries(s) {
   const healing = { hitDice: 'Hit Dice', percent: `${s.shortRest.healPercent}% HP`, none: 'no healing' };
   const allowedKinds = HOMEBREW_KINDS.filter(k => s.homebrew.kinds[k.id]).length;
   return {
-    longRest: (s.longRest.suppliesRequired ? `${s.longRest.suppliesPerCharacter} supplies each` : 'No supplies') +
-      ' · ' + (s.longRest.hpRestore === 'full' ? 'all HP' : `${s.longRest.hpPercent}% HP`),
+    longRest:
+      (s.longRest.suppliesRequired ? `${s.longRest.suppliesPerCharacter} supplies each` : 'No supplies') +
+      ' · ' +
+      (s.longRest.hpRestore === 'full' ? 'all HP' : `${s.longRest.hpPercent}% HP`),
     shortRest: `${s.shortRest.perLongRest} per long rest · ${healing[s.shortRest.healing]}`,
-    homebrew: (allowedKinds === HOMEBREW_KINDS.length ? 'All types' : allowedKinds ? `${allowedKinds} of ${HOMEBREW_KINDS.length} types` : 'None allowed') +
-      ' · ' + (s.homebrew.allowPlayerHomebrew ? 'players welcome' : 'yours only'),
+    homebrew:
+      (allowedKinds === HOMEBREW_KINDS.length
+        ? 'All types'
+        : allowedKinds
+          ? `${allowedKinds} of ${HOMEBREW_KINDS.length} types`
+          : 'None allowed') +
+      ' · ' +
+      (s.homebrew.allowPlayerHomebrew ? 'players welcome' : 'yours only'),
     creation: ABILITY_METHOD_LABELS[s.creation.abilityMethod],
     progression: s.progression.mode === 'milestone' ? 'Milestone' : 'Experience points',
   };
@@ -244,17 +272,19 @@ function _stepCampaignSetting(stepBtn) {
 // One toggle chip per homebrew kind, built once at load.
 function _buildHomebrewKindChips() {
   const box = document.getElementById('campaign-settings-hb-kinds');
-  box.replaceChildren(...HOMEBREW_KINDS.map(k => {
-    const label = document.createElement('label');
-    label.className = 'cs-chip';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.dataset.setting = 'homebrew.kinds.' + k.id;
-    const text = document.createElement('span');
-    text.textContent = k.label;
-    label.append(input, text);
-    return label;
-  }));
+  box.replaceChildren(
+    ...HOMEBREW_KINDS.map(k => {
+      const label = document.createElement('label');
+      label.className = 'cs-chip';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.dataset.setting = 'homebrew.kinds.' + k.id;
+      const text = document.createElement('span');
+      text.textContent = k.label;
+      label.append(input, text);
+      return label;
+    }),
+  );
 }
 
 async function _saveCampaignSettings() {
@@ -284,12 +314,17 @@ _buildHomebrewKindChips();
 
 campaignSettingsModalEl.addEventListener('click', e => {
   const stepBtn = e.target.closest('.cs-step');
-  if (stepBtn && campaignSettingsDraft) { _stepCampaignSetting(stepBtn); return; }
+  if (stepBtn && campaignSettingsDraft) {
+    _stepCampaignSetting(stepBtn);
+    return;
+  }
   const btn = e.target.closest('.segmented[data-setting] .seg-btn');
   if (!btn || !campaignSettingsDraft) return;
   const value = btn.dataset.value;
-  _writeDraftSetting(btn.closest('.segmented').dataset.setting,
-    value === 'true' ? true : value === 'false' ? false : value);
+  _writeDraftSetting(
+    btn.closest('.segmented').dataset.setting,
+    value === 'true' ? true : value === 'false' ? false : value,
+  );
   _renderCampaignSettingsForm();
 });
 

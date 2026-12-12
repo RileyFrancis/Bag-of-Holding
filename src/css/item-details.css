@@ -18,10 +18,17 @@
   border: 1px solid var(--border2);
   border-radius: 8px;
   padding: 16px 20px 18px;
-  box-shadow: var(--shadow-deep), inset 0 0 0 1px var(--emboss-hi);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 0 0 1px var(--emboss-hi);
 }
-#item-details::-webkit-scrollbar { width: 5px; }
-#item-details::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+#item-details::-webkit-scrollbar {
+  width: 5px;
+}
+#item-details::-webkit-scrollbar-thumb {
+  background: var(--border2);
+  border-radius: 3px;
+}
 
 #details-header {
   display: flex;
@@ -40,7 +47,10 @@
   font-size: 13px;
   font-style: italic;
 }
-#details-close-btn { align-self: center; flex-shrink: 0; }
+#details-close-btn {
+  align-self: center;
+  flex-shrink: 0;
+}
 
 #details-attunement {
   margin-bottom: 8px;
@@ -74,8 +84,14 @@
 .details-row:nth-child(even of :not(.hidden)) {
   background: color-mix(in srgb, var(--field) 55%, var(--surface));
 }
-.details-row span:first-child { flex: 0 0 72px; }
-.details-row span:last-child { flex: 1; min-width: 0; color: var(--text); }
+.details-row span:first-child {
+  flex: 0 0 72px;
+}
+.details-row span:last-child {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
 
 #details-image {
   max-width: 96px;
@@ -91,15 +107,23 @@
   line-height: 1.5;
   color: var(--text-dim);
 }
-#details-desc:empty { display: none; }
+#details-desc:empty {
+  display: none;
+}
 
 /* Markdown, rendered by markdown.js. Only what a description actually uses:
    headings, lists, and a hand-written table (markdown.js does not parse pipe
    syntax) for a scaling item like alchemist's supplies. */
-#details-desc > :first-child { margin-top: 0; }
-#details-desc > :last-child { margin-bottom: 0; }
+#details-desc > :first-child {
+  margin-top: 0;
+}
+#details-desc > :last-child {
+  margin-bottom: 0;
+}
 
-#details-desc p { margin: 0 0 0.6em; }
+#details-desc p {
+  margin: 0 0 0.6em;
+}
 
 #details-desc h1,
 #details-desc h2,
@@ -117,22 +141,31 @@
 }
 
 #details-desc ul,
-#details-desc ol { margin: 0 0 0.6em; padding-left: 1.35em; }
-#details-desc li { margin-bottom: 0.15em; }
+#details-desc ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.35em;
+}
+#details-desc li {
+  margin-bottom: 0.15em;
+}
 #details-desc li > ul,
-#details-desc li > ol { margin: 0.15em 0 0; }
+#details-desc li > ol {
+  margin: 0.15em 0 0;
+}
 
 #details-desc blockquote {
   margin: 0 0 0.6em;
   padding: 0.1em 0 0.1em 0.8em;
   border-left: 2px solid var(--accent-soft);
 }
-#details-desc blockquote > :last-child { margin-bottom: 0; }
+#details-desc blockquote > :last-child {
+  margin-bottom: 0;
+}
 
 #details-desc code {
   padding: 0.05em 0.3em;
   font-style: normal;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 0.92em;
   background: var(--field);
   border: 1px solid var(--border);
@@ -147,13 +180,28 @@
   border-radius: 4px;
   overflow-x: auto;
 }
-#details-desc pre code { padding: 0; background: none; border: none; }
+#details-desc pre code {
+  padding: 0;
+  background: none;
+  border: none;
+}
 
-#details-desc a { color: var(--accent); text-decoration: underline; }
-#details-desc a:hover { text-decoration: none; }
+#details-desc a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+#details-desc a:hover {
+  text-decoration: none;
+}
 
-#details-desc strong, #details-desc b { font-weight: 700; }
-#details-desc em, #details-desc i { font-style: italic; }
+#details-desc strong,
+#details-desc b {
+  font-weight: 700;
+}
+#details-desc em,
+#details-desc i {
+  font-style: italic;
+}
 
 #details-desc table {
   width: 100%;
@@ -202,7 +250,9 @@
   gap: 4px;
   margin-top: 10px;
 }
-#details-tags:empty { display: none; }
+#details-tags:empty {
+  display: none;
+}
 
 #details-actions {
   display: flex;

@@ -39,7 +39,10 @@ function normalizeHomebrew(raw) {
   Object.values(hb.folders).forEach(f => {
     const seen = new Set([f.id]);
     for (let p = f.parentId; p; p = hb.folders[p]?.parentId) {
-      if (seen.has(p)) { f.parentId = null; break; }
+      if (seen.has(p)) {
+        f.parentId = null;
+        break;
+      }
       seen.add(p);
     }
   });
@@ -50,7 +53,7 @@ function normalizeHomebrew(raw) {
   // roster from here, and a stale target only ever matches nothing.
   Object.entries(raw.enabled ?? {}).forEach(([key, a]) => {
     const characters = Array.isArray(a?.characters) ? a.characters.map(String) : [];
-    const campaigns  = Array.isArray(a?.campaigns)  ? a.campaigns.map(String)  : [];
+    const campaigns = Array.isArray(a?.campaigns) ? a.campaigns.map(String) : [];
     if (characters.length || campaigns.length) hb.enabled[key] = { characters, campaigns };
   });
   return hb;
@@ -196,13 +199,23 @@ function _deleteHomebrewFolder(id) {
 
 // ─── OPEN FOLDERS (browser furniture) ──────────────────────────────────────
 let homebrewOpenFolders = {};
-try { homebrewOpenFolders = JSON.parse(localStorage.getItem(HOMEBREW_OPEN_KEY)) ?? {}; } catch { homebrewOpenFolders = {}; }
-
-function _saveHomebrewOpenFolders() {
-  try { localStorage.setItem(HOMEBREW_OPEN_KEY, JSON.stringify(homebrewOpenFolders)); } catch { /* private mode */ }
+try {
+  homebrewOpenFolders = JSON.parse(localStorage.getItem(HOMEBREW_OPEN_KEY)) ?? {};
+} catch {
+  homebrewOpenFolders = {};
 }
 
-function _isHomebrewFolderOpen(id) { return !!homebrewOpenFolders[id]; }
+function _saveHomebrewOpenFolders() {
+  try {
+    localStorage.setItem(HOMEBREW_OPEN_KEY, JSON.stringify(homebrewOpenFolders));
+  } catch {
+    /* private mode */
+  }
+}
+
+function _isHomebrewFolderOpen(id) {
+  return !!homebrewOpenFolders[id];
+}
 
 function _setHomebrewFolderOpen(id, isOpen) {
   if (isOpen) homebrewOpenFolders[id] = true;
@@ -213,7 +226,8 @@ function _setHomebrewFolderOpen(id, isOpen) {
 // ─── THE TREE ──────────────────────────────────────────────────────────────
 const homebrewTreeEl = document.getElementById('homebrew-tree');
 
-const _compareHomebrewByName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+const _compareHomebrewByName = (a, b) =>
+  a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 
 // Redraws the home screen's homebrew tree: folders first, then files, each by
 // name. There is no hand ordering inside a folder.
@@ -236,8 +250,8 @@ function renderHomebrewSection() {
   });
 
   // Files inside a folder, however deep: what its count reports.
-  const countIn = id => (childFiles.get(id)?.length ?? 0) +
-    (childFolders.get(id) ?? []).reduce((n, f) => n + countIn(f.id), 0);
+  const countIn = id =>
+    (childFiles.get(id)?.length ?? 0) + (childFolders.get(id) ?? []).reduce((n, f) => n + countIn(f.id), 0);
 
   homebrewTreeEl.innerHTML = '';
 
@@ -298,23 +312,35 @@ function _createHomebrewFolderRow(folder, depth, count) {
     b.title = title;
     b.setAttribute('aria-label', title);
     b.draggable = false;
-    b.addEventListener('click', e => { e.stopPropagation(); onClick(); });
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      onClick();
+    });
     actions.appendChild(b);
   };
   addButton('', 'Enable for campaigns or characters', () => openHomebrewAccess(folder.id));
   actions.lastChild.appendChild(createIconEl('show'));
   addButton('+', 'New folder inside', () => {
-    openFolderNameModal({ title: 'New Folder', value: '', confirmLabel: 'Create' },
-      name => _createHomebrewFolder(name, folder.id));
+    openFolderNameModal({ title: 'New Folder', value: '', confirmLabel: 'Create' }, name =>
+      _createHomebrewFolder(name, folder.id),
+    );
   });
   addButton('✎', 'Rename folder', () => {
-    openFolderNameModal({ title: 'Rename Folder', value: folder.name, confirmLabel: 'Rename' },
-      name => _renameHomebrewFolder(folder.id, name));
+    openFolderNameModal({ title: 'Rename Folder', value: folder.name, confirmLabel: 'Rename' }, name =>
+      _renameHomebrewFolder(folder.id, name),
+    );
   });
-  addButton('✕', 'Delete folder', () => {
-    const note = count ? `\n\nIts ${count} homebrew file${count === 1 ? '' : 's'} move up a level — nothing is deleted.` : '';
-    if (confirm(`Delete the folder “${folder.name}”?${note}`)) _deleteHomebrewFolder(folder.id);
-  }, true);
+  addButton(
+    '✕',
+    'Delete folder',
+    () => {
+      const note = count
+        ? `\n\nIts ${count} homebrew file${count === 1 ? '' : 's'} move up a level — nothing is deleted.`
+        : '';
+      if (confirm(`Delete the folder “${folder.name}”?${note}`)) _deleteHomebrewFolder(folder.id);
+    },
+    true,
+  );
 
   row.append(caret, name, _createHomebrewAccessChips(folder.id), countEl, actions);
   row.addEventListener('click', () => {
@@ -354,7 +380,10 @@ function _createHomebrewFileRow(file, depth) {
   access.setAttribute('aria-label', access.title);
   access.draggable = false;
   access.appendChild(createIconEl('show'));
-  access.addEventListener('click', e => { e.stopPropagation(); openHomebrewAccess(file.key); });
+  access.addEventListener('click', e => {
+    e.stopPropagation();
+    openHomebrewAccess(file.key);
+  });
   actions.appendChild(access);
   row.appendChild(actions);
 
@@ -385,7 +414,10 @@ function _createHomebrewAccessChips(key) {
     const more = document.createElement('span');
     more.className = 'hb-chip more';
     more.textContent = '+' + (all.length - 2);
-    more.title = all.slice(2).map(a => a.text).join(', ');
+    more.title = all
+      .slice(2)
+      .map(a => a.text)
+      .join(', ');
     box.appendChild(more);
   }
   return box;
@@ -461,8 +493,9 @@ if (homebrewTreeEl) {
   });
 
   document.getElementById('homebrew-new-folder-btn').addEventListener('click', () => {
-    openFolderNameModal({ title: 'New Folder', value: '', confirmLabel: 'Create' },
-      name => _createHomebrewFolder(name));
+    openFolderNameModal({ title: 'New Folder', value: '', confirmLabel: 'Create' }, name =>
+      _createHomebrewFolder(name),
+    );
   });
 
   // The panel itself is homebrew-editor.js.

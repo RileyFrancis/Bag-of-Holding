@@ -7,10 +7,10 @@
 // null for every view (Party). Spells takes Chat's place in the spells view.
 // Dice are not a tab; they are the dock in the middle panel (dice.js).
 const SIDEBAR_TAB_VIEW = {
-  browse:    'inventory', // labelled Items
-  chat:      'sheet',
+  browse: 'inventory', // labelled Items
+  chat: 'sheet',
   spellbook: 'spells',
-  party:     null, // all three
+  party: null, // all three
 };
 
 // Returns a view name, an array of them, or null for every view.
@@ -24,7 +24,7 @@ function _getSidebarTabView(name) {
 function getSidebarView() {
   if (isMapViewShowing()) return 'sheet';
   if (state.view === 'spells') return hasViewedCharacter() ? 'spells' : 'inventory';
-  return (state.view === 'sheet' && hasViewedCharacter()) ? 'sheet' : 'inventory';
+  return state.view === 'sheet' && hasViewedCharacter() ? 'sheet' : 'inventory';
 }
 
 function _isSidebarTabAvailable(name) {
@@ -70,7 +70,10 @@ function syncSidebarTabs() {
 // it can only be clicked from a view it is already visible in.
 function switchTab(name) {
   const view = _getSidebarTabView(name);
-  if (typeof view !== 'string') { _activateSidebarTab(name); return; }
+  if (typeof view !== 'string') {
+    _activateSidebarTab(name);
+    return;
+  }
   // Only a character view can be refused (`hasViewedCharacter()`): a GM with
   // nobody picked has no character. An inventory pane is always reachable.
   const reachable = view === 'inventory' || hasViewedCharacter();
@@ -166,7 +169,9 @@ function renderContainerTabs() {
   const mainTab = document.createElement('button');
   mainTab.className = 'container-tab' + (state.activeContainer === null ? ' active' : '');
   mainTab.textContent = 'Inventory';
-  mainTab.addEventListener('click', () => { if (state.activeContainer !== null) _switchActiveContainer(null); });
+  mainTab.addEventListener('click', () => {
+    if (state.activeContainer !== null) _switchActiveContainer(null);
+  });
   tabsEl.appendChild(mainTab);
 
   containers.forEach(inst => {
@@ -174,7 +179,9 @@ function renderContainerTabs() {
     const tab = document.createElement('button');
     tab.className = 'container-tab' + (state.activeContainer === inst.id ? ' active' : '');
     tab.textContent = t.name;
-    tab.addEventListener('click', () => { if (state.activeContainer !== inst.id) _switchActiveContainer(inst.id); });
+    tab.addEventListener('click', () => {
+      if (state.activeContainer !== inst.id) _switchActiveContainer(inst.id);
+    });
     tabsEl.appendChild(tab);
   });
 }
@@ -198,24 +205,24 @@ function openItemModal(templateId) {
   const t = templateId ? state.db[templateId] : null;
 
   document.getElementById('item-modal-title').textContent = t ? 'Edit Item' : 'New Item';
-  document.getElementById('f-name').value    = t?.name ?? '';
-  document.getElementById('f-rarity').value  = t?.rarity ?? 'common';
-  document.getElementById('f-desc').value    = t?.description ?? '';
+  document.getElementById('f-name').value = t?.name ?? '';
+  document.getElementById('f-rarity').value = t?.rarity ?? 'common';
+  document.getElementById('f-desc').value = t?.description ?? '';
   const cost = parseCostObj(t?.cost);
   document.getElementById('f-cost-pp').value = cost.pp;
   document.getElementById('f-cost-gp').value = cost.gp;
   document.getElementById('f-cost-ep').value = cost.ep;
   document.getElementById('f-cost-sp').value = cost.sp;
   document.getElementById('f-cost-cp').value = cost.cp;
-  document.getElementById('f-tags').value    = t?.tags.join(', ') ?? '';
+  document.getElementById('f-tags').value = t?.tags.join(', ') ?? '';
   // The *explicit* folder, not the resolved one: an item that files itself by
   // type should read as Automatic rather than look hand-placed.
   populateFolderSelect(document.getElementById('f-folder'), templateId ? getExplicitFolderId(templateId) : null);
-  document.getElementById('f-image').value        = t?.image ?? '';
+  document.getElementById('f-image').value = t?.image ?? '';
   // Player-authored items default to homebrew; an edit keeps whatever it had.
-  document.getElementById('f-source').value        = t?.source ?? 'HB';
-  document.getElementById('f-damage').value       = t?.damage ?? '';
-  document.getElementById('f-damage-type').value  = t?.damageType ?? '';
+  document.getElementById('f-source').value = t?.source ?? 'HB';
+  document.getElementById('f-damage').value = t?.damage ?? '';
+  document.getElementById('f-damage-type').value = t?.damageType ?? '';
   document.getElementById('f-attunement').checked = t?.attunement ?? false;
 
   const isContainer = t?.container ?? false;
@@ -249,8 +256,7 @@ document.getElementById('f-container').addEventListener('change', e => {
 document.getElementById('f-stack-size').addEventListener('input', _updateUnitWeightDisplay);
 function _updateUnitWeightDisplay() {
   const stackSize = parseInt(document.getElementById('f-stack-size').value, 10);
-  document.getElementById('f-unit-weight-display').textContent =
-    stackSize >= 1 ? formatWeight(1 / stackSize) : '—';
+  document.getElementById('f-unit-weight-display').textContent = stackSize >= 1 ? formatWeight(1 / stackSize) : '—';
 }
 
 // The shape is drawn in the painter (shape-painter.js); the form only shows it.
@@ -270,7 +276,10 @@ document.getElementById('shape-editor-preview').addEventListener('click', _openI
 
 document.getElementById('save-item-btn').addEventListener('click', () => {
   const name = document.getElementById('f-name').value.trim();
-  if (!name) { alert('Item name is required.'); return; }
+  if (!name) {
+    alert('Item name is required.');
+    return;
+  }
 
   const isStack = document.getElementById('f-stackable').checked;
   const stackSize = parseInt(document.getElementById('f-stack-size').value, 10);
@@ -282,13 +291,16 @@ document.getElementById('save-item-btn').addEventListener('click', () => {
 
   const id = state.editingItemId ?? createTemplateId();
   const tagsRaw = document.getElementById('f-tags').value;
-  const tags = tagsRaw.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+  const tags = tagsRaw
+    .split(',')
+    .map(t => t.trim().toLowerCase())
+    .filter(Boolean);
   const isContainer = document.getElementById('f-container').checked;
 
   state.db[id] = {
     id,
     name,
-    rarity:      document.getElementById('f-rarity').value,
+    rarity: document.getElementById('f-rarity').value,
     description: document.getElementById('f-desc').value.trim(),
     cost: {
       pp: parseInt(document.getElementById('f-cost-pp').value) || 0,
@@ -298,16 +310,16 @@ document.getElementById('save-item-btn').addEventListener('click', () => {
       cp: parseInt(document.getElementById('f-cost-cp').value) || 0,
     },
     tags,
-    image:       document.getElementById('f-image').value.trim(),
-    source:      document.getElementById('f-source').value.trim() || 'HB',
-    damage:      document.getElementById('f-damage').value.trim() || undefined,
-    damageType:  document.getElementById('f-damage-type').value || undefined,
-    attunement:  document.getElementById('f-attunement').checked || undefined,
-    stackSize:   isStack ? stackSize : undefined,
-    shape:       isStack ? [[1]] : state.editorShape.map(r => [...r]),
-    container:      isContainer || undefined,
-    containerRows:  isContainer ? (parseInt(document.getElementById('f-container-rows').value) || 5) : undefined,
-    containerCols:  isContainer ? (parseInt(document.getElementById('f-container-cols').value) || 5) : undefined,
+    image: document.getElementById('f-image').value.trim(),
+    source: document.getElementById('f-source').value.trim() || 'HB',
+    damage: document.getElementById('f-damage').value.trim() || undefined,
+    damageType: document.getElementById('f-damage-type').value || undefined,
+    attunement: document.getElementById('f-attunement').checked || undefined,
+    stackSize: isStack ? stackSize : undefined,
+    shape: isStack ? [[1]] : state.editorShape.map(r => [...r]),
+    container: isContainer || undefined,
+    containerRows: isContainer ? parseInt(document.getElementById('f-container-rows').value) || 5 : undefined,
+    containerCols: isContainer ? parseInt(document.getElementById('f-container-cols').value) || 5 : undefined,
   };
 
   setItemFolder(id, document.getElementById('f-folder').value || null);
@@ -336,7 +348,10 @@ function openStackModal(max, callback) {
 document.getElementById('stack-confirm-btn').addEventListener('click', () => {
   const n = Math.max(1, parseInt(document.getElementById('stack-count-input').value) || 1);
   hideModal('stack-modal');
-  if (stackModalCallback) { stackModalCallback(n); stackModalCallback = null; }
+  if (stackModalCallback) {
+    stackModalCallback(n);
+    stackModalCallback = null;
+  }
 });
 
 // ─── MODAL HELPERS ───────────────────────────────────────────────────────────
@@ -390,15 +405,19 @@ function _getTopOpenModal() {
 // `data-escape="false"` on the modal is a choice that must be made, never dismissed.
 function _closeModalByEscape(modal) {
   if (modal.dataset.escape === 'false') return;
-  const buttons = [...modal.querySelectorAll('[data-escape], .cancel-btn')]
-    .filter(btn => btn.getClientRects().length > 0);
-  const btn = buttons.find(b => b.dataset.escape === 'back')
-    ?? buttons.find(b => b.dataset.escape === 'close')
-    ?? buttons.find(b => b.classList.contains('cancel-btn'));
+  const buttons = [...modal.querySelectorAll('[data-escape], .cancel-btn')].filter(
+    btn => btn.getClientRects().length > 0,
+  );
+  const btn =
+    buttons.find(b => b.dataset.escape === 'back') ??
+    buttons.find(b => b.dataset.escape === 'close') ??
+    buttons.find(b => b.classList.contains('cancel-btn'));
   if (btn) btn.click();
   else hideModal(modal.id);
 }
 
-registerEscapeLayer(ESCAPE_TIER.MODAL,
+registerEscapeLayer(
+  ESCAPE_TIER.MODAL,
   () => _getTopOpenModal() !== null,
-  () => _closeModalByEscape(_getTopOpenModal()));
+  () => _closeModalByEscape(_getTopOpenModal()),
+);

@@ -39,7 +39,6 @@
   flex-shrink: 0;
 }
 
-
 .coin-purse-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -58,7 +57,9 @@
   transition: border-color 0.15s;
 }
 
-.coin-item.empty { opacity: 0.4; }
+.coin-item.empty {
+  opacity: 0.4;
+}
 
 .coin-item.clickable {
   cursor: pointer;
@@ -89,7 +90,9 @@
   opacity: 0;
   transition: opacity 0.1s;
 }
-.coin-item.clickable:hover .coin-actions { opacity: 1; }
+.coin-item.clickable:hover .coin-actions {
+  opacity: 1;
+}
 
 .coin-action-btn {
   font-size: 10px;
@@ -99,8 +102,15 @@
   border-radius: 2px;
   padding: 0 3px;
   line-height: 1.4;
-  transition: color 0.1s, background 0.1s;
+  transition:
+    color 0.1s,
+    background 0.1s;
 }
-.coin-action-btn:hover:not(:disabled) { color: var(--text); background: var(--border2); }
-.coin-action-btn:disabled { opacity: 0.3; cursor: default; }
-
+.coin-action-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--border2);
+}
+.coin-action-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

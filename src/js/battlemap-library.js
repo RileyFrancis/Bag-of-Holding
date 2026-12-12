@@ -12,22 +12,48 @@ const MAP_SHAPE_LABEL = { rect: 'Rectangle', circle: 'Circle', poly: 'Lasso' };
 // Everything on the board, one section per kind: model key, heading, the word
 // clearMapPieces() confirms with, the pieces, and a row's name and subtitle.
 const MAP_PIECE_SECTIONS = [
-  { kind: 'tokens', title: 'Creatures', word: 'creature', list: getMapTokens,
-    name: t => t.name || 'Unnamed creature', sub: t => (HOSTILITY[t.hostility] || HOSTILITY.neutral).label },
-  { kind: 'walls', title: 'Walls', word: 'wall', list: getMapWalls,
-    name: (w, i) => 'Wall ' + (i + 1), sub: w => MAP_SHAPE_LABEL[w.kind] || 'Rectangle' },
-  { kind: 'masks', title: 'Fog', word: 'fog edit', list: getMapMasks,
-    name: m => m.mode === 'hide' ? 'Obscure' : 'Reveal', sub: m => MAP_SHAPE_LABEL[m.kind] || 'Rectangle' },
-  { kind: 'elevation', title: 'Elevation', word: 'elevation region', list: getMapElevationZones,
-    name: z => { const h = getElevZoneHeight(z); return (h > 0 ? '+' : '') + h + ' ft'; },
-    sub: z => MAP_SHAPE_LABEL[z.kind] || 'Rectangle' },
+  {
+    kind: 'tokens',
+    title: 'Creatures',
+    word: 'creature',
+    list: getMapTokens,
+    name: t => t.name || 'Unnamed creature',
+    sub: t => (HOSTILITY[t.hostility] || HOSTILITY.neutral).label,
+  },
+  {
+    kind: 'walls',
+    title: 'Walls',
+    word: 'wall',
+    list: getMapWalls,
+    name: (w, i) => 'Wall ' + (i + 1),
+    sub: w => MAP_SHAPE_LABEL[w.kind] || 'Rectangle',
+  },
+  {
+    kind: 'masks',
+    title: 'Fog',
+    word: 'fog edit',
+    list: getMapMasks,
+    name: m => (m.mode === 'hide' ? 'Obscure' : 'Reveal'),
+    sub: m => MAP_SHAPE_LABEL[m.kind] || 'Rectangle',
+  },
+  {
+    kind: 'elevation',
+    title: 'Elevation',
+    word: 'elevation region',
+    list: getMapElevationZones,
+    name: z => {
+      const h = getElevZoneHeight(z);
+      return (h > 0 ? '+' : '') + h + ' ft';
+    },
+    sub: z => MAP_SHAPE_LABEL[z.kind] || 'Rectangle',
+  },
 ];
 
 // The picture is stored WITH the map as a data URL: a link rots and the app has
 // no file storage. A link the browser refuses to redraw cross-origin is kept as
 // the link (works as a picture, cannot be shrunk).
-const MAP_IMAGE_MAX_DIM = 2400;  // px on the long side after scaling
-const MAP_IMAGE_QUALITY = 0.82;  // JPEG, which is what a photographed map wants
+const MAP_IMAGE_MAX_DIM = 2400; // px on the long side after scaling
+const MAP_IMAGE_QUALITY = 0.82; // JPEG, which is what a photographed map wants
 const MAP_IMAGE_MAX_BYTES = 6 * 1024 * 1024;
 
 let mapModalId = null;
@@ -37,7 +63,7 @@ let creatureModalTarget = null; // { mapId, tokenId }; a null tokenId is a new o
 let creatureModalIcon = CREATURE_ICONS[0];
 let creatureModalHostility = 'hostile';
 let creatureModalOwnerUid = ''; // '' = a custom marker of the GM's own; else a player's uid
-let creatureModalPos = null;    // where on the map it was asked for
+let creatureModalPos = null; // where on the map it was asked for
 
 // ─── THE MAPS PANE ──────────────────────────────────────────────────────────
 
@@ -53,7 +79,10 @@ function renderMapPanel() {
   if (!state.party.active) return;
   const map = state.mapLibraryOpenId ? getMapById(state.mapLibraryOpenId) : null;
   if (map) _renderMapDetail(pane, map);
-  else { _renderMapList(pane); setMapHighlight(null); }
+  else {
+    _renderMapList(pane);
+    setMapHighlight(null);
+  }
   pane.dataset.openId = map ? map.id : '';
   const body = pane.querySelector('.shop-body');
   if (body && pane.dataset.openId === openId) body.scrollTop = scroll;
@@ -75,7 +104,8 @@ function _renderMapList(pane) {
   if (!maps.length) {
     const empty = document.createElement('p');
     empty.className = 'shop-empty';
-    empty.textContent = 'No maps yet. Import a picture of one, line the grid up on it, and reveal it when the party walks in.';
+    empty.textContent =
+      'No maps yet. Import a picture of one, line the grid up on it, and reveal it when the party walks in.';
     body.appendChild(empty);
   }
 
@@ -95,13 +125,13 @@ function _renderMapList(pane) {
 function _buildMapRow(map) {
   const isInPlay = map.id === getActiveMapId();
   const row = document.createElement('div');
-  row.className = 'map-row'
-    + (isInPlay ? ' in-play' : '')
-    + (map.revealed ? ' revealed' : '');
+  row.className = 'map-row' + (isInPlay ? ' in-play' : '') + (map.revealed ? ' revealed' : '');
 
   const open = document.createElement('button');
   open.className = 'map-row-open';
-  open.title = isInPlay ? 'The party is on this map — open its settings' : 'Put the party on this map, and open its settings';
+  open.title = isInPlay
+    ? 'The party is on this map — open its settings'
+    : 'Put the party on this map, and open its settings';
 
   const thumb = document.createElement('span');
   thumb.className = 'map-thumb';
@@ -120,7 +150,9 @@ function _buildMapRow(map) {
     isInPlay ? 'In play' : null,
     map.revealed ? 'Revealed' : 'Hidden',
     creatureCount + ' creature' + (creatureCount === 1 ? '' : 's'),
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
   info.appendChild(nameEl);
   info.appendChild(sub);
   open.appendChild(info);
@@ -152,7 +184,10 @@ function _renderMapDetail(pane, map) {
   const back = document.createElement('button');
   back.className = 'shop-back';
   back.textContent = '‹ Battle Maps';
-  back.addEventListener('click', () => { state.mapLibraryOpenId = null; renderMapPanel(); });
+  back.addEventListener('click', () => {
+    state.mapLibraryOpenId = null;
+    renderMapPanel();
+  });
   head.appendChild(back);
 
   const edit = document.createElement('button');
@@ -182,20 +217,29 @@ function _renderMapDetail(pane, map) {
   preview.className = 'map-preview';
   if (map.image) preview.style.backgroundImage = 'url("' + map.image + '")';
   preview.title = 'Put the party here and open it';
-  preview.addEventListener('click', () => { setActiveMap(map.id); openBattlemap(map.id); });
+  preview.addEventListener('click', () => {
+    setActiveMap(map.id);
+    openBattlemap(map.id);
+  });
   body.appendChild(preview);
 
   const openBtn = document.createElement('button');
   openBtn.className = 'btn-primary map-open-btn';
   setIconLabel(openBtn, 'map', map.id === getActiveMapId() ? 'Open Map' : 'Play This Map');
-  openBtn.addEventListener('click', () => { setActiveMap(map.id); openBattlemap(map.id); });
+  openBtn.addEventListener('click', () => {
+    setActiveMap(map.id);
+    openBattlemap(map.id);
+  });
   body.appendChild(openBtn);
 
   // Visible to
   body.appendChild(_buildMapSectionHeader('Visible To'));
   const seg = document.createElement('div');
   seg.className = 'segmented shop-seg';
-  [[false, 'Hidden'], [true, 'Everyone']].forEach(pair => {
+  [
+    [false, 'Hidden'],
+    [true, 'Everyone'],
+  ].forEach(pair => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'seg-btn' + (!!map.revealed === pair[0] ? ' active' : '');
@@ -270,7 +314,10 @@ function _buildMapPieceSection(map, spec) {
       setMapHighlight(null);
       if (spec.kind === 'tokens') {
         removeToken(map.id, p.id);
-        if (mapSelectedTokenId === p.id) { mapSelectedTokenId = null; renderMapToolbar(); }
+        if (mapSelectedTokenId === p.id) {
+          mapSelectedTokenId = null;
+          renderMapToolbar();
+        }
       } else {
         removePiece(map.id, spec.kind, p.id);
       }
@@ -311,7 +358,8 @@ function _buildGridControls(map) {
     const input = document.createElement('input');
     input.type = 'number';
     input.className = 'shop-price-input';
-    input.min = min; input.max = max;
+    input.min = min;
+    input.max = max;
     // `any`, or the browser's validation rounds off an exact size a corner drag
     // worked out.
     input.step = 'any';
@@ -327,12 +375,17 @@ function _buildGridControls(map) {
       input.value = clamped;
       updateMapGrid(map.id, { [key]: clamped });
     };
-    const getCurrentValue = () => { const v = parseFloat(input.value); return Number.isFinite(v) ? v : 0; };
+    const getCurrentValue = () => {
+      const v = parseFloat(input.value);
+      return Number.isFinite(v) ? v : 0;
+    };
     // Nudge FROM wherever the value is: a dragged 70.42 steps to 69.42, not 69.
     dec.addEventListener('click', () => setValue(getCurrentValue() - 1));
     inc.addEventListener('click', () => setValue(getCurrentValue() + 1));
     // On change rather than input: every keystroke would be its own write.
-    input.addEventListener('change', () => setValue(Number.isFinite(parseFloat(input.value)) ? parseFloat(input.value) : min));
+    input.addEventListener('change', () =>
+      setValue(Number.isFinite(parseFloat(input.value)) ? parseFloat(input.value) : min),
+    );
 
     r.appendChild(lbl);
     r.appendChild(dec);
@@ -341,7 +394,15 @@ function _buildGridControls(map) {
     return r;
   };
 
-  wrap.appendChild(buildRow('Cell', 'size', 8, 600, 'How many of the picture’s own pixels one square is — decimals welcome, and usually necessary'));
+  wrap.appendChild(
+    buildRow(
+      'Cell',
+      'size',
+      8,
+      600,
+      'How many of the picture’s own pixels one square is — decimals welcome, and usually necessary',
+    ),
+  );
   wrap.appendChild(buildRow('Left', 'offsetX', -600, 600, 'Slide the whole grid sideways'));
   wrap.appendChild(buildRow('Top', 'offsetY', -600, 600, 'Slide the whole grid up and down'));
 
@@ -381,9 +442,8 @@ function _updateMapModalPreview(status) {
   const prev = document.getElementById('map-modal-preview');
   prev.style.backgroundImage = mapModalImage ? 'url("' + mapModalImage.src + '")' : '';
   prev.classList.toggle('empty', !mapModalImage);
-  document.getElementById('map-modal-status').textContent = status || (mapModalImage
-    ? mapModalImage.w + ' × ' + mapModalImage.h + ' pixels'
-    : 'No picture chosen yet.');
+  document.getElementById('map-modal-status').textContent =
+    status || (mapModalImage ? mapModalImage.w + ' × ' + mapModalImage.h + ' pixels' : 'No picture chosen yet.');
 }
 
 // Loads a picture, scales it down, and resolves { src, w, h } with the size the
@@ -402,7 +462,8 @@ function _prepareMapImage(src) {
       }
       try {
         const canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
+        canvas.width = w;
+        canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         resolve({ src: canvas.toDataURL('image/jpeg', MAP_IMAGE_QUALITY), w, h });
       } catch {
@@ -421,7 +482,10 @@ document.getElementById('map-file-input').addEventListener('change', e => {
   const reader = new FileReader();
   reader.onload = () => {
     _prepareMapImage(String(reader.result))
-      .then(img => { mapModalImage = img; _updateMapModalPreview(''); })
+      .then(img => {
+        mapModalImage = img;
+        _updateMapModalPreview('');
+      })
       .catch(err => _updateMapModalPreview(err.message));
   };
   reader.onerror = () => _updateMapModalPreview('That file could not be read.');
@@ -433,14 +497,23 @@ document.getElementById('map-url-btn').addEventListener('click', () => {
   if (!url) return;
   _updateMapModalPreview('Fetching the picture…');
   _prepareMapImage(url)
-    .then(img => { mapModalImage = img; _updateMapModalPreview(''); })
+    .then(img => {
+      mapModalImage = img;
+      _updateMapModalPreview('');
+    })
     .catch(err => _updateMapModalPreview(err.message));
 });
 
 document.getElementById('map-confirm-btn').addEventListener('click', () => {
   const name = document.getElementById('map-name-input').value.trim();
-  if (!name) { alert('Give the map a name.'); return; }
-  if (!mapModalImage) { alert('Choose a picture for the map.'); return; }
+  if (!name) {
+    alert('Give the map a name.');
+    return;
+  }
+  if (!mapModalImage) {
+    alert('Choose a picture for the map.');
+    return;
+  }
   if (mapModalImage.src.length > MAP_IMAGE_MAX_BYTES) {
     alert('That picture is too large to share with the party. Try a smaller one.');
     return;
@@ -455,7 +528,11 @@ document.getElementById('map-confirm-btn').addEventListener('click', () => {
     // already showing the new map rather than bouncing back to the list.
     state.mapLibraryOpenId = id;
     getMapRef(id).set({
-      id, name: patch.name, image: patch.image, w: patch.w, h: patch.h,
+      id,
+      name: patch.name,
+      image: patch.image,
+      w: patch.w,
+      h: patch.h,
       revealed: false,
       order: Date.now(),
       createdAt: Date.now(),
@@ -482,7 +559,7 @@ function openCreatureModal(mapId, tokenId, pos) {
   // A GM is nearly always adding a monster; a player something of their own.
   creatureModalHostility = (token && token.hostility) || (isMapGM() ? 'hostile' : 'party');
   // An owner outside today's roster (or none) reads as Custom, the GM's own.
-  creatureModalOwnerUid = (token && token.ownerUid && state.party.players?.[token.ownerUid]) ? token.ownerUid : '';
+  creatureModalOwnerUid = token && token.ownerUid && state.party.players?.[token.ownerUid] ? token.ownerUid : '';
 
   document.getElementById('creature-modal-title').textContent = token ? 'Edit Creature' : 'New Creature';
   document.getElementById('creature-name-input').value = (token && token.name) || '';
@@ -494,8 +571,7 @@ function openCreatureModal(mapId, tokenId, pos) {
   CREATURE_SIZES.forEach(s => {
     const opt = document.createElement('option');
     opt.value = String(s.cells);
-    opt.textContent = s.label + ' · ' + (s.cells === 0.5 ? '½' : s.cells)
-      + ' square' + (s.cells === 1 ? '' : 's');
+    opt.textContent = s.label + ' · ' + (s.cells === 0.5 ? '½' : s.cells) + ' square' + (s.cells === 1 ? '' : 's');
     sizeSel.appendChild(opt);
   });
   sizeSel.value = String((token && token.size) || 1);
@@ -517,7 +593,7 @@ function renderCreatureOwner() {
 
   seg.innerHTML = '';
   const options = [{ uid: '', name: 'Custom' }].concat(
-    Object.entries(state.party.players ?? {}).map(([uid, p]) => ({ uid, name: p.name || 'Player' }))
+    Object.entries(state.party.players ?? {}).map(([uid, p]) => ({ uid, name: p.name || 'Player' })),
   );
   options.forEach(opt => {
     const b = document.createElement('button');
@@ -575,7 +651,10 @@ function renderCreatureIcons() {
     b.className = 'creature-icon-btn' + (icon === creatureModalIcon ? ' active' : '');
     b.style.setProperty('--hc', getHostilityColor(creatureModalHostility));
     b.textContent = icon;
-    b.addEventListener('click', () => { creatureModalIcon = icon; renderCreatureIcons(); });
+    b.addEventListener('click', () => {
+      creatureModalIcon = icon;
+      renderCreatureIcons();
+    });
     grid.appendChild(b);
   });
 }
@@ -585,7 +664,10 @@ document.getElementById('creature-confirm-btn').addEventListener('click', () => 
   const mapId = creatureModalTarget.mapId;
   const tokenId = creatureModalTarget.tokenId;
   const map = getMapById(mapId);
-  if (!map) { hideModal('creature-modal'); return; }
+  if (!map) {
+    hideModal('creature-modal');
+    return;
+  }
 
   const name = document.getElementById('creature-name-input').value.trim().slice(0, 40);
   const size = parseFloat(document.getElementById('creature-size-select').value) || 1;

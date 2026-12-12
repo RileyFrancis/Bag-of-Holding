@@ -12,14 +12,16 @@ let isGridSizeDirty = false;
 let nextInstanceNumber = 1;
 
 // Flags the grid for a resize on the next return to the inventory.
-function markGridSizeDirty() { isGridSizeDirty = true; }
+function markGridSizeDirty() {
+  isGridSizeDirty = true;
+}
 
 // Rebuilds the grid if a Strength edit left its size stale. A tag can move
 // Strength with no edit to mark (a level reached, a pick synced in), so a grid
 // whose row count no longer matches counts as stale too.
 function rebuildGridIfSizeDirty() {
   if (!isGridSizeDirty && state.grid.length === getGridRows()) return;
-  rebuildGrid();   // clears the flag by way of initGrid()
+  rebuildGrid(); // clears the flag by way of initGrid()
 }
 
 // ─── GRID LOGIC ───
@@ -61,13 +63,13 @@ function placeOnGrid(instanceId, shape, gridRow, gridCol) {
 // Clears every cell the instance holds in its own grid (main or container).
 function removeFromGrid(instanceId) {
   const inst = state.instances[instanceId];
-  const grid = (inst?.containerId)
-    ? (state.containerGrids[inst.containerId] ?? null)
-    : state.grid;
+  const grid = inst?.containerId ? (state.containerGrids[inst.containerId] ?? null) : state.grid;
   if (!grid) return;
-  grid.forEach(row => row.forEach((v, i, arr) => {
-    if (v === instanceId) arr[i] = null;
-  }));
+  grid.forEach(row =>
+    row.forEach((v, i, arr) => {
+      if (v === instanceId) arr[i] = null;
+    }),
+  );
 }
 
 // Moves an instance to the stash (`row: null` = owned, not on the grid). Never
@@ -90,16 +92,20 @@ function getTotalCarriedWeight() {
 // ─── ID GENERATION ───
 
 // A fresh instance id ('inst_<n>').
-function createInstanceId() { return 'inst_' + (nextInstanceNumber++); }
+function createInstanceId() {
+  return 'inst_' + nextInstanceNumber++;
+}
 
 // Moves the id counter past every instance id already in state.
 function syncNextId() {
   const max = Object.keys(state.instances)
-    .map(id => parseInt(id.slice(5), 10))  // strip 'inst_'
+    .map(id => parseInt(id.slice(5), 10)) // strip 'inst_'
     .filter(n => !isNaN(n))
     .reduce((a, b) => Math.max(a, b), 0);
   if (max >= nextInstanceNumber) nextInstanceNumber = max + 1;
 }
 
 // A fresh custom item template id.
-function createTemplateId() { return 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000); }
+function createTemplateId() {
+  return 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+}

@@ -116,7 +116,9 @@ function getCoinCounts() {
   const counts = { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
   const templates = getCoinTemplates();
   const denomOf = {};
-  COIN_DENOMS.forEach(d => { if (templates[d]) denomOf[templates[d]] = d; });
+  COIN_DENOMS.forEach(d => {
+    if (templates[d]) denomOf[templates[d]] = d;
+  });
   Object.values(state.instances).forEach(inst => {
     const denom = denomOf[inst.templateId];
     if (denom) counts[denom] += inst.stackCount ?? 1;
@@ -218,7 +220,8 @@ function openRemoveCoinsModal(templateId) {
   const total = denom ? getCoinCounts()[denom] : 0;
   if (total === 0) return;
   stackModalCallback = count => removeCoinsFromInventory(templateId, count);
-  document.getElementById('stack-modal-desc').textContent = `How many ${t.name}s to remove? (have ${total.toLocaleString()})`;
+  document.getElementById('stack-modal-desc').textContent =
+    `How many ${t.name}s to remove? (have ${total.toLocaleString()})`;
   const input = document.getElementById('stack-count-input');
   input.max = total;
   input.min = '1';
@@ -247,7 +250,8 @@ function getItemColor(t) {
 function getRarityColor(rarity) {
   if (rarityColorCache[rarity]) return rarityColorCache[rarity];
   const fromCss = getComputedStyle(document.documentElement)
-    .getPropertyValue('--rarity-' + rarity).trim();
+    .getPropertyValue('--rarity-' + rarity)
+    .trim();
   const color = fromCss || RARITY_META[rarity]?.color || '#888';
   rarityColorCache[rarity] = color;
   return color;
@@ -257,8 +261,10 @@ function getRarityColor(rarity) {
 function getCoinColor(denom) {
   const key = 'coin:' + denom;
   if (rarityColorCache[key]) return rarityColorCache[key];
-  const color = getComputedStyle(document.documentElement)
-    .getPropertyValue('--coin-' + denom).trim() || 'currentColor';
+  const color =
+    getComputedStyle(document.documentElement)
+      .getPropertyValue('--coin-' + denom)
+      .trim() || 'currentColor';
   rarityColorCache[key] = color;
   return color;
 }

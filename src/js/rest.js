@@ -16,10 +16,10 @@
 // short rests there are, what each rest heals and what the camp needs all come
 // from the GM's rules (`getActiveCampaignSettings()`, campaign-settings.js).
 
-const REST_NOTICE_MS = 4000;          // how long an outcome notice stays up
+const REST_NOTICE_MS = 4000; // how long an outcome notice stays up
 
 let partyRestRef = null;
-let partyRest = {};                   // read-through cache of `parties/<code>/rest`
+let partyRest = {}; // read-through cache of `parties/<code>/rest`
 
 // Solo play has no party node, so its count lives here for the session. Spent,
 // not left, so a changed allowance still reads right.
@@ -31,25 +31,25 @@ let soloShortRestsSpent = 0;
 let lastSeenLongRest = null;
 let hasRestSnapshot = false;
 
-let isSoloLongRestOpen = false;       // the solo long rest card, with its food picker
-let hitDiceSession = null;            // { count, healed } while the Hit Dice card is up
+let isSoloLongRestOpen = false; // the solo long rest card, with its food picker
+let hitDiceSession = null; // { count, healed } while the Hit Dice card is up
 let supplyDraft = { key: '', counts: {} }; // food picked but not yet pledged, by template id
-let gmPeekLongRestId = null;          // a GM opened the decision card before everyone answered
-let restNotice = null;                // { title, text } shown briefly after an outcome
+let gmPeekLongRestId = null; // a GM opened the decision card before everyone answered
+let restNotice = null; // { title, text } shown briefly after an outcome
 let restNoticeTimer = null;
 let lastRestPromptSignature = '';
 
-const restDockEl        = document.getElementById('rest-dock');
-const shortRestBtn      = document.getElementById('short-rest-btn');
-const longRestBtn       = document.getElementById('long-rest-btn');
-const shortRestTrayEl   = document.getElementById('short-rest-tray');
-const shortRestPipsEl   = document.getElementById('short-rest-pips');
-const shortRestCountEl  = document.getElementById('short-rest-count');
-const restPromptEl      = document.getElementById('rest-prompt');
+const restDockEl = document.getElementById('rest-dock');
+const shortRestBtn = document.getElementById('short-rest-btn');
+const longRestBtn = document.getElementById('long-rest-btn');
+const shortRestTrayEl = document.getElementById('short-rest-tray');
+const shortRestPipsEl = document.getElementById('short-rest-pips');
+const shortRestCountEl = document.getElementById('short-rest-count');
+const restPromptEl = document.getElementById('rest-prompt');
 const restPromptTitleEl = document.getElementById('rest-prompt-title');
-const restPromptTextEl  = document.getElementById('rest-prompt-text');
-const restPromptBodyEl  = document.getElementById('rest-prompt-body');
-const restPromptActsEl  = document.getElementById('rest-prompt-actions');
+const restPromptTextEl = document.getElementById('rest-prompt-text');
+const restPromptBodyEl = document.getElementById('rest-prompt-body');
+const restPromptActsEl = document.getElementById('rest-prompt-actions');
 
 // ─── THE SUBSCRIPTION ───
 
@@ -67,7 +67,10 @@ function subscribeToRest(code) {
 
 // Drops the rest subscription and any prompt it was showing.
 function unsubscribeFromRest() {
-  if (partyRestRef) { partyRestRef.off(); partyRestRef = null; }
+  if (partyRestRef) {
+    partyRestRef.off();
+    partyRestRef = null;
+  }
   partyRest = {};
   lastSeenLongRest = null;
   hasRestSnapshot = false;
@@ -97,7 +100,10 @@ function _returnToOwnCharacter() {
 function _noteLongRestChange(longRest) {
   const prev = lastSeenLongRest;
   lastSeenLongRest = longRest ? { id: longRest.id, status: longRest.status } : null;
-  if (!hasRestSnapshot) { hasRestSnapshot = true; return; }
+  if (!hasRestSnapshot) {
+    hasRestSnapshot = true;
+    return;
+  }
   if (!longRest || !prev || prev.id !== longRest.id || prev.status === longRest.status) return;
 
   const isMember = _isOwnLongRestMember(longRest);
@@ -112,12 +118,14 @@ function _noteLongRestChange(longRest) {
       if (pledge?.done) consumeFood(_getPledgeItems(pledge));
       applyLongRestRecovery(getActiveCampaignSettings().longRest);
     }
-    _showRestNotice('The party takes a long rest',
-      isMember ? 'You wake rested.' : 'You kept watch while they slept.');
+    _showRestNotice('The party takes a long rest', isMember ? 'You wake rested.' : 'You kept watch while they slept.');
   } else if (longRest.status === 'declined') {
-    _showRestNotice('No long rest', prev.status === 'supplies'
-      ? 'The Game Master called off the long rest. Nobody’s food was used.'
-      : 'The Game Master declined the long rest.');
+    _showRestNotice(
+      'No long rest',
+      prev.status === 'supplies'
+        ? 'The Game Master called off the long rest. Nobody’s food was used.'
+        : 'The Game Master declined the long rest.',
+    );
   }
 }
 
@@ -168,12 +176,16 @@ function _takeShortRest() {
     return;
   }
   const max = _getShortRestsPerLongRest();
-  firebaseDb.ref(`parties/${state.party.code}/rest/shortRestsLeft`).transaction(cur => {
-    const left = Math.min(max, cur ?? max);
-    return left > 0 ? left - 1 : undefined;
-  }).then(({ committed }) => {
-    if (committed) _finishShortRest();
-  }).catch(e => alert('Could not take a short rest: ' + e.message));
+  firebaseDb
+    .ref(`parties/${state.party.code}/rest/shortRestsLeft`)
+    .transaction(cur => {
+      const left = Math.min(max, cur ?? max);
+      return left > 0 ? left - 1 : undefined;
+    })
+    .then(({ committed }) => {
+      if (committed) _finishShortRest();
+    })
+    .catch(e => alert('Could not take a short rest: ' + e.message));
 }
 
 // What a short rest restores, then, when the campaign heals by Hit Dice, the
@@ -183,7 +195,10 @@ function _finishShortRest() {
   const shortRest = getActiveCampaignSettings().shortRest;
   const healed = applyShortRestRecovery(shortRest);
   if (shortRest.healing === 'percent') {
-    _showRestNotice('Short rest', healed ? `You catch your breath and recover ${healed} HP.` : 'You catch your breath.');
+    _showRestNotice(
+      'Short rest',
+      healed ? `You catch your breath and recover ${healed} HP.` : 'You catch your breath.',
+    );
   } else if (shortRest.healing === 'none') {
     _showRestNotice('Short rest', 'You catch your breath.');
   } else if (getHitDiceStatus().left > 0) {
@@ -196,16 +211,17 @@ function _finishShortRest() {
 
 function _renderShortRestTray() {
   const left = _getShortRestsLeft();
-  shortRestPipsEl.replaceChildren(...Array.from({ length: _getShortRestsPerLongRest() }, (_, i) => {
-    const pip = document.createElement('span');
-    pip.className = 'short-rest-pip' + (i < left ? ' left' : '');
-    return pip;
-  }));
-  shortRestCountEl.textContent = left <= 0 ? 'No short rests left'
-    : left === 1 ? '1 short rest left' : left + ' short rests left';
+  shortRestPipsEl.replaceChildren(
+    ...Array.from({ length: _getShortRestsPerLongRest() }, (_, i) => {
+      const pip = document.createElement('span');
+      pip.className = 'short-rest-pip' + (i < left ? ' left' : '');
+      return pip;
+    }),
+  );
+  shortRestCountEl.textContent =
+    left <= 0 ? 'No short rests left' : left === 1 ? '1 short rest left' : left + ' short rests left';
   shortRestTrayEl.classList.toggle('empty', left <= 0);
-  shortRestBtn.title = _canTakeShortRest() && isShortRestTrayOpen()
-    ? 'Click again to take a short rest' : 'Short rest';
+  shortRestBtn.title = _canTakeShortRest() && isShortRestTrayOpen() ? 'Click again to take a short rest' : 'Short rest';
 }
 
 // ─── HIT DICE ───
@@ -242,8 +258,7 @@ function _getHitDiceModel() {
   const con = getAbilityModifier('con');
   const n = Math.min(hitDiceSession.count, Math.max(0, status.left));
   const canRoll = status.left > 0 && !isAtFullHp() && !isReadOnly();
-  const healedText = hitDiceSession.healed.length
-    ? 'Healed ' + hitDiceSession.healed.map(h => '+' + h).join(', ') : '';
+  const healedText = hitDiceSession.healed.length ? 'Healed ' + hitDiceSession.healed.map(h => '+' + h).join(', ') : '';
   return {
     title: 'Short rest',
     text: 'Spend Hit Dice to heal? Each die heals its roll plus your Constitution modifier. Roll as many times as you like.',
@@ -251,8 +266,12 @@ function _getHitDiceModel() {
     body: () => _buildHitDiceBody(status, hp, n, healedText),
     actions: [
       { label: 'Done', onClick: _closeHitDice },
-      { label: n ? `Roll ${n}d${status.faces}${_formatRestModifier(con * n)}` : 'Roll',
-        primary: true, disabled: !canRoll, onClick: _rollHitDice },
+      {
+        label: n ? `Roll ${n}d${status.faces}${_formatRestModifier(con * n)}` : 'Roll',
+        primary: true,
+        disabled: !canRoll,
+        onClick: _rollHitDice,
+      },
     ],
   };
 }
@@ -299,7 +318,9 @@ function _getMemberName(uid, fallback) {
 // player isn't waited on unless they already voted.
 function _getLongRestTally(longRest) {
   const responses = longRest.responses ?? {};
-  const resting = [], notResting = [], waiting = [];
+  const resting = [],
+    notResting = [],
+    waiting = [];
   Object.entries(responses).forEach(([uid, r]) => {
     (r?.rest ? resting : notResting).push(_getMemberName(uid, r?.name));
   });
@@ -320,7 +341,10 @@ function _requestLongRest() {
   const active = _getActiveLongRest();
   if (active) {
     // A GM asking again opens the decision early, for a vote someone is sitting on.
-    if (state.party.role === 'gm' && active.status === 'voting') { gmPeekLongRestId = active.id; renderRestUI(); }
+    if (state.party.role === 'gm' && active.status === 'voting') {
+      gmPeekLongRestId = active.id;
+      renderRestUI();
+    }
     return;
   }
 
@@ -334,7 +358,9 @@ function _requestLongRest() {
   };
   // Asking is a vote to rest; a GM asks without resting themselves.
   if (!isGM) longRest.responses = { [state.party.playerId]: { name: getChatAuthorName(), rest: true } };
-  _getLongRestRef().set(longRest).catch(e => alert('Could not ask for a long rest: ' + e.message));
+  _getLongRestRef()
+    .set(longRest)
+    .catch(e => alert('Could not ask for a long rest: ' + e.message));
 }
 
 // One player's answer. A transaction, so an answer to a request that has just
@@ -342,11 +368,13 @@ function _requestLongRest() {
 function _answerLongRest(requestId, wantsRest) {
   const uid = state.party.playerId;
   const name = getChatAuthorName();
-  _getLongRestRef().transaction(longRest => {
-    if (!longRest || longRest.id !== requestId || longRest.status !== 'voting') return;
-    longRest.responses = { ...(longRest.responses ?? {}), [uid]: { name, rest: wantsRest } };
-    return longRest;
-  }).catch(e => alert('Could not send your answer: ' + e.message));
+  _getLongRestRef()
+    .transaction(longRest => {
+      if (!longRest || longRest.id !== requestId || longRest.status !== 'voting') return;
+      longRest.responses = { ...(longRest.responses ?? {}), [uid]: { name, rest: wantsRest } };
+      return longRest;
+    })
+    .catch(e => alert('Could not send your answer: ' + e.message));
 }
 
 // Camp supplies one resting character needs; 0 when the campaign needs none.
@@ -361,24 +389,33 @@ function _decideLongRest(requestId, isAccepted) {
   const longRest = _getActiveLongRest();
   if (!longRest || longRest.id !== requestId || longRest.status !== 'voting' || state.party.role !== 'gm') return;
   gmPeekLongRestId = null;
-  if (!isAccepted) { _finishLongRest(requestId, false); return; }
+  if (!isAccepted) {
+    _finishLongRest(requestId, false);
+    return;
+  }
 
   const memberCount = Object.values(longRest.responses ?? {}).filter(r => r?.rest).length;
   const required = _getCampSuppliesPerCharacter() * memberCount;
-  if (!required) { _finishLongRest(requestId, true); return; }
-  partyRestRef.update({ 'longRest/status': 'supplies', 'longRest/required': required })
+  if (!required) {
+    _finishLongRest(requestId, true);
+    return;
+  }
+  partyRestRef
+    .update({ 'longRest/status': 'supplies', 'longRest/required': required })
     .catch(e => alert('Could not record your decision: ' + e.message));
 }
 
 // Ends a request either way. Accepting also refills the party's short rests.
 function _finishLongRest(requestId, isAccepted) {
-  partyRestRef.transaction(rest => {
-    const longRest = rest?.longRest;
-    if (!longRest || longRest.id !== requestId) return;
-    if (longRest.status !== 'voting' && longRest.status !== 'supplies') return;
-    _closeLongRest(rest, isAccepted);
-    return rest;
-  }).catch(e => alert('Could not record your decision: ' + e.message));
+  partyRestRef
+    .transaction(rest => {
+      const longRest = rest?.longRest;
+      if (!longRest || longRest.id !== requestId) return;
+      if (longRest.status !== 'voting' && longRest.status !== 'supplies') return;
+      _closeLongRest(rest, isAccepted);
+      return rest;
+    })
+    .catch(e => alert('Could not record your decision: ' + e.message));
 }
 
 function _closeLongRest(rest, isAccepted) {
@@ -390,7 +427,10 @@ function _closeLongRest(rest, isAccepted) {
 function _showRestNotice(title, text) {
   restNotice = { title, text };
   clearTimeout(restNoticeTimer);
-  restNoticeTimer = setTimeout(() => { restNotice = null; renderRestUI(); }, REST_NOTICE_MS);
+  restNoticeTimer = setTimeout(() => {
+    restNotice = null;
+    renderRestUI();
+  }, REST_NOTICE_MS);
 }
 
 // ─── LONG REST: CAMP SUPPLIES ───
@@ -402,7 +442,9 @@ function _getPledgeItems(pledge) {
 
 // uids of everyone resting, and of those who have finished pledging.
 function _getSupplyMembers(longRest) {
-  const members = Object.entries(longRest.responses ?? {}).filter(([, r]) => r?.rest).map(([uid]) => uid);
+  const members = Object.entries(longRest.responses ?? {})
+    .filter(([, r]) => r?.rest)
+    .map(([uid]) => uid);
   const done = members.filter(uid => longRest.supplies?.[uid]?.done);
   return { members, done };
 }
@@ -420,8 +462,13 @@ function _getSupplyDraft(key) {
 // The draft as pledge items, clamped to what is actually carried.
 function _getDraftItems(draft) {
   return getOwnFoodStock()
-    .map(row => ({ templateId: row.templateId, name: row.name, value: row.value, spoiled: row.isSpoiled,
-                   count: Math.min(row.units, draft.counts[row.templateId] ?? 0) }))
+    .map(row => ({
+      templateId: row.templateId,
+      name: row.name,
+      value: row.value,
+      spoiled: row.isSpoiled,
+      count: Math.min(row.units, draft.counts[row.templateId] ?? 0),
+    }))
     .filter(i => i.count > 0);
 }
 
@@ -448,16 +495,18 @@ function _pledgeSupplies(requestId) {
     done: true,
   };
   const uid = state.party.playerId;
-  partyRestRef.transaction(rest => {
-    const longRest = rest?.longRest;
-    if (!longRest || longRest.id !== requestId || longRest.status !== 'supplies') return;
-    longRest.supplies = { ...(longRest.supplies ?? {}), [uid]: pledge };
-    const { members, done } = _getSupplyMembers(longRest);
-    if (done.length === members.length && _getPledgedTotal(longRest) >= (Number(longRest.required) || 0)) {
-      _closeLongRest(rest, true);
-    }
-    return rest;
-  }).catch(e => alert('Could not pledge your supplies: ' + e.message));
+  partyRestRef
+    .transaction(rest => {
+      const longRest = rest?.longRest;
+      if (!longRest || longRest.id !== requestId || longRest.status !== 'supplies') return;
+      longRest.supplies = { ...(longRest.supplies ?? {}), [uid]: pledge };
+      const { members, done } = _getSupplyMembers(longRest);
+      if (done.length === members.length && _getPledgedTotal(longRest) >= (Number(longRest.required) || 0)) {
+        _closeLongRest(rest, true);
+      }
+      return rest;
+    })
+    .catch(e => alert('Could not pledge your supplies: ' + e.message));
 }
 
 // The solo long rest: no vote and no GM, so the food picked is simply eaten.
@@ -494,12 +543,16 @@ function _buildSupplyPicker(key) {
     const meta = document.createElement('span');
     meta.className = 'rest-supply-meta';
     meta.textContent = `${row.value} each · ${row.units} carried`;
-    line.append(name, meta, _buildRestStepper(n, {
-      label: 'How many ' + row.name,
-      canDown: n > 0,
-      canUp: n < row.units,
-      onStep: delta => _stepSupplyDraft(key, row.templateId, delta),
-    }));
+    line.append(
+      name,
+      meta,
+      _buildRestStepper(n, {
+        label: 'How many ' + row.name,
+        canDown: n > 0,
+        canUp: n < row.units,
+        onStep: delta => _stepSupplyDraft(key, row.templateId, delta),
+      }),
+    );
     list.appendChild(line);
   });
   return list;
@@ -507,7 +560,9 @@ function _buildSupplyPicker(key) {
 
 function _getSupplyPickerSig(key) {
   const draft = _getSupplyDraft(key);
-  return getOwnFoodStock().map(r => `${r.templateId}:${r.units}:${draft.counts[r.templateId] ?? 0}`).join(',');
+  return getOwnFoodStock()
+    .map(r => `${r.templateId}:${r.units}:${draft.counts[r.templateId] ?? 0}`)
+    .join(',');
 }
 
 // ─── LONG REST: THE PROMPT MODELS ───
@@ -595,7 +650,9 @@ function _hasSpoiledItems(items) {
 // here but not yet pledged, drawn as a lighter run after the pledged part.
 // Spoiled food anywhere in the camp's stock turns the bar the rot colour.
 function _getSuppliesProgress(longRest, pickItems = []) {
-  const pledgedItems = Object.values(longRest.supplies ?? {}).filter(p => p?.done).flatMap(_getPledgeItems);
+  const pledgedItems = Object.values(longRest.supplies ?? {})
+    .filter(p => p?.done)
+    .flatMap(_getPledgeItems);
   return {
     pledged: _getPledgedTotal(longRest),
     pick: _getItemsTotal(pickItems),
@@ -634,13 +691,19 @@ function _getMemberSuppliesModel(longRest) {
   return {
     key: longRest.id,
     title: 'Camp supplies',
-    text: `The Game Master accepted the long rest. The camp needs ${perChar} supplies for each of the ` +
-          `${members.length} resting. Food you give is used up.`,
+    text:
+      `The Game Master accepted the long rest. The camp needs ${perChar} supplies for each of the ` +
+      `${members.length} resting. Food you give is used up.`,
     progress: _getSuppliesProgress(longRest, pickItems),
     sig: _getSupplyPickerSig(longRest.id),
     body: () => [_buildSupplyPicker(longRest.id)],
-    actions: [{ label: mine ? `Give ${mine} supplies` : 'Give nothing', primary: true,
-                onClick: () => _pledgeSupplies(longRest.id) }],
+    actions: [
+      {
+        label: mine ? `Give ${mine} supplies` : 'Give nothing',
+        primary: true,
+        onClick: () => _pledgeSupplies(longRest.id),
+      },
+    ],
   };
 }
 
@@ -650,13 +713,18 @@ function _getGmSuppliesModel(longRest) {
   return {
     key: longRest.id,
     title: 'Camp supplies',
-    text: done.length === members.length && isShort
-      ? 'Everyone has chosen, and the camp is short.'
-      : 'The party is choosing food for the camp.',
+    text:
+      done.length === members.length && isShort
+        ? 'Everyone has chosen, and the camp is short.'
+        : 'The party is choosing food for the camp.',
     progress: _getSuppliesProgress(longRest),
     groups: [
       { label: 'Done', names: done.map(m => _getMemberName(m)), cls: 'resting' },
-      { label: 'Still choosing', names: members.filter(m => !done.includes(m)).map(m => _getMemberName(m)), cls: 'waiting' },
+      {
+        label: 'Still choosing',
+        names: members.filter(m => !done.includes(m)).map(m => _getMemberName(m)),
+        cls: 'waiting',
+      },
     ].filter(g => g.names.length),
     actions: [
       { label: 'Call it off', onClick: () => _finishLongRest(longRest.id, false) },
@@ -669,11 +737,13 @@ function _getGmSuppliesModel(longRest) {
 function _getSoloLongRestModel() {
   const required = _getCampSuppliesPerCharacter();
   const pickItems = _getDraftItems(_getSupplyDraft('solo'));
-  const supplies = required ? {
-    progress: { pledged: 0, pick: _getItemsTotal(pickItems), required, hasSpoiled: _hasSpoiledItems(pickItems) },
-    sig: _getSupplyPickerSig('solo'),
-    body: () => [_buildSupplyPicker('solo')],
-  } : {};
+  const supplies = required
+    ? {
+        progress: { pledged: 0, pick: _getItemsTotal(pickItems), required, hasSpoiled: _hasSpoiledItems(pickItems) },
+        sig: _getSupplyPickerSig('solo'),
+        body: () => [_buildSupplyPicker('solo')],
+      }
+    : {};
   return {
     key: 'solo',
     title: 'Take a long rest?',
@@ -785,7 +855,7 @@ function _buildRestPromptGroup(group) {
 // roster redraws often and must not swap buttons out from under the cursor.
 function _renderRestPrompt() {
   const model = _getRestPromptModel();
-  const signature = model ? JSON.stringify(model, (k, v) => typeof v === 'function' ? undefined : v) : '';
+  const signature = model ? JSON.stringify(model, (k, v) => (typeof v === 'function' ? undefined : v)) : '';
   if (signature === lastRestPromptSignature) return;
   lastRestPromptSignature = signature;
 
@@ -798,15 +868,17 @@ function _renderRestPrompt() {
     ...(model.body ? model.body() : []),
     ...(model.groups ?? []).map(_buildRestPromptGroup),
   );
-  restPromptActsEl.replaceChildren(...model.actions.map(a => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = a.primary ? 'btn-primary' : 'btn-sm';
-    btn.textContent = a.label;
-    btn.disabled = !!a.disabled;
-    btn.addEventListener('click', a.onClick);
-    return btn;
-  }));
+  restPromptActsEl.replaceChildren(
+    ...model.actions.map(a => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = a.primary ? 'btn-primary' : 'btn-sm';
+      btn.textContent = a.label;
+      btn.disabled = !!a.disabled;
+      btn.addEventListener('click', a.onClick);
+      return btn;
+    }),
+  );
 }
 
 // ─── RENDERING ───
@@ -820,8 +892,9 @@ function renderRestUI() {
   longRestBtn.classList.toggle('pending', !!longRest);
   if (!longRest) longRestBtn.title = 'Long rest';
   else if (longRest.status === 'supplies') longRestBtn.title = 'Long rest accepted · gathering camp supplies';
-  else longRestBtn.title = 'Long rest requested · waiting on '
-    + (_getLongRestTally(longRest).waiting.join(', ') || 'the Game Master');
+  else
+    longRestBtn.title =
+      'Long rest requested · waiting on ' + (_getLongRestTally(longRest).waiting.join(', ') || 'the Game Master');
 
   _renderRestPrompt();
 }
@@ -849,6 +922,10 @@ document.addEventListener('pointerdown', e => {
   if (isShortRestTrayOpen() && !restDockEl.contains(e.target)) closeShortRestTray();
 });
 registerEscapeLayer(ESCAPE_TIER.TRAY, isShortRestTrayOpen, closeShortRestTray);
-registerEscapeLayer(ESCAPE_TIER.CARD, () => _getRestPromptEscape() !== null, () => _getRestPromptEscape()());
+registerEscapeLayer(
+  ESCAPE_TIER.CARD,
+  () => _getRestPromptEscape() !== null,
+  () => _getRestPromptEscape()(),
+);
 
 renderRestUI();

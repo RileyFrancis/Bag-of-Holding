@@ -22,12 +22,12 @@ const ROLL_HISTORY_LIMIT = 3;
 // number held still). A fixed duration reads as a delay rather than suspense.
 const ROLL_SPIN_MIN_MS = 1000;
 const ROLL_SPIN_MAX_MS = 3000;
-const ROLL_SETTLE_MS   = 450;
+const ROLL_SETTLE_MS = 450;
 
 // An advantage roll's two extra beats (numbers stand side by side, then the
 // grey-out and slide) come OUT of the tumble, not after it.
 const ROLL_PAIR_HOLD_MS = 450;
-const ROLL_RESOLVE_MS   = 520;
+const ROLL_RESOLVE_MS = 520;
 
 // The tumble gets at least this much even at the bottom of the range.
 const ROLL_SPIN_MIN_FLOOR_MS = 320;
@@ -52,7 +52,7 @@ const TAB_BUBBLE_MAX_CHARS = 120;
 // Press-and-hold wheel: hold time before it opens on its own, and pointer
 // travel (px) that opens it sooner so a decisive flick is not ignored.
 const WHEEL_HOLD_MS = 180;
-const WHEEL_REACH   = 9;
+const WHEEL_REACH = 9;
 
 // px from the origin that counts as having chosen a side.
 const WHEEL_DEADZONE = 26;
@@ -61,7 +61,7 @@ const DOCK_MOD_LIMIT = 30; // largest modifier, either sign, the dice dock takes
 
 // Keyed by the value stored on a roll, so the map is also the set of legal modes.
 const ROLL_MODES = {
-  adv: { label: 'Advantage',    short: 'Adv', glyph: '▲' },
+  adv: { label: 'Advantage', short: 'Adv', glyph: '▲' },
   dis: { label: 'Disadvantage', short: 'Dis', glyph: '▼' },
 };
 
@@ -71,11 +71,11 @@ let rollHistory = [];
 // Matches a flier to its chip, and a chip to the roll its hover detail draws from.
 let rollSeq = 0;
 
-const diceStageEl   = document.getElementById('dice-stage');
+const diceStageEl = document.getElementById('dice-stage');
 const diceHistoryEl = document.getElementById('dice-history');
-const diceBubbleEl  = document.getElementById('dice-tab-bubbles');
-const rollWheelEl   = document.getElementById('roll-wheel');
-const rollDetailEl  = document.getElementById('roll-detail');
+const diceBubbleEl = document.getElementById('dice-tab-bubbles');
+const rollWheelEl = document.getElementById('roll-wheel');
+const rollDetailEl = document.getElementById('roll-detail');
 
 // ─── ROLLING ───
 
@@ -136,7 +136,7 @@ function _getGroupFacesList(groups) {
 // mixed handful) takes the place of `faces`/`count` when given.
 function performRoll({ label, faces = 20, count = 1, pool = null, mod = 0, mode = 'normal', parts = [], kind = '' }) {
   count = Math.max(1, Math.min(20, parseInt(count, 10) || 1));
-  mod   = Math.max(-99, Math.min(99, parseInt(mod, 10) || 0));
+  mod = Math.max(-99, Math.min(99, parseInt(mod, 10) || 0));
   if (!ROLL_MODES[mode]) mode = 'normal';
 
   const groups = pool ? _normalizeDicePool(pool) : [{ faces, count }];
@@ -146,15 +146,17 @@ function performRoll({ label, faces = 20, count = 1, pool = null, mod = 0, mode 
   faces = groups[0].faces;
   count = groups[0].count;
 
-  let dice, dropped = [], keptIndex = 0;
+  let dice,
+    dropped = [],
+    keptIndex = 0;
   if (mode === 'normal') {
     dice = _getRollGroupsDice(groups);
   } else {
     const a = _getRollGroupsDice(groups);
     const b = _getRollGroupsDice(groups);
     const isAKept = mode === 'adv' ? _getPoolTotal(a) >= _getPoolTotal(b) : _getPoolTotal(a) <= _getPoolTotal(b);
-    dice      = isAKept ? a : b;
-    dropped   = isAKept ? b : a;
+    dice = isAKept ? a : b;
+    dropped = isAKept ? b : a;
     // Which side won, in roll order. The flier draws the two in this order so it
     // does not give the answer away by always putting the winner on the left.
     // Local only, not in the chat payload.
@@ -164,15 +166,23 @@ function performRoll({ label, faces = 20, count = 1, pool = null, mod = 0, mode 
   const roll = {
     id: ++rollSeq,
     label: label || _formatRollFormula({ pool: groups, mod: 0 }),
-    faces, count, pool: groups, mod, mode, dice, dropped, keptIndex, parts,
+    faces,
+    count,
+    pool: groups,
+    mod,
+    mode,
+    dice,
+    dropped,
+    keptIndex,
+    parts,
     // What the roll was for, where something is waiting on the answer
     // (initiative). Not in the chat payload.
     kind,
     total: _getPoolTotal(dice) + mod,
   };
 
-  _showOwnRoll(roll);          // the middle of the screen, then the corner
-  _postRollToChat(roll);       // and the table, when there is one
+  _showOwnRoll(roll); // the middle of the screen, then the corner
+  _postRollToChat(roll); // and the table, when there is one
   noteRollForInitiative(roll); // a no-op away from a battle map
   return roll;
 }
@@ -182,17 +192,22 @@ function getRollCritClass(r) {
   const groups = _getRollGroups(r);
   if (groups.length !== 1 || groups[0].faces !== 20 || groups[0].count !== 1) return '';
   if (r.dice[0] === 20) return 'crit';
-  if (r.dice[0] === 1)  return 'fumble';
+  if (r.dice[0] === 1) return 'fumble';
   return '';
 }
 
 // ─── HOW A ROLL READS  ("14 Arcana" — number first, label second) ───
 
+function _getRollModeLabel(r) {
+  return ROLL_MODES[r.mode]?.label ?? '';
+}
+function _getRollModeShortLabel(r) {
+  return ROLL_MODES[r.mode]?.short ?? '';
+}
 
-function _getRollModeLabel(r)  { return ROLL_MODES[r.mode]?.label ?? ''; }
-function _getRollModeShortLabel(r) { return ROLL_MODES[r.mode]?.short ?? ''; }
-
-function _formatSigned(n) { return (n >= 0 ? '+' : '−') + Math.abs(n); }
+function _formatSigned(n) {
+  return (n >= 0 ? '+' : '−') + Math.abs(n);
+}
 
 // " + 3" / " − 2" / "": the trailing half of a formula.
 function _formatModSuffix(mod) {
@@ -201,7 +216,11 @@ function _formatModSuffix(mod) {
 
 // "1d20 + 2d6 + 3": what was asked for, with nothing of the answer in it.
 function _formatRollFormula(r) {
-  return _getRollGroups(r).map(g => g.count + 'd' + g.faces).join(' + ') + _formatModSuffix(r.mod);
+  return (
+    _getRollGroups(r)
+      .map(g => g.count + 'd' + g.faces)
+      .join(' + ') + _formatModSuffix(r.mod)
+  );
 }
 
 // "1d20 (9) + 2d6 (3, 5) + 3": what was on the dice, plus whatever advantage
@@ -210,15 +229,16 @@ function _formatRollBreakdown(r) {
   const dropped = _getRollDiceList(r, 'dropped');
   const dice = _getRollDiceList(r);
   let at = 0;
-  let text = _getRollGroups(r).map(g => {
-    const vals = dice.slice(at, at + g.count);
-    at += g.count;
-    return g.count + 'd' + g.faces + ' (' + vals.join(', ') + ')';
-  }).join(' + ') + _formatModSuffix(r.mod);
+  let text =
+    _getRollGroups(r)
+      .map(g => {
+        const vals = dice.slice(at, at + g.count);
+        at += g.count;
+        return g.count + 'd' + g.faces + ' (' + vals.join(', ') + ')';
+      })
+      .join(' + ') + _formatModSuffix(r.mod);
   if (dropped.length) {
-    text += ' · dropped ' + (dropped.length > 1
-      ? dropped.join(', ') + ' = ' + _getPoolTotal(dropped)
-      : dropped[0]);
+    text += ' · dropped ' + (dropped.length > 1 ? dropped.join(', ') + ' = ' + _getPoolTotal(dropped) : dropped[0]);
   }
   return text;
 }
@@ -227,7 +247,7 @@ function _formatRollBreakdown(r) {
 function formatRollDetailLine(r) {
   const bits = [];
   const crit = getRollCritClass(r);
-  if (crit === 'crit')   bits.push('Natural 20');
+  if (crit === 'crit') bits.push('Natural 20');
   if (crit === 'fumble') bits.push('Natural 1');
   const mode = _getRollModeLabel(r);
   if (mode) bits.push(mode);
@@ -394,9 +414,14 @@ function _spinFlier(flier, totalsEl, nums, roll, isPaired) {
 
   const tick = () => {
     const t = Math.min(1, (performance.now() - start) / spinMs);
-    if (t >= 1) { lock(); return; }
+    if (t >= 1) {
+      lock();
+      return;
+    }
     // Both sides tumble independently: they are two separate dice.
-    nums.forEach(n => { n.textContent = _rollFakeTotal(roll); });
+    nums.forEach(n => {
+      n.textContent = _rollFakeTotal(roll);
+    });
     timer = setTimeout(tick, ROLL_TICK_FAST_MS + (ROLL_TICK_SLOW_MS - ROLL_TICK_FAST_MS) * t * t);
   };
 
@@ -404,12 +429,12 @@ function _spinFlier(flier, totalsEl, nums, roll, isPaired) {
   // the two numbers now stand side by side, undecided, for ROLL_PAIR_HOLD_MS.
   const lock = () => {
     const finals = isPaired ? _getRollPairTotals(roll) : [roll.total];
-    nums.forEach((n, i) => { n.textContent = finals[i]; });
+    nums.forEach((n, i) => {
+      n.textContent = finals[i];
+    });
     flier.classList.remove('spinning');
     flier.classList.add('locked');
-    timer = isPaired
-      ? setTimeout(resolve, ROLL_PAIR_HOLD_MS)
-      : setTimeout(settle, 0);
+    timer = isPaired ? setTimeout(resolve, ROLL_PAIR_HOLD_MS) : setTimeout(settle, 0);
   };
 
   // The loser greys and shrinks where it stands; the winner slides to the middle.
@@ -463,18 +488,14 @@ function _finishFlierNow(flier) {
 }
 
 function _revealRollChip(rollId) {
-  diceHistoryEl
-    ?.querySelector('.roll-chip[data-roll-id="' + rollId + '"]')
-    ?.classList.remove('landing');
+  diceHistoryEl?.querySelector('.roll-chip[data-roll-id="' + rollId + '"]')?.classList.remove('landing');
 }
 
 // Both rectangles read in the same frame, before anything is written.
 function _landRoll(flier, roll) {
-  const chip = diceHistoryEl
-    ? diceHistoryEl.querySelector('.roll-chip[data-roll-id="' + roll.id + '"]')
-    : null;
+  const chip = diceHistoryEl ? diceHistoryEl.querySelector('.roll-chip[data-roll-id="' + roll.id + '"]') : null;
   const from = flier.getBoundingClientRect();
-  const to   = chip ? chip.getBoundingClientRect() : null;
+  const to = chip ? chip.getBoundingClientRect() : null;
 
   const finish = () => {
     flier.remove();
@@ -491,8 +512,8 @@ function _landRoll(flier, roll) {
     return;
   }
 
-  const dx = (to.left + to.width  / 2) - (from.left + from.width  / 2);
-  const dy = (to.top  + to.height / 2) - (from.top  + from.height / 2);
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
   // Scaled by height: the chip is far wider than tall relative to the flier.
   const scale = Math.max(0.08, to.height / from.height);
 
@@ -504,7 +525,11 @@ function _landRoll(flier, roll) {
   // `transitionend` fires per property and not at all in a background tab, so
   // the timeout is the one that counts.
   let isDone = false;
-  const once = () => { if (isDone) return; isDone = true; finish(); };
+  const once = () => {
+    if (isDone) return;
+    isDone = true;
+    finish();
+  };
   flier.addEventListener('transitionend', once, { once: true });
   setTimeout(once, ROLL_FLIGHT_MS + 120);
 }
@@ -519,23 +544,33 @@ function _postRollToChat(r) {
 
   pinChatToNewest(); // saying something is an intent to watch it land
 
-  firebaseDb.ref('parties/' + state.party.code + '/chat').push({
-    uid: getOwnPlayerId(),
-    name: getChatAuthorName(),
-    kind: 'roll',
-    text: _formatRollSentence(r),
-    // Flat and complete: the renderer at the other end works only from this.
-    // `parts` is deliberately not sent; it is for the roller's hover card only.
-    // `pool` only for a mixed handful, so an older client reads `faces`/`count`
-    // (the first group) and still has `text` to fall back on.
-    roll: {
-      label: r.label, total: r.total, mode: r.mode,
-      faces: r.faces, count: r.count, mod: r.mod,
-      ...(r.pool && r.pool.length > 1 ? { pool: r.pool } : {}),
-      dice: r.dice, dropped: r.dropped,
-    },
-    at: firebase.database.ServerValue.TIMESTAMP,
-  }).catch(() => { /* a roll that could not be said is still a roll */ });
+  firebaseDb
+    .ref('parties/' + state.party.code + '/chat')
+    .push({
+      uid: getOwnPlayerId(),
+      name: getChatAuthorName(),
+      kind: 'roll',
+      text: _formatRollSentence(r),
+      // Flat and complete: the renderer at the other end works only from this.
+      // `parts` is deliberately not sent; it is for the roller's hover card only.
+      // `pool` only for a mixed handful, so an older client reads `faces`/`count`
+      // (the first group) and still has `text` to fall back on.
+      roll: {
+        label: r.label,
+        total: r.total,
+        mode: r.mode,
+        faces: r.faces,
+        count: r.count,
+        mod: r.mod,
+        ...(r.pool && r.pool.length > 1 ? { pool: r.pool } : {}),
+        dice: r.dice,
+        dropped: r.dropped,
+      },
+      at: firebase.database.ServerValue.TIMESTAMP,
+    })
+    .catch(() => {
+      /* a roll that could not be said is still a roll */
+    });
 }
 
 // RTDB returns an array when keys are 0…n, an object otherwise, and nothing at
@@ -554,10 +589,10 @@ function buildRollFromMessage(m) {
     total: Number(r.total) || 0,
     faces: Number(r.faces) || 20,
     count: Number(r.count) || 1,
-    mod:   Number(r.mod)   || 0,
-    pool:  r.pool ? _getRollGroups(r) : null,
-    mode:  ROLL_MODES[r.mode] ? r.mode : 'normal',
-    dice:    _getRollDiceList(r),
+    mod: Number(r.mod) || 0,
+    pool: r.pool ? _getRollGroups(r) : null,
+    mode: ROLL_MODES[r.mode] ? r.mode : 'normal',
+    dice: _getRollDiceList(r),
     dropped: _getRollDiceList(r, 'dropped'),
     parts: [],
   };
@@ -614,7 +649,9 @@ function _getRollBubbleFields(roll) {
 // One line of the message, cut at a word near the cap. Newlines fold to spaces:
 // a bubble is a glance, not a transcript.
 function _getTabBubbleText(raw) {
-  const text = String(raw ?? '').replace(/\s+/g, ' ').trim();
+  const text = String(raw ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (text.length <= TAB_BUBBLE_MAX_CHARS) return text;
   const cut = text.slice(0, TAB_BUBBLE_MAX_CHARS);
   const space = cut.lastIndexOf(' ');
@@ -626,8 +663,7 @@ function _getTabBubbleText(raw) {
 // all it is going to.
 function _getTabBubbleDuration(b) {
   const chars = b.text !== undefined ? b.text.length : String(b.total).length + String(b.label).length;
-  return Math.max(TAB_BUBBLE_MIN_MS,
-    Math.min(TAB_BUBBLE_MAX_MS, TAB_BUBBLE_MIN_MS + chars * TAB_BUBBLE_MS_PER_CHAR));
+  return Math.max(TAB_BUBBLE_MIN_MS, Math.min(TAB_BUBBLE_MAX_MS, TAB_BUBBLE_MIN_MS + chars * TAB_BUBBLE_MS_PER_CHAR));
 }
 
 function _popTabBubble(key, fields) {
@@ -641,7 +677,10 @@ function _popTabBubble(key, fields) {
     ...fields,
     ms,
     at: Date.now(), // so a redraw resumes the bubble at its real age
-    timer: setTimeout(() => { tabBubbles.delete(key); renderTabBubbles(); }, ms),
+    timer: setTimeout(() => {
+      tabBubbles.delete(key);
+      renderTabBubbles();
+    }, ms),
   });
   renderTabBubbles();
 }
@@ -687,26 +726,31 @@ function renderTabBubbles() {
     const w = bubble.offsetWidth;
     const clamped = Math.max(6, Math.min(tabRect.left + tabRect.width / 2 - w / 2, window.innerWidth - w - 6));
     bubble.style.left = clamped + 'px';
-    bubble.style.top  = (tabRect.bottom + 8) + 'px';
+    bubble.style.top = tabRect.bottom + 8 + 'px';
     // The tail points at the middle of the tab even when the clamp shifted the
     // bubble sideways.
-    bubble.style.setProperty('--tail-x',
-      Math.max(10, Math.min(tabRect.left + tabRect.width / 2 - clamped, w - 10)) + 'px');
+    bubble.style.setProperty(
+      '--tail-x',
+      Math.max(10, Math.min(tabRect.left + tabRect.width / 2 - clamped, w - 10)) + 'px',
+    );
 
     // Rebuilt on every roster update, so start each animation at the age the
     // bubble has actually reached: a negative delay runs the entrance forward,
     // the fade is delayed by what is left. Otherwise a heartbeat mid-life
     // replays the pop and resets the countdown to leave.
     const age = Date.now() - b.at;
-    bubble.style.animationDelay =
-      (-age) + 'ms, ' + Math.max(0, b.ms - TAB_BUBBLE_FADE_MS - age) + 'ms';
+    bubble.style.animationDelay = -age + 'ms, ' + Math.max(0, b.ms - TAB_BUBBLE_FADE_MS - age) + 'ms';
   });
 }
 
 // The strip scrolls and the window resizes; either moves a tab out from under
 // its bubble.
-window.addEventListener('resize', () => { if (tabBubbles.size) renderTabBubbles(); });
-charTabsEl.addEventListener('scroll', () => { if (tabBubbles.size) renderTabBubbles(); });
+window.addEventListener('resize', () => {
+  if (tabBubbles.size) renderTabBubbles();
+});
+charTabsEl.addEventListener('scroll', () => {
+  if (tabBubbles.size) renderTabBubbles();
+});
 
 // ─── 4 · THE WORKING, ON HOVER ───
 
@@ -733,11 +777,14 @@ function _showRollDetail(chip) {
   const dice = document.createElement('div');
   dice.className = 'roll-detail-group';
   const facesOf = _getGroupFacesList(_getRollGroups(roll));
-  _getRollDiceList(roll).forEach((v, i) => dice.appendChild(
-    _buildRollDetailRow('d' + facesOf[i], '', String(v), _getRollDieRowClass(facesOf[i], v))));
-  _getRollDiceList(roll, 'dropped').forEach((v, i) => dice.appendChild(
-    _buildRollDetailRow('d' + facesOf[i], roll.mode === 'adv' ? 'lower' : 'higher',
-                  String(v), 'dropped')));
+  _getRollDiceList(roll).forEach((v, i) =>
+    dice.appendChild(_buildRollDetailRow('d' + facesOf[i], '', String(v), _getRollDieRowClass(facesOf[i], v))),
+  );
+  _getRollDiceList(roll, 'dropped').forEach((v, i) =>
+    dice.appendChild(
+      _buildRollDetailRow('d' + facesOf[i], roll.mode === 'adv' ? 'lower' : 'higher', String(v), 'dropped'),
+    ),
+  );
   rollDetailEl.appendChild(dice);
 
   // Where the modifier came from. An empty `parts` has no group at all.
@@ -745,8 +792,7 @@ function _showRollDetail(chip) {
   if (parts.length) {
     const box = document.createElement('div');
     box.className = 'roll-detail-group';
-    parts.forEach(p => box.appendChild(
-      _buildRollDetailRow(p.label, p.note ?? '', _formatSigned(p.value))));
+    parts.forEach(p => box.appendChild(_buildRollDetailRow(p.label, p.note ?? '', _formatSigned(p.value))));
     rollDetailEl.appendChild(box);
   }
 
@@ -764,7 +810,7 @@ function _showRollDetail(chip) {
 function _getRollDieRowClass(faces, value) {
   if (faces !== 20) return '';
   if (value === 20) return 'crit';
-  if (value === 1)  return 'fumble';
+  if (value === 1) return 'fumble';
   return '';
 }
 
@@ -794,9 +840,9 @@ function _positionRollDetail(chip) {
   const chipRect = chip.getBoundingClientRect();
   const cardRect = rollDetailEl.getBoundingClientRect(); // measurable now it is shown
   const left = Math.max(8, Math.min(chipRect.left - cardRect.width - 10, window.innerWidth - cardRect.width - 8));
-  const top  = Math.max(8, Math.min(chipRect.bottom - cardRect.height, window.innerHeight - cardRect.height - 8));
+  const top = Math.max(8, Math.min(chipRect.bottom - cardRect.height, window.innerHeight - cardRect.height - 8));
   rollDetailEl.style.left = left + 'px';
-  rollDetailEl.style.top  = top + 'px';
+  rollDetailEl.style.top = top + 'px';
 }
 
 function _hideRollDetail() {
@@ -805,8 +851,11 @@ function _hideRollDetail() {
   rollDetailEl.textContent = '';
 }
 
-registerEscapeLayer(ESCAPE_TIER.POPUP,
-  () => !!rollDetailEl && !rollDetailEl.classList.contains('hidden'), _hideRollDetail);
+registerEscapeLayer(
+  ESCAPE_TIER.POPUP,
+  () => !!rollDetailEl && !rollDetailEl.classList.contains('hidden'),
+  _hideRollDetail,
+);
 
 // Delegated (the chips are rebuilt on every roll). `pointerover`, not
 // `mouseenter`, so moving between two chips swaps the card.
@@ -838,12 +887,21 @@ function beginRollGesture(e, el, spec) {
   if (!spec()) return; // nothing to roll: an unknown key, or a stale target
 
   rollGesture = {
-    spec, el, mode: 'normal', shown: false,
-    x0: e.clientX, y0: e.clientY, pointerId: e.pointerId,
+    spec,
+    el,
+    mode: 'normal',
+    shown: false,
+    x0: e.clientX,
+    y0: e.clientY,
+    pointerId: e.pointerId,
     timer: setTimeout(_openRollWheel, WHEEL_HOLD_MS),
   };
   // Captured so the pointer can leave the button without the gesture ending.
-  try { el.setPointerCapture(e.pointerId); } catch (_) { /* no capture, still works */ }
+  try {
+    el.setPointerCapture(e.pointerId);
+  } catch (_) {
+    /* no capture, still works */
+  }
 }
 
 // Opens on the cursor, nudged only as far as needed to stay on screen; every
@@ -855,15 +913,18 @@ function _openRollWheel() {
 
   // Reach read from the CSS that draws the wheel, the one source of truth.
   const cs = getComputedStyle(rollWheelEl);
-  const reachX = parseFloat(cs.getPropertyValue('--wheel-gap')) +
-                 parseFloat(cs.getPropertyValue('--wheel-w'));
+  const reachX = parseFloat(cs.getPropertyValue('--wheel-gap')) + parseFloat(cs.getPropertyValue('--wheel-w'));
   const reachY = parseFloat(cs.getPropertyValue('--wheel-h')) / 2;
   const pad = 6;
 
-  rollWheelEl.style.setProperty('--wx',
-    Math.max(reachX + pad, Math.min(rollGesture.x0, window.innerWidth - reachX - pad)) + 'px');
-  rollWheelEl.style.setProperty('--wy',
-    Math.max(reachY + pad, Math.min(rollGesture.y0, window.innerHeight - reachY - pad)) + 'px');
+  rollWheelEl.style.setProperty(
+    '--wx',
+    Math.max(reachX + pad, Math.min(rollGesture.x0, window.innerWidth - reachX - pad)) + 'px',
+  );
+  rollWheelEl.style.setProperty(
+    '--wy',
+    Math.max(reachY + pad, Math.min(rollGesture.y0, window.innerHeight - reachY - pad)) + 'px',
+  );
 
   rollWheelEl.classList.remove('hidden');
   _paintRollWheel();
@@ -876,8 +937,7 @@ function _paintRollWheel() {
   });
   rollWheelEl.classList.toggle('picked', mode !== 'normal');
   // Letting go in the middle is a real choice, named as plainly as the others.
-  rollWheelEl.querySelector('.roll-wheel-caption').textContent =
-    ROLL_MODES[mode]?.label ?? 'Straight roll';
+  rollWheelEl.querySelector('.roll-wheel-caption').textContent = ROLL_MODES[mode]?.label ?? 'Straight roll';
 }
 
 // `roll` is false for the ways a gesture ends without one (Escape, cancel, a
@@ -891,7 +951,11 @@ function _finishRollGesture(shouldRoll) {
   clearTimeout(g.timer);
   rollWheelEl.classList.add('hidden');
   rollWheelEl.classList.remove('picked');
-  try { g.el.releasePointerCapture(g.pointerId); } catch (_) { /* never captured */ }
+  try {
+    g.el.releasePointerCapture(g.pointerId);
+  } catch (_) {
+    /* never captured */
+  }
 
   lastPointerRollAt = Date.now();
   // The spec is read now, so a roll uses the modifier the sheet is showing at
@@ -911,13 +975,17 @@ window.addEventListener('pointermove', e => {
   const dy = e.clientY - rollGesture.y0;
   if (!rollGesture.shown && Math.hypot(dx, dy) > WHEEL_REACH) _openRollWheel();
   if (!rollGesture.shown) return;
-  rollGesture.mode = Math.abs(dx) < WHEEL_DEADZONE ? 'normal' : (dx < 0 ? 'dis' : 'adv');
+  rollGesture.mode = Math.abs(dx) < WHEEL_DEADZONE ? 'normal' : dx < 0 ? 'dis' : 'adv';
   _paintRollWheel();
 });
 
-window.addEventListener('pointerup',     () => _finishRollGesture(true));
+window.addEventListener('pointerup', () => _finishRollGesture(true));
 window.addEventListener('pointercancel', () => _finishRollGesture(false));
-registerEscapeLayer(ESCAPE_TIER.GESTURE, () => !!rollGesture, () => _finishRollGesture(false));
+registerEscapeLayer(
+  ESCAPE_TIER.GESTURE,
+  () => !!rollGesture,
+  () => _finishRollGesture(false),
+);
 
 // Rolls straight on a click: the keyboard's way in, and the fallback for a
 // pointer sequence that produced no roll of its own.
@@ -945,7 +1013,10 @@ function getSheetRollSpec(key) {
     if (!s) return null;
     const level = getSkillProficiency(s.id);
     return {
-      label: s.label, faces: 20, count: 1, mod: getSkillModifier(s),
+      label: s.label,
+      faces: 20,
+      count: 1,
+      mod: getSkillModifier(s),
       parts: [
         ability(s.ability),
         level ? { label: level === PROF_EXPERTISE ? 'Expertise' : 'Proficiency', value: pb * level } : null,
@@ -956,11 +1027,11 @@ function getSheetRollSpec(key) {
     const a = ABILITIES.find(x => x.id === id);
     if (!a) return null;
     return {
-      label: a.label + ' Save', faces: 20, count: 1, mod: getSaveModifier(id),
-      parts: [
-        ability(id),
-        hasSaveProficiency(id) ? { label: 'Proficiency', value: pb } : null,
-      ].filter(Boolean),
+      label: a.label + ' Save',
+      faces: 20,
+      count: 1,
+      mod: getSaveModifier(id),
+      parts: [ability(id), hasSaveProficiency(id) ? { label: 'Proficiency', value: pb } : null].filter(Boolean),
     };
   }
   if (kind === 'ability') {
@@ -970,7 +1041,14 @@ function getSheetRollSpec(key) {
   }
   if (kind === 'initiative') {
     // On a battle map this is also what puts the character into the turn order.
-    return { label: 'Initiative', faces: 20, count: 1, mod: getInitiativeBonus(), parts: [ability('dex')], kind: 'initiative' };
+    return {
+      label: 'Initiative',
+      faces: 20,
+      count: 1,
+      mod: getInitiativeBonus(),
+      parts: [ability('dex')],
+      kind: 'initiative',
+    };
   }
   return null;
 }
@@ -998,12 +1076,12 @@ sheetRollEl.addEventListener('click', e => {
 // the one held-press target here, so a whole handful can be rolled with
 // advantage. The handful is session-only and emptied by the roll that uses it.
 
-const diceDockEl      = document.getElementById('dice-dock');
-const diceDockBtn     = document.getElementById('dice-dock-btn');
-const diceDockPanel   = document.getElementById('dice-dock-panel');
-const diceDockFaces   = document.getElementById('dice-dock-faces');
+const diceDockEl = document.getElementById('dice-dock');
+const diceDockBtn = document.getElementById('dice-dock-btn');
+const diceDockPanel = document.getElementById('dice-dock-panel');
+const diceDockFaces = document.getElementById('dice-dock-faces');
 const diceDockRollBtn = document.getElementById('dice-dock-roll');
-const diceDockModEl   = document.getElementById('dice-dock-mod-input');
+const diceDockModEl = document.getElementById('dice-dock-mod-input');
 
 // faces → how many of that die are in the handful.
 const dockPool = new Map();
@@ -1024,7 +1102,8 @@ function _getDockRollSpec() {
   return {
     // No label but the formula: a bare handful of dice is not about anything.
     label: _formatRollFormula({ pool, mod }),
-    pool, mod,
+    pool,
+    mod,
     parts: mod ? [{ label: 'Modifier', value: mod }] : [],
     onRoll: _clearDock,
   };

@@ -8,6 +8,7 @@ Cloudflare Pages.
 
     python3 tools/serve.py [port]      # default 8787, serves the project root
 """
+
 import http.server
 import os
 import sys

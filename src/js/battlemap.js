@@ -37,7 +37,7 @@ const MAP_GRID_MIN_SIZE = 8;
 const MAP_GRID_MAX_SIZE = 600;
 
 const TAU = Math.PI * 2;
-const VISION_SWEEP = 180;    // rays in the uniform fan
+const VISION_SWEEP = 180; // rays in the uniform fan
 const VISION_NUDGE = 0.0006; // radians either side of a corner
 
 // Read out of CSS and cached. Baked into canvas fills and inline `--hc`, so a
@@ -73,7 +73,7 @@ function getGridManhattanFeet(map, x0, y0, x1, y1, sizeCells) {
 // What is shown and spent is always the snapped figure.
 function getGridManhattanFeetRaw(map, x0, y0, x1, y1) {
   const cell = getMapCellSize(map);
-  return (Math.abs(x1 - x0) + Math.abs(y1 - y0)) / cell * MAP_FEET_PER_CELL;
+  return ((Math.abs(x1 - x0) + Math.abs(y1 - y0)) / cell) * MAP_FEET_PER_CELL;
 }
 
 // Rounds a grid figure to two places. Not to whole pixels: that drifts up to
@@ -138,7 +138,7 @@ function getMapMasks(map) {
 
 // A token's radius in image pixels. Tokens are circular.
 function getTokenRadius(map, token) {
-  return (token.size ?? 1) * getMapCellSize(map) / 2;
+  return ((token.size ?? 1) * getMapCellSize(map)) / 2;
 }
 
 // The colour for a hostility key, from the `--hostility-*` token (cached).
@@ -146,30 +146,41 @@ function getHostilityColor(h) {
   const key = HOSTILITY[h] ? h : 'neutral';
   if (hostilityColorCache[key]) return hostilityColorCache[key];
   const fromCss = getComputedStyle(document.documentElement)
-    .getPropertyValue('--hostility-' + key).trim();
+    .getPropertyValue('--hostility-' + key)
+    .trim();
   const color = fromCss || HOSTILITY[key].color;
   hostilityColorCache[key] = color;
   return color;
 }
 
 // Forgets the cached hostility colours; call on a palette change.
-function clearHostilityColorCache() { hostilityColorCache = {}; }
+function clearHostilityColorCache() {
+  hostilityColorCache = {};
+}
 
 // A fresh map id.
-function createMapId()   { return 'map_'  + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+function createMapId() {
+  return 'map_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+}
 
 // A fresh piece id with prefix `p`. It leads with Date.now() (see getPieceTime()).
-function createPieceId(p) { return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+function createPieceId(p) {
+  return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+}
 
 // ─── FIREBASE ───────────────────────────────────────────────────────────────
 
 function _getBattlemapPath(rest) {
   return `parties/${state.party.code}/battlemap` + (rest ? '/' + rest : '');
 }
-function _getBattlemapRef(rest) { return firebaseDb.ref(_getBattlemapPath(rest)); }
+function _getBattlemapRef(rest) {
+  return firebaseDb.ref(_getBattlemapPath(rest));
+}
 
 // The Firebase ref of one map, or of `rest` beneath it.
-function getMapRef(mapId, rest) { return _getBattlemapRef('maps/' + mapId + (rest ? '/' + rest : '')); }
+function getMapRef(mapId, rest) {
+  return _getBattlemapRef('maps/' + mapId + (rest ? '/' + rest : ''));
+}
 
 // Starts mirroring the party's battlemap node into `state.battlemap`.
 function subscribeToBattlemap(code) {
@@ -187,7 +198,10 @@ function subscribeToBattlemap(code) {
 
 // Stops mirroring and empties `state.battlemap`.
 function unsubscribeFromBattlemap() {
-  if (partyBattlemapRef) { partyBattlemapRef.off(); partyBattlemapRef = null; }
+  if (partyBattlemapRef) {
+    partyBattlemapRef.off();
+    partyBattlemapRef = null;
+  }
   state.battlemap = { activeId: null, maps: {} };
   state.mapLibraryOpenId = null;
   _onBattlemapChanged();
@@ -195,7 +209,7 @@ function unsubscribeFromBattlemap() {
 
 // Everything that has to notice a map changing, in one place.
 function _onBattlemapChanged() {
-  syncLeftPanel();      // a first map makes the GM's Maps tab appear
+  syncLeftPanel(); // a first map makes the GM's Maps tab appear
   syncMapButton();
   onBattlemapDataChanged(); // redraws, or closes a map that went away
   // Runs even off the map view: the turn border must reach a reader on their sheet.
@@ -205,15 +219,21 @@ function _onBattlemapChanged() {
 // ─── WHO SEES WHAT ──────────────────────────────────────────────────────────
 
 // Whether this reader is the GM of an active party.
-function isMapGM() { return state.party.active && state.party.role === 'gm'; }
+function isMapGM() {
+  return state.party.active && state.party.role === 'gm';
+}
 
 // The GM alone edits the terrain, the grid and the fog; adding a creature is
 // everyone's (canAddCreature()).
-function canEditMap() { return isMapGM(); }
+function canEditMap() {
+  return isMapGM();
+}
 
 // A creature is anybody's: deliberately NOT gated by isReadOnly(), which guards
 // a *character*.
-function canAddCreature() { return state.party.active && isSignedIn(); }
+function canAddCreature() {
+  return state.party.active && isSignedIn();
+}
 
 // Every map in the library, in the GM's order.
 function getAllMaps() {
@@ -223,10 +243,14 @@ function getAllMaps() {
 }
 
 // The map with this id, or null.
-function getMapById(id) { return id ? (state.battlemap?.maps ?? {})[id] ?? null : null; }
+function getMapById(id) {
+  return id ? ((state.battlemap?.maps ?? {})[id] ?? null) : null;
+}
 
 // The id of the map the party is on, or null.
-function getActiveMapId() { return state.battlemap?.activeId ?? null; }
+function getActiveMapId() {
+  return state.battlemap?.activeId ?? null;
+}
 
 // The map the party is on, as this reader may see it: a GM always, a player
 // only once it is revealed.
@@ -277,7 +301,7 @@ function addToken(mapId, token) {
   const id = createPieceId('tok');
   // A marker belongs to whoever placed it, but the GM may hand one straight to
   // a player, so `token.ownerUid` is honoured only for the GM.
-  const ownerUid = (isMapGM() && token.ownerUid) ? token.ownerUid : (getOwnPlayerId() ?? '');
+  const ownerUid = isMapGM() && token.ownerUid ? token.ownerUid : (getOwnPlayerId() ?? '');
   getMapRef(mapId, 'tokens/' + id).set({ ...token, id, ownerUid });
   return id;
 }
@@ -362,10 +386,12 @@ function clearMapPieces(mapId, kind, label) {
 // Ray against an axis-aligned rectangle (slab method). Distance to the near
 // face in image pixels (the direction is a unit vector), or null for a miss.
 function _getRayRectHit(ox, oy, dx, dy, r) {
-  let tmin = -Infinity, tmax = Infinity;
+  let tmin = -Infinity,
+    tmax = Infinity;
   const slab = (o, d, lo, hi) => {
     if (Math.abs(d) < 1e-9) return o >= lo && o <= hi;
-    const t1 = (lo - o) / d, t2 = (hi - o) / d;
+    const t1 = (lo - o) / d,
+      t2 = (hi - o) / d;
     tmin = Math.max(tmin, Math.min(t1, t2));
     tmax = Math.min(tmax, Math.max(t1, t2));
     return true;
@@ -377,13 +403,15 @@ function _getRayRectHit(ox, oy, dx, dy, r) {
 }
 
 function _getRayCircleHit(ox, oy, dx, dy, c) {
-  const fx = ox - c.x, fy = oy - c.y;
+  const fx = ox - c.x,
+    fy = oy - c.y;
   const b = 2 * (fx * dx + fy * dy);
   const cc = fx * fx + fy * fy - c.r * c.r;
   const disc = b * b - 4 * cc;
   if (disc < 0) return null;
   const s = Math.sqrt(disc);
-  const t1 = (-b - s) / 2, t2 = (-b + s) / 2;
+  const t1 = (-b - s) / 2,
+    t2 = (-b + s) / 2;
   if (t1 > 0) return t1;
   if (t2 > 0) return t2;
   return null;
@@ -393,8 +421,9 @@ function _getRayCircleHit(ox, oy, dx, dy, c) {
 function _isPointInPolygon(x, y, points) {
   let isInside = false;
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [xi, yi] = points[i], [xj, yj] = points[j];
-    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) isInside = !isInside;
+    const [xi, yi] = points[i],
+      [xj, yj] = points[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) isInside = !isInside;
   }
   return isInside;
 }
@@ -402,7 +431,8 @@ function _isPointInPolygon(x, y, points) {
 // Whether a point lies inside a shape (wall, mask or elevation zone).
 function isPointInWall(x, y, w) {
   if (w.kind === 'circle') {
-    const dx = x - w.x, dy = y - w.y;
+    const dx = x - w.x,
+      dy = y - w.y;
     return dx * dx + dy * dy <= (w.r ?? 0) * (w.r ?? 0);
   }
   if (w.kind === 'poly') return _isPointInPolygon(x, y, w.points || []);
@@ -423,35 +453,45 @@ function _getVisionAngles(ox, oy, walls, bounds, extraShapes) {
   const angles = [];
   const push = a => angles.push(_normalizeAngle(a));
 
-  for (let i = 0; i < VISION_SWEEP; i++) push(i * TAU / VISION_SWEEP);
+  for (let i = 0; i < VISION_SWEEP; i++) push((i * TAU) / VISION_SWEEP);
 
   const aim = (px, py) => {
     const a = Math.atan2(py - oy, px - ox);
-    push(a - VISION_NUDGE); push(a); push(a + VISION_NUDGE);
+    push(a - VISION_NUDGE);
+    push(a);
+    push(a + VISION_NUDGE);
   };
 
   const aimShape = w => {
     if (w.kind === 'circle') {
       // The two tangents, where the shadow's edge is.
-      const dx = w.x - ox, dy = w.y - oy;
+      const dx = w.x - ox,
+        dy = w.y - oy;
       const dist = Math.hypot(dx, dy);
       if (dist <= (w.r ?? 0) || !dist) return;
       const base = Math.atan2(dy, dx);
       const spread = Math.asin(Math.min(1, (w.r ?? 0) / dist));
-      push(base - spread - VISION_NUDGE); push(base - spread + VISION_NUDGE);
-      push(base + spread - VISION_NUDGE); push(base + spread + VISION_NUDGE);
+      push(base - spread - VISION_NUDGE);
+      push(base - spread + VISION_NUDGE);
+      push(base + spread - VISION_NUDGE);
+      push(base + spread + VISION_NUDGE);
     } else if (w.kind === 'poly') {
       (w.points || []).forEach(([px, py]) => aim(px, py));
     } else {
-      aim(w.x, w.y); aim(w.x + w.w, w.y); aim(w.x, w.y + w.h); aim(w.x + w.w, w.y + w.h);
+      aim(w.x, w.y);
+      aim(w.x + w.w, w.y);
+      aim(w.x, w.y + w.h);
+      aim(w.x + w.w, w.y + w.h);
     }
   };
 
   walls.forEach(aimShape);
   (extraShapes ?? []).forEach(aimShape);
   // The map's own corners, so the fan reaches them cleanly.
-  aim(bounds.x, bounds.y); aim(bounds.x + bounds.w, bounds.y);
-  aim(bounds.x, bounds.y + bounds.h); aim(bounds.x + bounds.w, bounds.y + bounds.h);
+  aim(bounds.x, bounds.y);
+  aim(bounds.x + bounds.w, bounds.y);
+  aim(bounds.x, bounds.y + bounds.h);
+  aim(bounds.x + bounds.w, bounds.y + bounds.h);
 
   angles.sort((a, b) => a - b);
 
@@ -471,7 +511,8 @@ function computeVisionPolygon(ox, oy, walls, bounds, elev) {
   const higherZones = elev ? elev.zones.filter(z => getElevZoneHeight(z) > elev.sourceHeight) : [];
 
   return _getVisionAngles(ox, oy, liveWalls, bounds, elev ? elev.zones : null).map(a => {
-    const dx = Math.cos(a), dy = Math.sin(a);
+    const dx = Math.cos(a),
+      dy = Math.sin(a);
     let t = reach;
     for (const w of liveWalls) {
       const hit = _getRayShapeHit(ox, oy, dx, dy, w);
@@ -533,16 +574,18 @@ function getElevationViewFor(map, ox, oy) {
 // f(d) above: tiles visible past a rise of `hFeet` from `dFeet` back.
 function _getElevationVisibleTiles(dFeet, hFeet) {
   if (hFeet <= 0) return Infinity;
-  return Math.max(0, Math.floor(2 * dFeet / hFeet));
+  return Math.max(0, Math.floor((2 * dFeet) / hFeet));
 }
 
 // Both roots of a ray/shape intersection ({ enter, exit }): how far the ray
 // travels inside the shape, needed to find where a low source's ground ends.
 function _getRayRectSpan(ox, oy, dx, dy, r) {
-  let tmin = -Infinity, tmax = Infinity;
+  let tmin = -Infinity,
+    tmax = Infinity;
   const slab = (o, d, lo, hi) => {
     if (Math.abs(d) < 1e-9) return o >= lo && o <= hi;
-    const t1 = (lo - o) / d, t2 = (hi - o) / d;
+    const t1 = (lo - o) / d,
+      t2 = (hi - o) / d;
     tmin = Math.max(tmin, Math.min(t1, t2));
     tmax = Math.min(tmax, Math.max(t1, t2));
     return true;
@@ -553,7 +596,8 @@ function _getRayRectSpan(ox, oy, dx, dy, r) {
   return { enter: tmin, exit: tmax };
 }
 function _getRayCircleSpan(ox, oy, dx, dy, c) {
-  const fx = ox - c.x, fy = oy - c.y;
+  const fx = ox - c.x,
+    fy = oy - c.y;
   const b = 2 * (fx * dx + fy * dy);
   const cc = fx * fx + fy * fy - c.r * c.r;
   const disc = b * b - 4 * cc;
@@ -565,7 +609,8 @@ function _getRayCircleSpan(ox, oy, dx, dy, c) {
 // A ray (t unrestricted in sign) against segment (x1,y1)-(x2,y2). Returns t, or
 // null if they never cross or run parallel.
 function _getRaySegmentHit(ox, oy, dx, dy, x1, y1, x2, y2) {
-  const ex = x2 - x1, ey = y2 - y1;
+  const ex = x2 - x1,
+    ey = y2 - y1;
   const denom = dx * ey - dy * ex;
   if (Math.abs(denom) < 1e-9) return null;
   const t = ((x1 - ox) * ey - (y1 - oy) * ex) / denom;
@@ -578,7 +623,8 @@ function _getRaySegmentHit(ox, oy, dx, dy, x1, y1, x2, y2) {
 function _getRayPolygonHit(ox, oy, dx, dy, points) {
   let best = null;
   for (let i = 0; i < points.length; i++) {
-    const [x1, y1] = points[i], [x2, y2] = points[(i + 1) % points.length];
+    const [x1, y1] = points[i],
+      [x2, y2] = points[(i + 1) % points.length];
     const t = _getRaySegmentHit(ox, oy, dx, dy, x1, y1, x2, y2);
     if (t !== null && t > 1e-6 && (best === null || t < best)) best = t;
   }
@@ -588,9 +634,11 @@ function _getRayPolygonHit(ox, oy, dx, dy, points) {
 // Smallest and largest crossing across every edge. Exact for a convex trace; for
 // a concave one it can miss an inner lobe, accepted since the shape is freehand.
 function _getRayPolygonSpan(ox, oy, dx, dy, points) {
-  let enter = null, exit = null;
+  let enter = null,
+    exit = null;
   for (let i = 0; i < points.length; i++) {
-    const [x1, y1] = points[i], [x2, y2] = points[(i + 1) % points.length];
+    const [x1, y1] = points[i],
+      [x2, y2] = points[(i + 1) % points.length];
     const t = _getRaySegmentHit(ox, oy, dx, dy, x1, y1, x2, y2);
     if (t === null) continue;
     if (enter === null || t < enter) enter = t;

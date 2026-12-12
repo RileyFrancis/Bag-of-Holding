@@ -23,8 +23,12 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
-#character-tabs:empty { display: none; }
-#character-tabs::-webkit-scrollbar { display: none; }
+#character-tabs:empty {
+  display: none;
+}
+#character-tabs::-webkit-scrollbar {
+  display: none;
+}
 
 .char-tab {
   display: flex;
@@ -39,15 +43,23 @@
   border-radius: 6px;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
 }
-.char-tab:hover:not(.active) { color: var(--text); }
+.char-tab:hover:not(.active) {
+  color: var(--text);
+}
 .char-tab.active {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--surface);
 }
-.char-tab-caret { font-size: 8px; opacity: 0.7; }
+.char-tab-caret {
+  font-size: 8px;
+  opacity: 0.7;
+}
 
 #char-tab-menu {
   position: fixed;
@@ -55,7 +67,9 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   border-radius: 3px;
-  box-shadow: var(--shadow-deep), inset 0 0 0 1px var(--emboss-hi);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 0 0 1px var(--emboss-hi);
   display: flex;
   flex-direction: column;
   min-width: 150px;
@@ -66,14 +80,20 @@
   text-align: left;
   border-radius: 2px;
   font-size: 12px;
-  transition: background 0.1s, color 0.1s;
+  transition:
+    background 0.1s,
+    color 0.1s;
 }
 .char-view-btn:hover {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
 }
-.char-view-btn.active { color: var(--accent); }
-.char-view-btn.active::after { content: ' ✓'; }
+.char-view-btn.active {
+  color: var(--accent);
+}
+.char-view-btn.active::after {
+  content: ' ✓';
+}
 
 /* ─── CHARACTER SHEET ────────────────────────────────────── */
 /* One switch drives the swap: the sheet and the inventory never both show. */
@@ -81,7 +101,9 @@
 /* Page one of the 2024 sheet. Every section on it is a widget the reader can
    drag into a different slot — see sheet-layout.css for where they sit; this
    file is what is drawn inside them. */
-#character-sheet { display: none; }
+#character-sheet {
+  display: none;
+}
 #inventory-panel.sheet-view #character-sheet {
   display: block;
   flex: 1;
@@ -101,17 +123,25 @@
 #inventory-panel.sheet-view #grid-scroll,
 #inventory-panel.sheet-view #stash-section,
 #inventory-panel.sheet-view #container-tabs,
-#inventory-panel.sheet-view #spell-sheet { display: none; }
+#inventory-panel.sheet-view #spell-sheet {
+  display: none;
+}
 
 /* `auto` on the sides keeps it centred; the block margin comes from
    `.paper-sheet`, whose torn edge needs the room. */
-.sheet-scroll { max-width: 1100px; margin: 62px auto; padding: 20px 22px 40px; }
+.sheet-scroll {
+  max-width: 1100px;
+  margin: 62px auto;
+  padding: 20px 22px 40px;
+}
 
 /* ── Header ── */
 /* The rule and the gold line it used to carry moved to `.widget-title` in
    sheet-layout.css: the identity block is one section among several now, and
    every one of them heads itself the same way. */
-.sheet-head { position: relative; }
+.sheet-head {
+  position: relative;
+}
 
 .sheet-name-input {
   width: 100%;
@@ -125,7 +155,9 @@
   border: none;
   border-bottom: 1px dashed transparent;
 }
-.sheet-name-input:hover:not(:disabled) { border-bottom-color: var(--border2); }
+.sheet-name-input:hover:not(:disabled) {
+  border-bottom-color: var(--border2);
+}
 .sheet-name-input:focus {
   outline: none;
   border-bottom-color: var(--accent);
@@ -149,7 +181,11 @@
   margin-bottom: 14px;
 }
 
-.identity-fact { display: flex; flex-direction: column; gap: 2px; }
+.identity-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 .identity-key {
   font-size: 9px;
@@ -166,7 +202,9 @@
 }
 /* An unset fact keeps its place with an em dash — a column that vanished would
    shuffle the rest along and leave the reader working out which one went. */
-.identity-val.empty { color: var(--text-dim); }
+.identity-val.empty {
+  color: var(--text-dim);
+}
 
 /* ── The XP bar ──────────────────────────────────────────────────────────────
    The last fact in the identity row, so it sits right after Level. It takes
@@ -184,7 +222,10 @@
   border: none;
   cursor: pointer;
 }
-.xp-bar-fact:disabled { cursor: default; opacity: 1; }
+.xp-bar-fact:disabled {
+  cursor: default;
+  opacity: 1;
+}
 
 .xp-bar {
   position: relative;
@@ -198,8 +239,13 @@
   border: 1px solid var(--border);
   border-radius: 9px;
 }
-.xp-bar-fact:not(:disabled):hover .xp-bar { border-color: var(--accent-soft); }
-.xp-bar-fact:focus-visible .xp-bar { outline: 2px solid var(--accent); outline-offset: 1px; }
+.xp-bar-fact:not(:disabled):hover .xp-bar {
+  border-color: var(--accent-soft);
+}
+.xp-bar-fact:focus-visible .xp-bar {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 
 .xp-bar-fill {
   position: absolute;
@@ -208,7 +254,9 @@
   transition: width 0.25s ease;
 }
 /* Enough XP banked for the next level. */
-.xp-bar-fact.ready .xp-bar-fill { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.xp-bar-fact.ready .xp-bar-fill {
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+}
 
 .xp-bar-num {
   position: relative; /* above the fill */
@@ -217,8 +265,12 @@
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
-.xp-bar-num:last-child { color: var(--text-dim); }
-.xp-bar-fact.ready .xp-bar-num:last-child { color: var(--text); }
+.xp-bar-num:last-child {
+  color: var(--text-dim);
+}
+.xp-bar-fact.ready .xp-bar-num:last-child {
+  color: var(--text);
+}
 
 /* ── The XP modal ── */
 .xp-current-input {
@@ -227,11 +279,21 @@
   font-weight: 700;
   text-align: center;
 }
-.xp-delta-btns { display: flex; gap: 8px; }
-.xp-delta-btns button { flex: 1; }
+.xp-delta-btns {
+  display: flex;
+  gap: 8px;
+}
+.xp-delta-btns button {
+  flex: 1;
+}
 
 /* ── Shared field chrome ── */
-.sheet-field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 10px;
+}
 .sheet-field > span {
   font-size: 9px;
   font-weight: 700;
@@ -241,8 +303,12 @@
 }
 .sheet-field input,
 .sheet-field select,
-.sheet-field textarea { width: 100%; }
-.sheet-field.narrow { max-width: 90px; }
+.sheet-field textarea {
+  width: 100%;
+}
+.sheet-field.narrow {
+  max-width: 90px;
+}
 
 .sheet-h {
   margin: 20px 0 10px;
@@ -351,10 +417,17 @@
   background: transparent;
   border: none;
 }
-.ability-score:focus { outline: none; color: var(--accent); }
+.ability-score:focus {
+  outline: none;
+  color: var(--accent);
+}
 
 /* ── Proficiency rows (saves + skills) ── */
-.prof-list { display: flex; flex-direction: column; gap: 1px; }
+.prof-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
 .prof-row {
   display: flex;
   align-items: center;
@@ -362,7 +435,9 @@
   padding: 3px 6px;
   border-radius: 3px;
 }
-.prof-row:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.prof-row:hover {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
 
 .prof-dot {
   flex-shrink: 0;
@@ -373,25 +448,46 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
-.prof-dot:hover:not(:disabled) { border-color: var(--accent); }
-.prof-dot[data-level="1"] { background: var(--accent); border-color: var(--accent); }
-/* Expertise reads as a ring around a filled dot — more than proficient, and
-   distinguishable without relying on colour alone. */
-.prof-dot[data-level="2"] {
+.prof-dot:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.prof-dot[data-level='1'] {
   background: var(--accent);
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
 }
-.prof-dot:disabled { cursor: default; opacity: 0.5; }
+/* Expertise reads as a ring around a filled dot — more than proficient, and
+   distinguishable without relying on colour alone. */
+.prof-dot[data-level='2'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 3.5px var(--accent);
+}
+.prof-dot:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
 
 /* The save belongs to the ability itself, where each skill below is its own
    thing — bolded, and ruled off from them. */
-.save-row { border-bottom: 1px solid var(--border); margin-bottom: 2px; padding-bottom: 4px; }
+.save-row {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+  padding-bottom: 4px;
+}
 .save-row .prof-name,
-.save-row .prof-value { font-weight: 700; }
-.save-row .prof-name { letter-spacing: 0.02em; }
+.save-row .prof-value {
+  font-weight: 700;
+}
+.save-row .prof-name {
+  letter-spacing: 0.02em;
+}
 
 /* The name and the modifier are one button — the thing you roll — sitting
    beside the dot, which is the thing you change. Two controls rather than one,
@@ -406,9 +502,16 @@
   background: none;
   text-align: left;
 }
-.prof-roll:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.prof-roll:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
 
-.prof-name { flex: 1; font-size: 12px; }
+.prof-name {
+  flex: 1;
+  font-size: 12px;
+}
 .prof-value {
   min-width: 26px;
   padding: 1px 5px;
@@ -420,24 +523,39 @@
      shift by two pixels the moment the cursor crosses it. */
   border: 1px solid transparent;
   border-radius: 3px;
-  transition: background 0.12s, border-color 0.12s, transform 0.08s;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    transform 0.08s;
 }
 /* The modifier is what a d20 is added to, so the modifier is what lights up. */
 .prof-roll:hover .prof-value {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
-.prof-roll:active .prof-value { transform: translateY(1px); }
+.prof-roll:active .prof-value {
+  transform: translateY(1px);
+}
 
 /* The big modifier is the ability *check* — same gesture, one level up. An
    inset shadow rather than a border, so lighting it cannot resize it. */
-.ability-mod { transition: background 0.12s, box-shadow 0.12s, transform 0.08s; }
+.ability-mod {
+  transition:
+    background 0.12s,
+    box-shadow 0.12s,
+    transform 0.08s;
+}
 .ability-mod:hover {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
 }
-.ability-mod:active { transform: translateY(1px); }
-.ability-mod:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.ability-mod:active {
+  transform: translateY(1px);
+}
+.ability-mod:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* ── Stat tiles ── */
 .stat-grid {
@@ -481,29 +599,57 @@
   background: transparent;
   border: none;
 }
-.stat-tile input:focus, .stat-tile select:focus { outline: none; color: var(--accent); }
-.stat-tile select { font-size: 12px; }
+.stat-tile input:focus,
+.stat-tile select:focus {
+  outline: none;
+  color: var(--accent);
+}
+.stat-tile select {
+  font-size: 12px;
+}
 /* A derived tile that is *also* a roll — initiative, today. It keeps the dashed
    edge that says the number is worked out, and gains the hover the sheet's
    other roll targets have. */
-.stat-tile.roll-tile { transition: background 0.12s, border-color 0.12s, transform 0.08s; }
+.stat-tile.roll-tile {
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    transform 0.08s;
+}
 .stat-tile.roll-tile:hover {
   background: color-mix(in srgb, var(--accent) 18%, var(--panel));
   border-color: var(--accent);
 }
-.stat-tile.roll-tile:active { transform: translateY(1px); }
-.stat-tile.roll-tile:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.stat-tile.roll-tile:active {
+  transform: translateY(1px);
+}
+.stat-tile.roll-tile:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* A worked-out number is not a box you can type in, and should not look like one. */
 .stat-tile.derived {
   background: color-mix(in srgb, var(--accent) 8%, var(--panel));
   border-style: dashed;
 }
-.stat-tile.derived strong { font-size: 16px; color: var(--accent); }
+.stat-tile.derived strong {
+  font-size: 16px;
+  color: var(--accent);
+}
 
 /* ── Death saves ── */
-.death-row { display: flex; gap: 16px; margin: 12px 0; flex-wrap: wrap; }
-.death-block { display: flex; flex-direction: column; gap: 5px; }
+.death-row {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.death-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
 .death-label {
   font-size: 8px;
   font-weight: 700;
@@ -511,7 +657,10 @@
   text-transform: uppercase;
   color: var(--text-dim);
 }
-.death-pips { display: flex; gap: 5px; }
+.death-pips {
+  display: flex;
+  gap: 5px;
+}
 .death-pip {
   width: 14px;
   height: 14px;
@@ -520,12 +669,25 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
-.death-pip:hover:not(:disabled) { border-color: var(--accent); }
-.death-pip.filled { background: var(--enc-ok); border-color: var(--enc-ok); }
-.death-pips.fail .death-pip.filled { background: var(--danger); border-color: var(--danger); }
-.death-pip:disabled { cursor: default; opacity: 0.5; }
+.death-pip:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.death-pip.filled {
+  background: var(--enc-ok);
+  border-color: var(--enc-ok);
+}
+.death-pips.fail .death-pip.filled {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.death-pip:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
 
 /* ── Checkboxes ── */
 .sheet-check {
@@ -536,10 +698,23 @@
   font-size: 12px;
   cursor: pointer;
 }
-.sheet-check input { width: 14px; height: 14px; cursor: pointer; }
-.sheet-check.inline { margin: 0; font-size: 11px; }
+.sheet-check input {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.sheet-check.inline {
+  margin: 0;
+  font-size: 11px;
+}
 
-.armor-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.armor-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
 .armor-label {
   font-size: 9px;
   font-weight: 700;
@@ -551,7 +726,10 @@
 /* Someone else's sheet: readable, obviously not yours to change. */
 #character-sheet.sheet-readonly input,
 #character-sheet.sheet-readonly select,
-#character-sheet.sheet-readonly textarea { opacity: 0.75; cursor: default; }
+#character-sheet.sheet-readonly textarea {
+  opacity: 0.75;
+  cursor: default;
+}
 
 #viewing-banner {
   display: flex;
@@ -565,7 +743,9 @@
   font-weight: 600;
 }
 
-#viewing-banner-text { flex: 1; }
+#viewing-banner-text {
+  flex: 1;
+}
 
 #gm-placeholder {
   position: absolute;
@@ -592,7 +772,6 @@
   opacity: 0.35;
 }
 
-
 /* ─── WHAT HOMEBREW TAGS ADD ─── */
 /* The score or stat with tags applied, under the typed base it starts from
    (src/js/effects.js). Its title lists every source. */
@@ -604,10 +783,15 @@
   color: var(--accent);
   cursor: help;
 }
-.stat-effect-total { font-size: 11px; }
+.stat-effect-total {
+  font-size: 11px;
+}
 
 /* A proficiency a tag grants: a dotted ring outside the dot, whatever its level. */
-.prof-dot.granted { outline: 1px dotted var(--accent); outline-offset: 2px; }
+.prof-dot.granted {
+  outline: 1px dotted var(--accent);
+  outline-offset: 2px;
+}
 
 /* Granted weapons, tools or languages, under the field typed by hand. */
 .sheet-granted-note {

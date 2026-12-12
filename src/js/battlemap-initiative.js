@@ -42,10 +42,9 @@ function _getInitiativeEntries(map) {
 // Score, then the moment of the roll (arbitrary but STABLE, so every client
 // sorts the same way), then the id.
 function _getInitiativeOrder(map) {
-  return _getInitiativeEntries(map).sort((a, b) =>
-    (b.score ?? 0) - (a.score ?? 0)
-    || (a.at ?? 0) - (b.at ?? 0)
-    || String(a.id).localeCompare(String(b.id)));
+  return _getInitiativeEntries(map).sort(
+    (a, b) => (b.score ?? 0) - (a.score ?? 0) || (a.at ?? 0) - (b.at ?? 0) || String(a.id).localeCompare(String(b.id)),
+  );
 }
 
 function _isInitiativeRunning(map) {
@@ -95,7 +94,10 @@ function _addInitiativeEntry(mapId, entry) {
   const map = getMapById(mapId);
   if (!map) return;
   const patch = { ['entries/' + entry.id]: entry };
-  if (!_isInitiativeRunning(map)) { patch.round = 1; patch.turn = entry.id; }
+  if (!_isInitiativeRunning(map)) {
+    patch.round = 1;
+    patch.turn = entry.id;
+  }
   _getInitiativeRef(mapId).update(patch);
 }
 
@@ -187,7 +189,9 @@ function noteRollForInitiative(roll) {
   if (_getMapInitiative(map).entries[id]) return;
 
   _addInitiativeEntry(map.id, {
-    id, kind: 'pc', uid,
+    id,
+    kind: 'pc',
+    uid,
     name: (state.character && state.character.name) || 'Adventurer',
     score: roll.total,
     at: Date.now(),
@@ -247,7 +251,8 @@ function renderInitiativeModal() {
     cb.type = 'checkbox';
     cb.checked = initiativeModalPicked.has(t.id);
     cb.addEventListener('change', () => {
-      if (cb.checked) initiativeModalPicked.add(t.id); else initiativeModalPicked.delete(t.id);
+      if (cb.checked) initiativeModalPicked.add(t.id);
+      else initiativeModalPicked.delete(t.id);
       _syncInitiativeModalName();
     });
 
@@ -302,13 +307,17 @@ function _confirmInitiativeRoll() {
 
   const roll = performRoll({
     label: 'Initiative · ' + name,
-    faces: 20, count: 1, mod,
+    faces: 20,
+    count: 1,
+    mod,
     kind: 'initiative-group',
     parts: mod ? [{ label: 'Modifier', value: mod }] : [],
   });
 
   const tokens = {};
-  picked.forEach(t => { tokens[t.id] = true; });
+  picked.forEach(t => {
+    tokens[t.id] = true;
+  });
   _addInitiativeEntry(map.id, {
     id: createPieceId('init'),
     kind: 'group',
@@ -318,8 +327,11 @@ function _confirmInitiativeRoll() {
     tokens,
     icon: picked[0].icon || '',
     // A mixed group takes the loudest hostility in it.
-    hostility: picked.some(t => t.hostility === 'hostile') ? 'hostile'
-      : picked.some(t => t.hostility === 'neutral') ? 'neutral' : 'party',
+    hostility: picked.some(t => t.hostility === 'hostile')
+      ? 'hostile'
+      : picked.some(t => t.hostility === 'neutral')
+        ? 'neutral'
+        : 'party',
   });
 
   hideModal('initiative-modal');
@@ -344,7 +356,9 @@ function renderInitiativePanel() {
   panel.classList.toggle('collapsed', initiativeCollapsed && isRunning);
   panel.classList.toggle('empty', !isRunning);
 
-  document.getElementById('init-round').textContent = isRunning ? 'Round ' + (_getMapInitiative(map).round ?? 1) : 'No fight yet';
+  document.getElementById('init-round').textContent = isRunning
+    ? 'Round ' + (_getMapInitiative(map).round ?? 1)
+    : 'No fight yet';
   const toggle = document.getElementById('init-toggle');
   toggle.textContent = initiativeCollapsed ? '▸' : '▾';
   toggle.title = initiativeCollapsed ? 'Show the whole order' : 'Show only whose turn it is';
@@ -449,7 +463,10 @@ function _renderInitiativeRows(map, active) {
       rm.className = 'init-remove';
       rm.textContent = '✕';
       rm.title = 'Take out of the order';
-      rm.addEventListener('click', e => { e.stopPropagation(); _removeInitiativeEntry(map.id, entry.id); });
+      rm.addEventListener('click', e => {
+        e.stopPropagation();
+        _removeInitiativeEntry(map.id, entry.id);
+      });
       row.appendChild(rm);
     }
 
@@ -482,7 +499,10 @@ function _syncInitiativeHoverRows() {
 // The board's half: hovers the entry of the creature under the cursor, or
 // clears the hover for a creature not in the fight.
 function noteMapTokenHover(map, tokenId) {
-  if (!map || !_isInitiativeRunning(map)) { setInitiativeHover(null); return; }
+  if (!map || !_isInitiativeRunning(map)) {
+    setInitiativeHover(null);
+    return;
+  }
   const entry = tokenId ? _getInitiativeEntryOfToken(map, tokenId) : null;
   setInitiativeHover(entry ? entry.id : null);
 }
@@ -550,7 +570,9 @@ document.getElementById('init-pass-btn').addEventListener('click', () => {
 // The board's Roll Initiative, wired like the sheet's roll targets: dice.js owns
 // the gesture, this only says which roll it is.
 const initOwnRollEl = document.getElementById('init-roll-own');
-initOwnRollEl.addEventListener('pointerdown', e => beginRollGesture(e, initOwnRollEl, () => getSheetRollSpec('initiative')));
+initOwnRollEl.addEventListener('pointerdown', e =>
+  beginRollGesture(e, initOwnRollEl, () => getSheetRollSpec('initiative')),
+);
 initOwnRollEl.addEventListener('click', () => rollFromClick(() => getSheetRollSpec('initiative')));
 document.getElementById('init-group-name').addEventListener('input', e => {
   e.target.dataset.touched = e.target.value ? '1' : '';

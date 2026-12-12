@@ -10,7 +10,7 @@
 // `state.view`. Neither is saved. `syncCharacterViewUI()` is the single entry
 // point for "who or what we're looking at changed".
 
-const charTabsEl    = document.getElementById('character-tabs');
+const charTabsEl = document.getElementById('character-tabs');
 const charTabMenuEl = document.getElementById('char-tab-menu');
 
 // Key of the tab whose menu is open, held across re-renders so a party sync
@@ -33,9 +33,8 @@ function _getCharacterTabList() {
   if (role === 'player') {
     // While viewing someone else, `state.character` is theirs; our own name
     // comes from the roster copy we published.
-    const ownName = viewingPlayerId === null
-      ? state.character.name
-      : (players[playerId]?.character?.name ?? playerName);
+    const ownName =
+      viewingPlayerId === null ? state.character.name : (players[playerId]?.character?.name ?? playerName);
     tabs.push({ key: OWN_TAB, name: ownName, own: true, connected: true });
   }
 
@@ -103,7 +102,10 @@ function renderCharacterTabs() {
 
 // ─── THE DROPDOWN ───
 function _toggleCharacterTabMenu(key, btn) {
-  if (openTabMenuKey === key) { _closeCharacterTabMenu(); return; }
+  if (openTabMenuKey === key) {
+    _closeCharacterTabMenu();
+    return;
+  }
   openTabMenuKey = key;
   _updateCharacterTabMenuState();
   _positionCharacterTabMenu(btn);
@@ -113,7 +115,7 @@ function _positionCharacterTabMenu(btn) {
   const r = btn.getBoundingClientRect();
   charTabMenuEl.classList.remove('hidden'); // measurable only once shown
   const width = charTabMenuEl.offsetWidth;
-  charTabMenuEl.style.top  = (r.bottom + 2) + 'px';
+  charTabMenuEl.style.top = r.bottom + 2 + 'px';
   // Clamped so the rightmost tab's menu can't hang off the window edge.
   charTabMenuEl.style.left = Math.max(4, Math.min(r.left, window.innerWidth - width - 4)) + 'px';
 }
@@ -124,7 +126,9 @@ function _closeCharacterTabMenu() {
 }
 
 // The key of the tab whose view menu is open, or null.
-function getOpenCharacterTabMenuKey() { return openTabMenuKey; }
+function getOpenCharacterTabMenuKey() {
+  return openTabMenuKey;
+}
 
 // The tick marks the view you are already on, which only means anything on the
 // tab of the character currently being shown.
@@ -135,7 +139,8 @@ function _updateCharacterTabMenuState() {
   });
   // The Spell Sheet option is per CHARACTER, not per app — a tab whose
   // character turned it off in Character Setup does not offer it.
-  document.getElementById('char-view-spells-btn')
+  document
+    .getElementById('char-view-spells-btn')
     .classList.toggle('hidden', !isSpellSheetEnabledForTabKey(openTabMenuKey));
 }
 
@@ -145,9 +150,7 @@ function _updateCharacterTabMenuState() {
 function _getCharacterForTabKey(key) {
   if (key === OWN_TAB) {
     const { active, role, players, playerId, viewingPlayerId } = state.party;
-    return (active && role === 'player' && viewingPlayerId !== null)
-      ? players[playerId]?.character
-      : state.character;
+    return active && role === 'player' && viewingPlayerId !== null ? players[playerId]?.character : state.character;
   }
   return state.party.players[key]?.character;
 }
@@ -206,8 +209,8 @@ function syncCharacterViewUI() {
   // Also refused once the character on screen has turned it off — a state.view
   // left over from before it was disabled falls back to the inventory, exactly
   // like a GM's leftover 'sheet' does above.
-  const showSpells = !showMap && state.view === 'spells' && hasViewedCharacter()
-    && isSpellSheetEnabled(state.character);
+  const showSpells =
+    !showMap && state.view === 'spells' && hasViewedCharacter() && isSpellSheetEnabled(state.character);
   const panel = document.getElementById('inventory-panel');
   panel.classList.toggle('map-view', showMap);
   panel.classList.toggle('sheet-view', showSheet);
@@ -222,11 +225,12 @@ function syncCharacterViewUI() {
   if (showSpells) renderSpellSheet();
   // The canvas has no size until the panel is showing it; both halves are
   // no-ops when nothing changed.
-  if (showMap) onMapViewShown(); else onMapViewHidden();
+  if (showMap) onMapViewShown();
+  else onMapViewHidden();
   syncMapButton(); // the dock's map button is the way in, so it stands down once you are there
   renderCharacterTabs();
   syncSidebarTabs(); // the sidebar's tabs answer the same question
-  syncLeftPanel();   // and so does the left panel's
+  syncLeftPanel(); // and so does the left panel's
   schedulePendingChoicesSync(); // the way to an unmade choice depends on what is showing
 }
 
@@ -248,15 +252,16 @@ function _areCharacterShortcutsAllowed(e) {
 // Inventory, then the sheet, then the spell sheet if this character has not
 // turned it off — Tab walks this ring one step at a time.
 function _getShownCharacterViewCycle() {
-  return isSpellSheetEnabled(state.character)
-    ? ['inventory', 'sheet', 'spells']
-    : ['inventory', 'sheet'];
+  return isSpellSheetEnabled(state.character) ? ['inventory', 'sheet', 'spells'] : ['inventory', 'sheet'];
 }
 
 function _cycleShownCharacterView() {
   if (!hasViewedCharacter()) return; // a GM with nobody picked has no sheet to show
   // From the map, this key means "back to the character", not "the other page".
-  if (state.view === 'map') { setInventoryPanelView('inventory'); return; }
+  if (state.view === 'map') {
+    setInventoryPanelView('inventory');
+    return;
+  }
   const cycle = _getShownCharacterViewCycle();
   const at = cycle.indexOf(state.view);
   setInventoryPanelView(cycle[(Math.max(at, 0) + 1) % cycle.length]);

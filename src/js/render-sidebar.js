@@ -40,7 +40,7 @@ function renderItemList() {
   const rarityF = document.getElementById('rarity-filter').value;
   const tagF = document.getElementById('tag-filter').value;
 
-  listFilter = (search || rarityF || tagF) ? { search, rarityF, tagF } : null;
+  listFilter = search || rarityF || tagF ? { search, rarityF, tagF } : null;
 
   // A variant is never a top-level entry: it is nested under its base (see
   // _appendVariantRows). A family is listed if anything in it passes, so a
@@ -75,12 +75,13 @@ function renderItemList() {
       const isExpanded = !!search || !isFolderCollapsed(group.id);
       listEl.appendChild(_buildFolderHeader(group, isExpanded, !!search));
       // Cards carry their folder so a drag can drop anywhere in the group.
-      if (isExpanded) group.items.forEach(t => {
-        const card = _buildItemCard(t);
-        card.dataset.folderId = group.id;
-        listEl.appendChild(card);
-        _appendVariantRows(listEl, t, group.id);
-      });
+      if (isExpanded)
+        group.items.forEach(t => {
+          const card = _buildItemCard(t);
+          card.dataset.folderId = group.id;
+          listEl.appendChild(card);
+          _appendVariantRows(listEl, t, group.id);
+        });
     });
   }
 
@@ -119,10 +120,10 @@ function _buildFolderHeader(group, isExpanded, isSearchLocked) {
     rename.textContent = '✎';
     rename.addEventListener('click', e => {
       e.stopPropagation();
-      openFolderNameModal(
-        { title: 'Rename Folder', value: group.name, confirmLabel: 'Rename' },
-        newName => { renameFolder(group.id, newName); renderItemList(); }
-      );
+      openFolderNameModal({ title: 'Rename Folder', value: group.name, confirmLabel: 'Rename' }, newName => {
+        renameFolder(group.id, newName);
+        renderItemList();
+      });
     });
 
     const del = document.createElement('button');
@@ -148,7 +149,11 @@ function _buildFolderHeader(group, isExpanded, isSearchLocked) {
 
   // A search forces every folder open, so the header stops being a toggle.
   if (isSearchLocked) el.classList.add('search-locked');
-  else el.addEventListener('click', () => { toggleFolderCollapsed(group.id); renderItemList(); });
+  else
+    el.addEventListener('click', () => {
+      toggleFolderCollapsed(group.id);
+      renderItemList();
+    });
 
   return el;
 }
@@ -224,7 +229,8 @@ function _attachItemCardPointer(card, t, hasVariants) {
     if (e.button !== 0 || isReadOnly()) return;
     e.preventDefault(); // prevent text selection on mousedown
     const tid = t.id;
-    const startX = e.clientX, startY = e.clientY;
+    const startX = e.clientX,
+      startY = e.clientY;
     let isDragging = false;
 
     const onMove = me => {
@@ -263,7 +269,9 @@ function _attachItemCardPointer(card, t, hasVariants) {
 
     // Re-runs the hover logic on a cursor that has not moved, for the frames
     // where auto-scroll moved the content under it instead.
-    function dragRefresh(x, y) { onMove({ clientX: x, clientY: y }); }
+    function dragRefresh(x, y) {
+      onMove({ clientX: x, clientY: y });
+    }
 
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
@@ -343,8 +351,7 @@ function _dropCatalogueItem(card, tid, x, y) {
   // Dropped outside or on an invalid spot: silently cancel, no placing mode.
   if (!pos || !canPlace(shape, pos.row, pos.col)) return;
   if (isStackable(tmpl)) {
-    openStackModal(getItemStackSize(tmpl),
-      count => finalizePlacement(tmpl, shape, 0, pos.row, pos.col, count));
+    openStackModal(getItemStackSize(tmpl), count => finalizePlacement(tmpl, shape, 0, pos.row, pos.col, count));
   } else {
     finalizePlacement(tmpl, shape, 0, pos.row, pos.col, 1);
   }
@@ -377,17 +384,19 @@ function _appendVariantRows(listEl, t, folderId, depth = 1) {
 function _buildMiniShapePreview(shape, color) {
   const norm = normalizeShape(shape);
   const { rows, cols } = getShapeDims(norm);
-  const clampR = Math.min(rows, 6), clampC = Math.min(cols, 6);
+  const clampR = Math.min(rows, 6),
+    clampC = Math.min(cols, 6);
   const div = document.createElement('div');
   div.className = 'item-card-shape';
   div.style.gridTemplateColumns = `repeat(${clampC}, 7px)`;
-  div.style.gridTemplateRows    = `repeat(${clampR}, 7px)`;
-  for (let r = 0; r < clampR; r++) for (let c = 0; c < clampC; c++) {
-    const cell = document.createElement('div');
-    cell.className = 'card-cell ' + (norm[r]?.[c] ? 'filled' : 'empty');
-    if (norm[r]?.[c]) cell.style.background = color;
-    div.appendChild(cell);
-  }
+  div.style.gridTemplateRows = `repeat(${clampR}, 7px)`;
+  for (let r = 0; r < clampR; r++)
+    for (let c = 0; c < clampC; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'card-cell ' + (norm[r]?.[c] ? 'filled' : 'empty');
+      if (norm[r]?.[c]) cell.style.background = color;
+      div.appendChild(cell);
+    }
   return div;
 }
 
@@ -399,7 +408,8 @@ function _populateTagFilter() {
   sel.innerHTML = '<option value="">All Tags</option>';
   [...allTags].sort().forEach(tag => {
     const opt = document.createElement('option');
-    opt.value = tag; opt.textContent = tag;
+    opt.value = tag;
+    opt.textContent = tag;
     sel.appendChild(opt);
   });
   sel.value = current;
@@ -417,13 +427,19 @@ function showTemplateDetails(templateId) {
   // _showShopItemDetails() hides these: goods on a shelf are not yours to place.
   document.getElementById('details-actions').classList.remove('hidden');
   document.getElementById('details-place-btn').classList.remove('hidden');
-  document.getElementById('details-place-btn').onclick = () => { closeItemDetails(); startPlacing(t.id); };
+  document.getElementById('details-place-btn').onclick = () => {
+    closeItemDetails();
+    startPlacing(t.id);
+  };
   document.getElementById('details-stash-btn').onclick = () => {
     closeItemDetails();
     addToStash(t.id);
     switchTab('browse');
   };
-  document.getElementById('details-edit-btn').onclick  = () => { closeItemDetails(); openItemModal(t.id); };
+  document.getElementById('details-edit-btn').onclick = () => {
+    closeItemDetails();
+    openItemModal(t.id);
+  };
   document.getElementById('details-delete-btn').textContent = 'Delete';
   document.getElementById('details-delete-btn').onclick = () => deleteTemplate(t.id);
 }
@@ -454,7 +470,10 @@ function showInstanceDetails(instanceId) {
     }
     switchTab('browse');
   };
-  document.getElementById('details-edit-btn').onclick = () => { closeItemDetails(); openItemModal(t.id); };
+  document.getElementById('details-edit-btn').onclick = () => {
+    closeItemDetails();
+    openItemModal(t.id);
+  };
   document.getElementById('details-delete-btn').textContent = 'Remove';
   document.getElementById('details-delete-btn').onclick = () => {
     closeItemDetails();
@@ -485,11 +504,15 @@ document.getElementById('details-close-btn').addEventListener('click', closeItem
 
 // A press anywhere outside the card closes it. Capture, so a drag handler that
 // stops the press from bubbling still closes it.
-document.addEventListener('pointerdown', e => {
-  if (!isItemDetailsOpen()) return;
-  if (e.target.closest('#item-details, .modal, #context-menu')) return;
-  closeItemDetails();
-}, { capture: true });
+document.addEventListener(
+  'pointerdown',
+  e => {
+    if (!isItemDetailsOpen()) return;
+    if (e.target.closest('#item-details, .modal, #context-menu')) return;
+    closeItemDetails();
+  },
+  { capture: true },
+);
 
 registerEscapeLayer(ESCAPE_TIER.CARD, isItemDetailsOpen, closeItemDetails);
 
@@ -499,7 +522,9 @@ function populateDetailsPanel(t, inst) {
   const color = getRarityColor(t.rarity);
   const shape = inst ? getRotatedShape(t.shape, inst.rotation ?? 0) : t.shape;
   const weight = isStackable(t)
-    ? (inst ? `${formatWeight(getItemUnitWeight(t) * (inst.stackCount ?? 1))} lb (×${inst.stackCount ?? 1})` : `${formatWeight(getItemUnitWeight(t))} lb each`)
+    ? inst
+      ? `${formatWeight(getItemUnitWeight(t) * (inst.stackCount ?? 1))} lb (×${inst.stackCount ?? 1})`
+      : `${formatWeight(getItemUnitWeight(t))} lb each`
     : `${getShapeWeight(shape)} lb`;
 
   document.getElementById('details-name').textContent = t.name;
@@ -508,12 +533,13 @@ function populateDetailsPanel(t, inst) {
   rarity.style.color = color;
 
   const imgEl = document.getElementById('details-image');
-  if (t.image) { imgEl.src = t.image; imgEl.classList.remove('hidden'); }
-  else imgEl.classList.add('hidden');
+  if (t.image) {
+    imgEl.src = t.image;
+    imgEl.classList.remove('hidden');
+  } else imgEl.classList.add('hidden');
 
   document.getElementById('details-weight').textContent = weight;
-  document.getElementById('details-cost').textContent =
-    hasCost(t.cost) ? formatCost(t.cost) : 'Priceless';
+  document.getElementById('details-cost').textContent = hasCost(t.cost) ? formatCost(t.cost) : 'Priceless';
 
   const stackRow = document.getElementById('details-stack-row');
   if (isStackable(t)) {
@@ -533,8 +559,7 @@ function populateDetailsPanel(t, inst) {
   const damageRow = document.getElementById('details-damage-row');
   if (t.damage) {
     damageRow.classList.remove('hidden');
-    document.getElementById('details-damage').textContent =
-      `${t.damage}${t.damageType ? ' ' + t.damageType : ''}`;
+    document.getElementById('details-damage').textContent = `${t.damage}${t.damageType ? ' ' + t.damageType : ''}`;
   } else {
     damageRow.classList.add('hidden');
   }

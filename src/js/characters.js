@@ -14,12 +14,11 @@
 // This file also holds the classLevels model and the home screen.
 
 const homeScreenEl = document.getElementById('home-screen');
-const homeGridEl   = document.getElementById('home-card-grid');
-const homeMenuEl   = document.getElementById('char-card-menu');
+const homeGridEl = document.getElementById('home-card-grid');
+const homeMenuEl = document.getElementById('char-card-menu');
 
 // Which card's ⋯ menu is open, or null.
 let openCardMenuId = null;
-
 
 // ─── MODEL ───
 function _createCharacterId() {
@@ -54,16 +53,21 @@ function _normalizeClassLevels(m) {
 
   const names = Array.isArray(m.classes)
     ? m.classes.map(c => String(c).trim()).filter(Boolean)
-    : String(m.classes ?? '').split(/[,/]/).map(c => c.trim()).filter(Boolean);
+    : String(m.classes ?? '')
+        .split(/[,/]/)
+        .map(c => c.trim())
+        .filter(Boolean);
   if (!names.length) return [];
 
   const total = clampLevel(parseInt(m.level, 10) || 1);
   const first = Math.max(1, total - (names.length - 1));
-  return sanitizeClassLevels(names.map((name, i) => ({
-    name,
-    level: i === 0 ? first : 1,
-    subclass: i === 0 ? (m.subclass ?? '') : '',
-  })));
+  return sanitizeClassLevels(
+    names.map((name, i) => ({
+      name,
+      level: i === 0 ? first : 1,
+      subclass: i === 0 ? (m.subclass ?? '') : '',
+    })),
+  );
 }
 
 // Cleans a classLevels list: string entries become objects, levels are clamped,
@@ -85,7 +89,10 @@ function _mergeDuplicateClassEntries(entries) {
   const byKey = new Map();
   entries.forEach(e => {
     const first = byKey.get(getClassNameKey(e.name));
-    if (!first) { byKey.set(getClassNameKey(e.name), e); return; }
+    if (!first) {
+      byKey.set(getClassNameKey(e.name), e);
+      return;
+    }
     first.level = clampLevel(first.level + e.level);
     if (!first.subclass) first.subclass = e.subclass;
   });
@@ -93,10 +100,16 @@ function _mergeDuplicateClassEntries(entries) {
 }
 
 // The key two class names are compared by, so "fighter" and "Fighter " are one class.
-function getClassNameKey(name) { return String(name ?? '').trim().toLowerCase(); }
+function getClassNameKey(name) {
+  return String(name ?? '')
+    .trim()
+    .toLowerCase();
+}
 
 // Clamps a character or class level to 1..MAX_LEVEL.
-function clampLevel(n) { return Math.max(1, Math.min(MAX_LEVEL, n)); }
+function clampLevel(n) {
+  return Math.max(1, Math.min(MAX_LEVEL, n));
+}
 
 // The one way to read a character's classes. A normalized character hands its
 // list back; anything older (a party roster entry with only names and one level)
@@ -125,9 +138,7 @@ function _normalizeCharacterMeta(meta, id) {
     if (m[key] === undefined || m[key] === null) return;
     // Nested groups merge field by field, so a save from before one gained a key
     // keeps the default for that key.
-    sheet[key] = (typeof sheet[key] === 'object' && !Array.isArray(sheet[key]))
-      ? { ...sheet[key], ...m[key] }
-      : m[key];
+    sheet[key] = typeof sheet[key] === 'object' && !Array.isArray(sheet[key]) ? { ...sheet[key], ...m[key] } : m[key];
   });
 
   const classLevels = _normalizeClassLevels(m);
@@ -193,11 +204,11 @@ function fillCharacterCrest(el, icon, name) {
 
 function _createCharacterSlot(meta, rest = {}) {
   return {
-    character:   _normalizeCharacterMeta(meta),
-    instances:   migrateInstanceTemplateIds(rest.instances) ?? {}, // pre-slug ids, see items.js
-    equipped:    rest.equipped    ?? {},
+    character: _normalizeCharacterMeta(meta),
+    instances: migrateInstanceTemplateIds(rest.instances) ?? {}, // pre-slug ids, see items.js
+    equipped: rest.equipped ?? {},
     equipLayout: rest.equipLayout ?? [],
-    db:          rest.db          ?? {},
+    db: rest.db ?? {},
   };
 }
 
@@ -210,7 +221,11 @@ function getCharacterSlots() {
 function ensureCharacter() {
   if (state.activeCharacterId && state.characters[state.activeCharacterId]) return;
   const first = getCharacterSlots()[0];
-  if (first) { state.activeCharacterId = first.character.id; loadActiveCharacterIntoLive(); return; }
+  if (first) {
+    state.activeCharacterId = first.character.id;
+    loadActiveCharacterIntoLive();
+    return;
+  }
   const slot = _createCharacterSlot(createBlankCharacterMeta());
   state.characters[slot.character.id] = slot;
   state.activeCharacterId = slot.character.id;
@@ -227,8 +242,8 @@ function isUntouchedSlot(slot) {
   const live = id === state.activeCharacterId && isLiveStateOwnCharacter();
   const character = live ? state.character : slot.character;
   const instances = live ? state.instances : slot.instances;
-  const equipped  = live ? state.equipped  : slot.equipped;
-  const db        = live ? getCustomDb()   : slot.db;
+  const equipped = live ? state.equipped : slot.equipped;
+  const db = live ? getCustomDb() : slot.db;
   if (Object.keys(instances ?? {}).length) return false;
   if (Object.values(equipped ?? {}).some(Boolean)) return false;
   if (Object.keys(db ?? {}).length) return false;
@@ -270,11 +285,11 @@ function isLiveStateOwnCharacter() {
 function commitActiveCharacter() {
   if (!isLiveStateOwnCharacter()) return;
   state.characters[state.activeCharacterId] = {
-    character:   { ...state.character, id: state.activeCharacterId },
-    instances:   state.instances,
-    equipped:    state.equipped,
+    character: { ...state.character, id: state.activeCharacterId },
+    instances: state.instances,
+    equipped: state.equipped,
     equipLayout: state.equipLayout,
-    db:          getCustomDb(),
+    db: getCustomDb(),
   };
 }
 
@@ -283,14 +298,16 @@ function commitActiveCharacter() {
 function loadActiveCharacterIntoLive() {
   const slot = state.characters[state.activeCharacterId];
   if (!slot) return;
-  state.character   = { ...slot.character };
-  state.instances   = slot.instances   ? { ...slot.instances } : {};
-  state.equipped    = slot.equipped    ? { ...slot.equipped }  : {};
+  state.character = { ...slot.character };
+  state.instances = slot.instances ? { ...slot.instances } : {};
+  state.equipped = slot.equipped ? { ...slot.equipped } : {};
   state.equipLayout = slot.equipLayout ? [...slot.equipLayout] : [];
   state.db = {};
-  DEFAULT_ITEMS.forEach(t => { state.db[t.id] = t; });
+  DEFAULT_ITEMS.forEach(t => {
+    state.db[t.id] = t;
+  });
   Object.assign(state.db, slot.db ?? {});
-  syncHomebrewItems();       // homebrew enabled for this character, or its table
+  syncHomebrewItems(); // homebrew enabled for this character, or its table
   // A character with no layout of its own goes through loadSlotConfig(), so this
   // browser's pre-layout `dnd_slot_config` is still migrated. It returns early
   // once a layout is set.
@@ -314,14 +331,14 @@ function activateCharacter(id) {
   if (!state.characters[id]) return;
   if (state.activeCharacterId === id) return;
   cancelPlacing();
-  commitActiveCharacter();   // whatever is on screen goes back to its own slot first
+  commitActiveCharacter(); // whatever is on screen goes back to its own slot first
   state.activeCharacterId = id;
   loadActiveCharacterIntoLive();
   renderLiveCharacter();
   // Swapping characters at a table changes who sits in that seat.
   noteActiveCharacterForCampaign();
-  scheduleSaveAndSync();           // saves, and republishes to the party roster
-  syncRoute();               // the character's page is its own URL
+  scheduleSaveAndSync(); // saves, and republishes to the party roster
+  syncRoute(); // the character's page is its own URL
 }
 
 // Adds a character to the roster and returns its id; does not activate it.
@@ -337,7 +354,7 @@ function _deleteCharacter(id) {
   delete state.characters[id];
   if (wasActive) {
     state.activeCharacterId = null;
-    ensureCharacter();       // falls back to another, or mints a fresh one
+    ensureCharacter(); // falls back to another, or mints a fresh one
     renderLiveCharacter();
   }
   scheduleSaveAndSync();
@@ -407,8 +424,10 @@ function describeSavePayload(data) {
   const active = characters[activeCharacterId] ?? list[0];
   const count = Object.keys(active.instances ?? {}).length;
   const others = list.length - 1;
-  return `${active.character.name} — ${count} item${count === 1 ? '' : 's'}` +
-         (others > 0 ? `\n+ ${others} other character${others === 1 ? '' : 's'}` : '');
+  return (
+    `${active.character.name} — ${count} item${count === 1 ? '' : 's'}` +
+    (others > 0 ? `\n+ ${others} other character${others === 1 ? '' : 's'}` : '')
+  );
 }
 
 // ─── THE HOME SCREEN ───
@@ -474,10 +493,12 @@ function renderHomeScreen() {
   } else {
     // A GM's cards are not selectable, so the gesture that closes this page for
     // everyone else is not theirs — the note points at their campaign card.
-    note.textContent = 'You are running ' + getCampaignDisplayName(state.party.code) +
-                       ' as Game Master, so no character of your own is in play. Your ' +
-                       'roster is still yours to edit — pick a player from the character ' +
-                       'tabs to look at theirs. Click the campaign above to go back to it.';
+    note.textContent =
+      'You are running ' +
+      getCampaignDisplayName(state.party.code) +
+      ' as Game Master, so no character of your own is in play. Your ' +
+      'roster is still yours to edit — pick a player from the character ' +
+      'tabs to look at theirs. Click the campaign above to go back to it.';
     note.classList.remove('hidden');
   }
 
@@ -503,8 +524,7 @@ function _buildCharacterCard(slot) {
   const isActive = c.id === state.activeCharacterId;
 
   const card = document.createElement('div');
-  card.className = 'char-card' + (isActive ? ' active' : '') +
-                   (canSelectCharacter() ? ' selectable' : '');
+  card.className = 'char-card' + (isActive ? ' active' : '') + (canSelectCharacter() ? ' selectable' : '');
   card.dataset.charId = c.id;
 
   const menuBtn = document.createElement('button');
@@ -534,8 +554,10 @@ function _buildCharacterCard(slot) {
 
   card.appendChild(createCardHead(crestEl, nameEl, levelEl));
 
-  [['Class', describeCharacterClasses(c) || '—'],
-   ['Species', c.race || '—']].forEach(([label, value]) => {
+  [
+    ['Class', describeCharacterClasses(c) || '—'],
+    ['Species', c.race || '—'],
+  ].forEach(([label, value]) => {
     const row = document.createElement('div');
     row.className = 'char-card-row';
     const k = document.createElement('span');
@@ -573,12 +595,15 @@ function _buildCharacterCard(slot) {
 
 // ─── THE ⋯ MENU ───
 function _toggleCardMenu(id, btn) {
-  if (openCardMenuId === id) { closeCardMenu(); return; }
+  if (openCardMenuId === id) {
+    closeCardMenu();
+    return;
+  }
   openCardMenuId = id;
   const r = btn.getBoundingClientRect();
   homeMenuEl.classList.remove('hidden'); // measurable only once shown
   const width = homeMenuEl.offsetWidth;
-  homeMenuEl.style.top  = (r.bottom + 4) + 'px';
+  homeMenuEl.style.top = r.bottom + 4 + 'px';
   homeMenuEl.style.left = Math.max(4, Math.min(r.right - width, window.innerWidth - width - 4)) + 'px';
 }
 
@@ -603,9 +628,14 @@ document.getElementById('char-card-delete').addEventListener('click', e => {
   const slot = state.characters[id];
   if (!slot) return;
   const count = Object.keys(slot.instances ?? {}).length;
-  if (!confirm(`Delete ${slot.character.name}?\n\n` +
-               `Their ${count} item${count === 1 ? '' : 's'} and equipment go with them. ` +
-               'This cannot be undone.')) return;
+  if (
+    !confirm(
+      `Delete ${slot.character.name}?\n\n` +
+        `Their ${count} item${count === 1 ? '' : 's'} and equipment go with them. ` +
+        'This cannot be undone.',
+    )
+  )
+    return;
   _deleteCharacter(id);
 });
 
@@ -634,7 +664,11 @@ registerEscapeLayer(ESCAPE_TIER.POPUP, () => openCardMenuId !== null, closeCardM
 // welcome in place of the roster (isWelcomeVisit()).
 
 // Nothing reads this key; it is removed so it is not left behind in storage.
-try { localStorage.removeItem('dnd_inventory_last_signin'); } catch { /* private mode */ }
+try {
+  localStorage.removeItem('dnd_inventory_last_signin');
+} catch {
+  /* private mode */
+}
 
 document.getElementById('home-welcome-create-btn').addEventListener('click', () => {
   openCharModal(null, { isNew: true });

@@ -11,8 +11,8 @@ const PANELS_KEY = 'dnd_inventory_panels';
 
 // A panel narrower than MIN is not useful, so the handle stops there; keep
 // pulling past COLLAPSE_AT and it folds away instead of shrinking further.
-const PANEL_MIN = 150;          // px
-const PANEL_COLLAPSE_AT = 100;  // px
+const PANEL_MIN = 150; // px
+const PANEL_COLLAPSE_AT = 100; // px
 const PANEL_MAX_FRACTION = 0.4; // of the window, so a panel can never crowd out the grid
 
 const PANEL_DEFAULTS = { equip: 210, sidebar: 300 }; // px
@@ -38,9 +38,9 @@ function loadPanelLayout() {
     const raw = localStorage.getItem(PANELS_KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      if (Number.isFinite(data.equip))   panelLayout.equip   = _clampPanelWidth(data.equip);
+      if (Number.isFinite(data.equip)) panelLayout.equip = _clampPanelWidth(data.equip);
       if (Number.isFinite(data.sidebar)) panelLayout.sidebar = _clampPanelWidth(data.sidebar);
-      panelLayout.equipCollapsed   = !!data.equipCollapsed;
+      panelLayout.equipCollapsed = !!data.equipCollapsed;
       panelLayout.sidebarCollapsed = !!data.sidebarCollapsed;
     }
   } catch (e) {
@@ -52,7 +52,9 @@ function loadPanelLayout() {
 function _savePanelLayout() {
   try {
     localStorage.setItem(PANELS_KEY, JSON.stringify(panelLayout));
-  } catch (e) { /* non-fatal */ }
+  } catch (e) {
+    /* non-fatal */
+  }
 }
 
 function _applyPanelLayout() {
@@ -118,17 +120,15 @@ document.querySelectorAll('.panel-resizer').forEach(handle => {
   handle.addEventListener('dblclick', () => _setPanelCollapsed(side, true));
 });
 
-document.getElementById('show-equip-btn')
-  .addEventListener('click', () => _setPanelCollapsed('equip', false));
-document.getElementById('show-sidebar-btn')
-  .addEventListener('click', () => _setPanelCollapsed('sidebar', false));
+document.getElementById('show-equip-btn').addEventListener('click', () => _setPanelCollapsed('equip', false));
+document.getElementById('show-sidebar-btn').addEventListener('click', () => _setPanelCollapsed('sidebar', false));
 
 // A window narrow enough can put a stored width over the cap — pull it back in
 // rather than letting a panel squeeze the grid to nothing.
 window.addEventListener('resize', () => {
   const maxWidth = _getPanelMaxWidth();
   if (panelLayout.equip <= maxWidth && panelLayout.sidebar <= maxWidth) return;
-  panelLayout.equip   = _clampPanelWidth(panelLayout.equip);
+  panelLayout.equip = _clampPanelWidth(panelLayout.equip);
   panelLayout.sidebar = _clampPanelWidth(panelLayout.sidebar);
   _applyPanelLayout();
   _savePanelLayout();

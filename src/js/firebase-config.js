@@ -11,21 +11,20 @@
 
 // .env key → Firebase config key
 const FIREBASE_ENV_KEYS = {
-  FIREBASE_API_KEY:             'apiKey',
-  FIREBASE_AUTH_DOMAIN:         'authDomain',
-  FIREBASE_DATABASE_URL:        'databaseURL',
-  FIREBASE_PROJECT_ID:          'projectId',
-  FIREBASE_STORAGE_BUCKET:      'storageBucket',
+  FIREBASE_API_KEY: 'apiKey',
+  FIREBASE_AUTH_DOMAIN: 'authDomain',
+  FIREBASE_DATABASE_URL: 'databaseURL',
+  FIREBASE_PROJECT_ID: 'projectId',
+  FIREBASE_STORAGE_BUCKET: 'storageBucket',
   FIREBASE_MESSAGING_SENDER_ID: 'messagingSenderId',
-  FIREBASE_APP_ID:              'appId',
+  FIREBASE_APP_ID: 'appId',
 };
 
 // Ordered by where the page is running, to avoid a request certain to miss (a
 // deploy has no `.env`; a plain local server has no /firebase-env).
-const FIREBASE_ENV_SOURCES =
-  ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname)
-    ? ['.env', 'firebase-env']
-    : ['firebase-env', '.env'];
+const FIREBASE_ENV_SOURCES = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname)
+  ? ['.env', 'firebase-env']
+  : ['firebase-env', '.env'];
 
 // Parse dotenv-style text: KEY=value per line, # comments, optional quotes.
 function _parseEnv(text) {
@@ -37,7 +36,8 @@ function _parseEnv(text) {
     if (eqIndex === -1) return;
     const key = line.slice(0, eqIndex).trim();
     let value = line.slice(eqIndex + 1).trim();
-    const isQuoted = value.length >= 2 && (value[0] === '"' || value[0] === "'") && value[value.length - 1] === value[0];
+    const isQuoted =
+      value.length >= 2 && (value[0] === '"' || value[0] === "'") && value[value.length - 1] === value[0];
     if (isQuoted) value = value.slice(1, -1);
     if (key) env[key] = value;
   });
@@ -85,9 +85,13 @@ function _loadFirebaseConfig() {
     return config;
   }
 
-  console.info('No Firebase config found (looked for ' + FIREBASE_ENV_SOURCES.join(', ') + ') — ' +
-               'party features disabled. Copy .env.example to .env to enable them locally; ' +
-               'when hosting, see functions/firebase-env.js.');
+  console.info(
+    'No Firebase config found (looked for ' +
+      FIREBASE_ENV_SOURCES.join(', ') +
+      ') — ' +
+      'party features disabled. Copy .env.example to .env to enable them locally; ' +
+      'when hosting, see functions/firebase-env.js.',
+  );
   return null;
 }
 

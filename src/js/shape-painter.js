@@ -15,16 +15,16 @@
 // centred by layout: rows or columns added on the top or left move the grid
 // up or left by exactly what they add, and the cells already there stay put.
 
-const SHAPE_PAINTER_MARGIN = 2;  // empty cells kept on every side of the shape
-const SHAPE_PAINTER_MIN    = 5;  // the canvas is never smaller than this square
-const SHAPE_PAINTER_PITCH  = 30; // one cell plus the gap: 28px + 2px (modals.css)
+const SHAPE_PAINTER_MARGIN = 2; // empty cells kept on every side of the shape
+const SHAPE_PAINTER_MIN = 5; // the canvas is never smaller than this square
+const SHAPE_PAINTER_PITCH = 30; // one cell plus the gap: 28px + 2px (modals.css)
 // The biggest an item may be either way. Wider than GRID_COLS could never be
 // placed in an inventory; taller is held to the same, the grid being square-ish.
-const SHAPE_MAX_CELLS      = GRID_COLS;
+const SHAPE_MAX_CELLS = GRID_COLS;
 
-const shapePainterEl       = document.getElementById('shape-modal');
+const shapePainterEl = document.getElementById('shape-modal');
 const shapePainterScrollEl = document.getElementById('shape-painter-scroll');
-const shapePainterGridEl   = document.getElementById('shape-painter-grid');
+const shapePainterGridEl = document.getElementById('shape-painter-grid');
 
 // The canvas being painted, where its top-left corner sits in the scroll area
 // (px), and who gets the result. Null while closed.
@@ -44,7 +44,8 @@ function openShapePainter(shape, onDone) {
 function _resetShapePainter() {
   _growShapeCanvas();
   const { canvas } = shapePainter;
-  const w = canvas[0].length * SHAPE_PAINTER_PITCH, h = canvas.length * SHAPE_PAINTER_PITCH;
+  const w = canvas[0].length * SHAPE_PAINTER_PITCH,
+    h = canvas.length * SHAPE_PAINTER_PITCH;
   shapePainter.x = Math.max(0, Math.floor((shapePainterScrollEl.clientWidth - w) / 2));
   shapePainter.y = Math.max(0, Math.floor((shapePainterScrollEl.clientHeight - h) / 2));
   shapePainterScrollEl.scrollLeft = shapePainterScrollEl.scrollTop = 0;
@@ -67,36 +68,51 @@ function _closeShapePainter(shouldApply) {
 function _growShapeCanvas() {
   const painter = shapePainter;
   let canvas = painter.canvas;
-  let minR = Infinity, maxR = -1, minC = Infinity, maxC = -1;
-  canvas.forEach((row, r) => row.forEach((v, c) => {
-    if (!v) return;
-    minR = Math.min(minR, r); maxR = Math.max(maxR, r);
-    minC = Math.min(minC, c); maxC = Math.max(maxC, c);
-  }));
+  let minR = Infinity,
+    maxR = -1,
+    minC = Infinity,
+    maxC = -1;
+  canvas.forEach((row, r) =>
+    row.forEach((v, c) => {
+      if (!v) return;
+      minR = Math.min(minR, r);
+      maxR = Math.max(maxR, r);
+      minC = Math.min(minC, c);
+      maxC = Math.max(maxC, c);
+    }),
+  );
 
-  let top = 0, bottom = 0, left = 0, right = 0;
+  let top = 0,
+    bottom = 0,
+    left = 0,
+    right = 0;
   if (maxR >= 0) {
     // No margin past what the shape may still grow into: a shape already
     // SHAPE_MAX_CELLS wide gets no new columns at all.
     const roomR = Math.min(SHAPE_PAINTER_MARGIN, SHAPE_MAX_CELLS - (maxR - minR + 1));
     const roomC = Math.min(SHAPE_PAINTER_MARGIN, SHAPE_MAX_CELLS - (maxC - minC + 1));
-    top    = Math.max(0, roomR - minR);
+    top = Math.max(0, roomR - minR);
     bottom = Math.max(0, roomR - (canvas.length - 1 - maxR));
-    left   = Math.max(0, roomC - minC);
-    right  = Math.max(0, roomC - (canvas[0].length - 1 - maxC));
+    left = Math.max(0, roomC - minC);
+    right = Math.max(0, roomC - (canvas[0].length - 1 - maxC));
   }
   // Short of the minimum, split evenly so the shape stays central.
   const shortRows = Math.max(0, SHAPE_PAINTER_MIN - (canvas.length + top + bottom));
   const shortCols = Math.max(0, SHAPE_PAINTER_MIN - (canvas[0].length + left + right));
-  top += Math.floor(shortRows / 2);  bottom += Math.ceil(shortRows / 2);
-  left += Math.floor(shortCols / 2); right += Math.ceil(shortCols / 2);
+  top += Math.floor(shortRows / 2);
+  bottom += Math.ceil(shortRows / 2);
+  left += Math.floor(shortCols / 2);
+  right += Math.ceil(shortCols / 2);
   if (!(top || bottom || left || right)) return false;
 
   const makeBlankRow = n => Array(n).fill(0);
   canvas = canvas.map(r => [...makeBlankRow(left), ...r, ...makeBlankRow(right)]);
   const width = canvas[0].length;
-  painter.canvas = [...Array.from({ length: top }, () => makeBlankRow(width)), ...canvas,
-                    ...Array.from({ length: bottom }, () => makeBlankRow(width))];
+  painter.canvas = [
+    ...Array.from({ length: top }, () => makeBlankRow(width)),
+    ...canvas,
+    ...Array.from({ length: bottom }, () => makeBlankRow(width)),
+  ];
   // Pull the grid back by what was added above and to the left, so the cells
   // already there don't move.
   painter.x -= left * SHAPE_PAINTER_PITCH;
@@ -109,22 +125,25 @@ function _renderShapePainter() {
   // Past the area's top or left edge there is nothing to scroll back to, so the
   // grid is set at the edge and the area scrolled by the difference instead —
   // the same picture, as long as there is room to scroll.
-  const dx = Math.max(0, -painter.x), dy = Math.max(0, -painter.y);
+  const dx = Math.max(0, -painter.x),
+    dy = Math.max(0, -painter.y);
   painter.x += dx;
   painter.y += dy;
   shapePainterGridEl.style.left = painter.x + 'px';
-  shapePainterGridEl.style.top  = painter.y + 'px';
+  shapePainterGridEl.style.top = painter.y + 'px';
   shapePainterGridEl.style.gridTemplateColumns = `repeat(${painter.canvas[0].length}, 28px)`;
   shapePainterGridEl.innerHTML = '';
-  painter.canvas.forEach((row, r) => row.forEach((v, c) => {
-    const cell = document.createElement('div');
-    cell.className = 'shape-cell';
-    cell.dataset.r = r;
-    cell.dataset.c = c;
-    shapePainterGridEl.appendChild(cell);
-  }));
+  painter.canvas.forEach((row, r) =>
+    row.forEach((v, c) => {
+      const cell = document.createElement('div');
+      cell.className = 'shape-cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      shapePainterGridEl.appendChild(cell);
+    }),
+  );
   shapePainterScrollEl.scrollLeft += dx;
-  shapePainterScrollEl.scrollTop  += dy;
+  shapePainterScrollEl.scrollTop += dy;
   _refreshShapeCells();
 }
 
@@ -135,7 +154,8 @@ function _refreshShapeCells() {
   const canvas = shapePainter.canvas;
   const box = _getShapeBounds(canvas);
   shapePainterGridEl.querySelectorAll('.shape-cell').forEach(cell => {
-    const r = +cell.dataset.r, c = +cell.dataset.c;
+    const r = +cell.dataset.r,
+      c = +cell.dataset.c;
     const isOn = !!canvas[r][c];
     cell.classList.toggle('on', isOn);
     cell.classList.toggle('blocked', !isOn && !_isShapeCellAllowed(box, r, c));
@@ -147,8 +167,7 @@ function _updateShapePainterReadout() {
   const cropped = normalizeShape(shapePainter.canvas);
   const weight = getShapeCellCount(cropped);
   document.getElementById('shape-painter-weight').textContent = weight;
-  document.getElementById('shape-painter-size').textContent =
-    weight ? `${cropped[0].length} × ${cropped.length}` : '—';
+  document.getElementById('shape-painter-size').textContent = weight ? `${cropped[0].length} × ${cropped.length}` : '—';
   // An item has to take up at least one cell.
   document.getElementById('shape-painter-done').disabled = !weight;
 }
@@ -156,34 +175,46 @@ function _updateShapePainterReadout() {
 // The filled cells' bounding box, or null for an empty canvas.
 function _getShapeBounds(canvas) {
   let box = null;
-  canvas.forEach((row, r) => row.forEach((v, c) => {
-    if (!v) return;
-    if (!box) box = { minR: r, maxR: r, minC: c, maxC: c };
-    box.minR = Math.min(box.minR, r); box.maxR = Math.max(box.maxR, r);
-    box.minC = Math.min(box.minC, c); box.maxC = Math.max(box.maxC, c);
-  }));
+  canvas.forEach((row, r) =>
+    row.forEach((v, c) => {
+      if (!v) return;
+      if (!box) box = { minR: r, maxR: r, minC: c, maxC: c };
+      box.minR = Math.min(box.minR, r);
+      box.maxR = Math.max(box.maxR, r);
+      box.minC = Math.min(box.minC, c);
+      box.maxC = Math.max(box.maxC, c);
+    }),
+  );
   return box;
 }
 
 // Whether filling (r, c) keeps the shape within SHAPE_MAX_CELLS each way.
 function _isShapeCellAllowed(box, r, c) {
   if (!box) return true;
-  return Math.max(box.maxC, c) - Math.min(box.minC, c) + 1 <= SHAPE_MAX_CELLS
-      && Math.max(box.maxR, r) - Math.min(box.minR, r) + 1 <= SHAPE_MAX_CELLS;
+  return (
+    Math.max(box.maxC, c) - Math.min(box.minC, c) + 1 <= SHAPE_MAX_CELLS &&
+    Math.max(box.maxR, r) - Math.min(box.minR, r) + 1 <= SHAPE_MAX_CELLS
+  );
 }
 
-function _endShapeStroke() { shapeStroke = null; }
+function _endShapeStroke() {
+  shapeStroke = null;
+}
 
 function _paintShapeCell(cell) {
   if (!cell || !cell.classList.contains('shape-cell')) return;
-  const r = +cell.dataset.r, c = +cell.dataset.c;
+  const r = +cell.dataset.r,
+    c = +cell.dataset.c;
   const canvas = shapePainter.canvas;
   if (canvas[r][c] === shapeStroke) return;
   if (shapeStroke && !_isShapeCellAllowed(_getShapeBounds(canvas), r, c)) return;
   canvas[r][c] = shapeStroke;
   // Painting toward an edge grows the canvas there and then; the cells are
   // rebuilt, which is fine — the next move finds its cell by position.
-  if (shapeStroke && _growShapeCanvas()) { _renderShapePainter(); return; }
+  if (shapeStroke && _growShapeCanvas()) {
+    _renderShapePainter();
+    return;
+  }
   _refreshShapeCells();
 }
 
@@ -227,9 +258,11 @@ function renderShapePreview(el, shape) {
   const normalized = normalizeShape(shape);
   el.style.gridTemplateColumns = `repeat(${normalized[0].length}, 14px)`;
   el.innerHTML = '';
-  normalized.forEach(row => row.forEach(v => {
-    const cell = document.createElement('div');
-    cell.className = 'shape-preview-cell' + (v ? ' on' : '');
-    el.appendChild(cell);
-  }));
+  normalized.forEach(row =>
+    row.forEach(v => {
+      const cell = document.createElement('div');
+      cell.className = 'shape-preview-cell' + (v ? ' on' : '');
+      el.appendChild(cell);
+    }),
+  );
 }

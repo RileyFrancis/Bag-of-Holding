@@ -6,7 +6,7 @@
 const DRAG_THRESHOLD = 6; // px of movement before a press becomes a drag
 
 let dragHoverSlotId = null; // slot id the drag ghost is currently hovering over
-let dragIntent = null;      // pending drag: waiting to see if pointer moves enough
+let dragIntent = null; // pending drag: waiting to see if pointer moves enough
 
 // ─── DRAG START ──────────────────────────────────────────────────────────────
 // Pointer down on a placed item: arm a drag that starts once the pointer moves
@@ -15,7 +15,10 @@ function onItemPointerDown(e) {
   if (e.button !== 0) return;
   if (isReadOnly()) return;
   clearTooltip();
-  if (state.mode === 'placing') { cancelPlacing(); return; }
+  if (state.mode === 'placing') {
+    cancelPlacing();
+    return;
+  }
 
   const el = e.currentTarget;
   const instanceId = el.dataset.instanceId;
@@ -26,12 +29,12 @@ function onItemPointerDown(e) {
   if (!template) return;
 
   const shape = getRotatedShape(template.shape, inst.rotation);
-  const dims  = getShapeDims(shape);
+  const dims = getShapeDims(shape);
 
   // The cell under the pointer becomes the drag anchor
-  const itemRect  = el.getBoundingClientRect();
-  const localX    = e.clientX - itemRect.left;
-  const localY    = e.clientY - itemRect.top;
+  const itemRect = el.getBoundingClientRect();
+  const localX = e.clientX - itemRect.left;
+  const localY = e.clientY - itemRect.top;
   const anchorCol = Math.floor(localX / CELL);
   const anchorRow = Math.floor(localY / CELL);
 
@@ -39,10 +42,12 @@ function onItemPointerDown(e) {
 
   // Record intent but don't start the drag until the pointer moves enough
   dragIntent = {
-    instanceId, el,
+    instanceId,
+    el,
     anchorRow: Math.min(anchorRow, dims.rows - 1),
     anchorCol: Math.min(anchorCol, dims.cols - 1),
-    startX: e.clientX, startY: e.clientY,
+    startX: e.clientX,
+    startY: e.clientY,
   };
 
   document.addEventListener('pointermove', _onDragIntentMove);
@@ -85,8 +90,12 @@ function _activateItemDrag(intent, e) {
 
   state.mode = 'dragging';
   state.dragging = {
-    instanceId, anchorRow, anchorCol,
-    origRow: inst.row, origCol: inst.col, origRotation: inst.rotation,
+    instanceId,
+    anchorRow,
+    anchorCol,
+    origRow: inst.row,
+    origCol: inst.col,
+    origRotation: inst.rotation,
   };
 
   el.classList.add('dragging-source');
@@ -109,7 +118,10 @@ function onStashPointerDown(e, instanceId) {
   if (e.button !== 0) return;
   if (isReadOnly()) return;
   clearTooltip();
-  if (state.mode === 'placing') { cancelPlacing(); return; }
+  if (state.mode === 'placing') {
+    cancelPlacing();
+    return;
+  }
 
   const inst = state.instances[instanceId];
   if (!inst) return;
@@ -123,7 +135,7 @@ function onStashPointerDown(e, instanceId) {
     instanceId,
     anchorRow: 0,
     anchorCol: 0,
-    origRow: null,   // null = came from stash, not the grid
+    origRow: null, // null = came from stash, not the grid
     origCol: null,
     origRotation: inst.rotation ?? 0,
   };
@@ -138,7 +150,9 @@ function onStashPointerDown(e, instanceId) {
 
 // Re-run the drag move for a still cursor, on frames where auto-scroll moved
 // the content under it instead.
-function _replayDragMoveAt(x, y) { _onDragMove({ clientX: x, clientY: y }); }
+function _replayDragMoveAt(x, y) {
+  _onDragMove({ clientX: x, clientY: y });
+}
 
 // ─── DRAG MOVE AND DROP ──────────────────────────────────────────────────────
 function _onDragMove(e) {
@@ -154,8 +168,7 @@ function _onDragMove(e) {
   if (pos) {
     const { row: gr, col: gc } = pos;
     const screenPos = getGhostScreenPos(0, 0, gr, gc);
-    const isValid = canPlace(shape, gr, gc, drag.instanceId) ||
-                    !!_getStackMergeTarget(drag.instanceId, gr, gc);
+    const isValid = canPlace(shape, gr, gc, drag.instanceId) || !!_getStackMergeTarget(drag.instanceId, gr, gc);
     setGhostVisibility(true);
     moveGhost(screenPos.x, screenPos.y, isValid);
     highlightCells(shape, gr, gc, isValid);
@@ -281,13 +294,17 @@ function _getStackMergeTarget(instanceId, row, col) {
 function getGridPosAtCursor(clientX, clientY, anchorRow, anchorCol) {
   const scrollEl = document.getElementById('grid-scroll');
   const scrollRect = scrollEl.getBoundingClientRect();
-  if (clientX < scrollRect.left || clientX > scrollRect.right ||
-      clientY < scrollRect.top  || clientY > scrollRect.bottom) {
+  if (
+    clientX < scrollRect.left ||
+    clientX > scrollRect.right ||
+    clientY < scrollRect.top ||
+    clientY > scrollRect.bottom
+  ) {
     return null;
   }
   const rect = gridEl.getBoundingClientRect();
   const col = Math.floor((clientX - rect.left) / CELL) - anchorCol;
-  const row = Math.floor((clientY - rect.top)  / CELL) - anchorRow;
+  const row = Math.floor((clientY - rect.top) / CELL) - anchorRow;
   return { row, col };
 }
 
@@ -362,12 +379,22 @@ document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea, select')) return;
 
   if (e.key === 'r' || e.key === 'R') {
-    if (state.mode === 'placing') { _rotatePlacingItem(); return; }
-    if (state.mode === 'dragging') { _rotateDraggedItem(); return; }
+    if (state.mode === 'placing') {
+      _rotatePlacingItem();
+      return;
+    }
+    if (state.mode === 'dragging') {
+      _rotateDraggedItem();
+      return;
+    }
   }
 });
 
-registerEscapeLayer(ESCAPE_TIER.GESTURE, () => state.mode !== 'idle', () => {
-  cancelPlacing();
-  if (state.mode === 'dragging') _cancelItemDrag();
-});
+registerEscapeLayer(
+  ESCAPE_TIER.GESTURE,
+  () => state.mode !== 'idle',
+  () => {
+    cancelPlacing();
+    if (state.mode === 'dragging') _cancelItemDrag();
+  },
+);

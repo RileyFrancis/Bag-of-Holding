@@ -17,36 +17,106 @@ const MD_LIST_RE = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
 // The sanitizer's allowlists are the contract: anything not named here does not survive.
 // Tags whose whole job is how the text looks — inert markup:
 const MD_ALLOWED_TAGS = new Set([
-  'p', 'br', 'hr', 'div', 'span',
-  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-  'strong', 'b', 'em', 'i', 'u', 's', 'del', 'ins', 'mark', 'small', 'sub', 'sup',
-  'code', 'pre', 'kbd', 'samp', 'var', 'abbr', 'cite', 'q', 'time',
-  'blockquote', 'ul', 'ol', 'li', 'dl', 'dt', 'dd',
-  'a', 'img', 'figure', 'figcaption',
-  'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
+  'p',
+  'br',
+  'hr',
+  'div',
+  'span',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  's',
+  'del',
+  'ins',
+  'mark',
+  'small',
+  'sub',
+  'sup',
+  'code',
+  'pre',
+  'kbd',
+  'samp',
+  'var',
+  'abbr',
+  'cite',
+  'q',
+  'time',
+  'blockquote',
+  'ul',
+  'ol',
+  'li',
+  'dl',
+  'dt',
+  'dd',
+  'a',
+  'img',
+  'figure',
+  'figcaption',
+  'table',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'th',
+  'td',
+  'caption',
+  'colgroup',
+  'col',
 ]);
 
 // Dropped WITH their contents — an unknown tag is merely unwrapped, but the text
 // inside a `<script>` IS the payload.
 const MD_DROP_WHOLE = new Set([
-  'script', 'style', 'iframe', 'object', 'embed', 'applet', 'link', 'meta',
-  'base', 'form', 'input', 'button', 'select', 'option', 'textarea', 'noscript',
-  'template', 'svg', 'math', 'audio', 'video', 'source', 'track', 'canvas',
-  'frame', 'frameset', 'portal', 'dialog',
+  'script',
+  'style',
+  'iframe',
+  'object',
+  'embed',
+  'applet',
+  'link',
+  'meta',
+  'base',
+  'form',
+  'input',
+  'button',
+  'select',
+  'option',
+  'textarea',
+  'noscript',
+  'template',
+  'svg',
+  'math',
+  'audio',
+  'video',
+  'source',
+  'track',
+  'canvas',
+  'frame',
+  'frameset',
+  'portal',
+  'dialog',
 ]);
 
 const MD_ALLOWED_ATTRS = {
-  '*':  ['title', 'style', 'dir', 'lang'],
-  a:    ['href', 'target', 'rel'],
-  img:  ['src', 'alt', 'width', 'height'],
-  ol:   ['start', 'reversed', 'type'],
-  li:   ['value'],
-  th:   ['colspan', 'rowspan', 'scope'],
-  td:   ['colspan', 'rowspan'],
-  col:  ['span'],
+  '*': ['title', 'style', 'dir', 'lang'],
+  a: ['href', 'target', 'rel'],
+  img: ['src', 'alt', 'width', 'height'],
+  ol: ['start', 'reversed', 'type'],
+  li: ['value'],
+  th: ['colspan', 'rowspan', 'scope'],
+  td: ['colspan', 'rowspan'],
+  col: ['span'],
   colgroup: ['span'],
   time: ['datetime'],
-  code: ['class'],   // the language- hint this file writes, nothing else
+  code: ['class'], // the language- hint this file writes, nothing else
 };
 
 // Stands in for a lifted tag while the Markdown is parsed; printable, like `@@MD<n>@@`.
@@ -73,8 +143,8 @@ function _liftTagsOut(src) {
   if (typeof parseTagString !== 'function' || !hasTagSyntax(raw)) return { text: raw, tags: [], paths: [] };
   const tags = [];
   const paths = [];
-  const text = parseTagString(raw).children
-    .map((node, i) => {
+  const text = parseTagString(raw)
+    .children.map((node, i) => {
       if (node.type === 'text') return node.text;
       paths.push(i);
       return `@@TAG${tags.push(node) - 1}@@`;
@@ -101,9 +171,15 @@ function _restoreTagChips(fragment, tags, paths) {
       pieces.append(textNode.nodeValue.slice(last, at));
       last = at + match.length;
       const tag = tags[n];
-      if (!tag || used.has(n)) { pieces.append(match); return match; }
+      if (!tag || used.has(n)) {
+        pieces.append(match);
+        return match;
+      }
       used.add(n);
-      if (isInCode) { pieces.append(serializeTagNode(tag)); return match; }
+      if (isInCode) {
+        pieces.append(serializeTagNode(tag));
+        return match;
+      }
       const chip = buildTagChip(tag);
       if (chip.dataset) chip.dataset.tagPath = String(paths[n]);
       pieces.append(chip);
@@ -120,14 +196,19 @@ function _convertMarkdownToFragment(src) {
 
 // ─── BLOCKS ─────────────────────────────────────────────────────────────────
 function _convertMarkdownToHTML(src) {
-  const lines = String(src ?? '').replace(/\r\n?/g, '\n').split('\n');
+  const lines = String(src ?? '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n');
   const out = [];
   let i = 0;
 
   while (i < lines.length) {
     const line = lines[i];
 
-    if (!line.trim()) { i++; continue; }
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
 
     // ── Fenced code ── everything to the closing fence, verbatim.
     const fence = line.match(/^\s{0,3}(```+|~~~+)\s*([\w-]*)\s*$/);
@@ -136,7 +217,8 @@ function _convertMarkdownToHTML(src) {
       const body = [];
       i++;
       while (i < lines.length && !new RegExp('^\\s{0,3}' + close + '{3,}\\s*$').test(lines[i])) {
-        body.push(lines[i]); i++;
+        body.push(lines[i]);
+        i++;
       }
       i++; // the closing fence, or the end of the text
       const lang = fence[2] ? ` class="language-${fence[2].replace(/[^\w-]/g, '')}"` : '';
@@ -145,7 +227,11 @@ function _convertMarkdownToHTML(src) {
     }
 
     // ── Horizontal rule ── before headings, so `---` is never a stray heading.
-    if (/^\s{0,3}([-*_])\s*(?:\1\s*){2,}$/.test(line)) { out.push('<hr>'); i++; continue; }
+    if (/^\s{0,3}([-*_])\s*(?:\1\s*){2,}$/.test(line)) {
+      out.push('<hr>');
+      i++;
+      continue;
+    }
 
     // ── ATX heading ──
     const h = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
@@ -161,7 +247,8 @@ function _convertMarkdownToHTML(src) {
     if (/^\s{0,3}>/.test(line)) {
       const body = [];
       while (i < lines.length && /^\s{0,3}>/.test(lines[i])) {
-        body.push(lines[i].replace(/^\s{0,3}>\s?/, '')); i++;
+        body.push(lines[i].replace(/^\s{0,3}>\s?/, ''));
+        i++;
       }
       out.push(`<blockquote>${_convertMarkdownToHTML(body.join('\n'))}</blockquote>`);
       continue;
@@ -180,24 +267,34 @@ function _convertMarkdownToHTML(src) {
     // instead of being wrapped in a <p> and inline-formatted.
     if (/^\s{0,3}<[a-zA-Z!/]/.test(line)) {
       const body = [];
-      while (i < lines.length && lines[i].trim()) { body.push(lines[i]); i++; }
+      while (i < lines.length && lines[i].trim()) {
+        body.push(lines[i]);
+        i++;
+      }
       out.push(body.join('\n'));
       continue;
     }
 
     // ── Paragraph ── to the next blank line or block opener.
     const para = [];
-    while (i < lines.length && lines[i].trim()
-           && !MD_LIST_RE.test(lines[i])
-           && !/^\s{0,3}(#{1,6}\s|>|```|~~~|<[a-zA-Z!/])/.test(lines[i])
-           && !/^\s{0,3}([-*_])\s*(?:\1\s*){2,}$/.test(lines[i])) {
-      para.push(lines[i]); i++;
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !MD_LIST_RE.test(lines[i]) &&
+      !/^\s{0,3}(#{1,6}\s|>|```|~~~|<[a-zA-Z!/])/.test(lines[i]) &&
+      !/^\s{0,3}([-*_])\s*(?:\1\s*){2,}$/.test(lines[i])
+    ) {
+      para.push(lines[i]);
+      i++;
     }
 
     // The loop above must always consume something — the paragraph-stopping
     // tests are looser than the block-opening ones, so a line like "```js extra"
     // can fall through every branch and hang on `i`. Take it as one paragraph line.
-    if (!para.length) { para.push(lines[i]); i++; }
+    if (!para.length) {
+      para.push(lines[i]);
+      i++;
+    }
 
     out.push(`<p>${_convertInlineMarkdown(para.join('\n'))}</p>`);
   }
@@ -221,8 +318,7 @@ function _collectListItems(lines, start) {
       text: m[3],
     });
     i++;
-    while (i < lines.length && lines[i].trim()
-           && !MD_LIST_RE.test(lines[i]) && /^\s{2,}\S/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() && !MD_LIST_RE.test(lines[i]) && /^\s{2,}\S/.test(lines[i])) {
       items[items.length - 1].text += '\n' + lines[i].trim();
       i++;
     }
@@ -238,7 +334,7 @@ function _buildListHTML(items, pos, indent) {
 
   while (pos < items.length && items[pos].indent >= indent) {
     if (items[pos].indent > indent) {
-      if (!parts.length) break;             // over-indented with nothing to nest under
+      if (!parts.length) break; // over-indented with nothing to nest under
       const [inner, next] = _buildListHTML(items, pos, items[pos].indent);
       parts[parts.length - 1] += inner;
       pos = next;
@@ -263,24 +359,29 @@ function _convertInlineMarkdown(text) {
 
   let s = String(text)
     .replace(/`([^`]+)`/g, (m, code) => hold(`<code>${escapeHTML(code)}</code>`))
-    .replace(/\\([\\`*_{}\[\]()#+\-.!~>])/g, (m, ch) => hold(escapeHTML(ch)));
+    .replace(/\\([\\`*_{}[\]()#+\-.!~>])/g, (m, ch) => hold(escapeHTML(ch)));
 
   // Images before links — the syntax differs by one leading character.
-  s = s.replace(/!\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+"([^"]*)")?\s*\)/g,
+  s = s.replace(
+    /!\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+"([^"]*)")?\s*\)/g,
     (m, alt, src, title) =>
-      `<img src="${_escapeAttr(src)}" alt="${_escapeAttr(alt)}"${title ? ` title="${_escapeAttr(title)}"` : ''}>`);
+      `<img src="${_escapeAttr(src)}" alt="${_escapeAttr(alt)}"${title ? ` title="${_escapeAttr(title)}"` : ''}>`,
+  );
 
-  s = s.replace(/\[([^\]]+)\]\(\s*([^)\s]+)(?:\s+"([^"]*)")?\s*\)/g,
+  s = s.replace(
+    /\[([^\]]+)\]\(\s*([^)\s]+)(?:\s+"([^"]*)")?\s*\)/g,
     (m, label, href, title) =>
-      `<a href="${_escapeAttr(href)}"${title ? ` title="${_escapeAttr(title)}"` : ''}>${label}</a>`);
+      `<a href="${_escapeAttr(href)}"${title ? ` title="${_escapeAttr(title)}"` : ''}>${label}</a>`,
+  );
 
   // `**` before `*`, so the longer marker wins. The `_` forms additionally
   // refuse to fire inside a word, or snake_case names would come out italic.
-  s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>')
-       .replace(/(^|[^\w\\])__(?=\S)([\s\S]*?\S)__(?!\w)/g, '$1<strong>$2</strong>')
-       .replace(/~~(?=\S)([\s\S]*?\S)~~/g, '<del>$1</del>')
-       .replace(/\*(?=\S)([\s\S]*?\S)\*/g, '<em>$1</em>')
-       .replace(/(^|[^\w\\])_(?=\S)([\s\S]*?\S)_(?!\w)/g, '$1<em>$2</em>');
+  s = s
+    .replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^\w\\])__(?=\S)([\s\S]*?\S)__(?!\w)/g, '$1<strong>$2</strong>')
+    .replace(/~~(?=\S)([\s\S]*?\S)~~/g, '<del>$1</del>')
+    .replace(/\*(?=\S)([\s\S]*?\S)\*/g, '<em>$1</em>')
+    .replace(/(^|[^\w\\])_(?=\S)([\s\S]*?\S)_(?!\w)/g, '$1<em>$2</em>');
 
   // A single newline is a line break — standard Markdown wants two trailing
   // spaces, which nobody writing a backstory in a box knows.
@@ -307,7 +408,10 @@ function _stripInvisibleChars(raw) {
   return String(raw)
     .replace(/&#[^;]{1,8};?/g, '')
     .split('')
-    .filter(ch => { const c = ch.charCodeAt(0); return c > 32 && c !== 127; })
+    .filter(ch => {
+      const c = ch.charCodeAt(0);
+      return c > 32 && c !== 127;
+    })
     .join('');
 }
 
@@ -330,20 +434,26 @@ function _isSafeStyle(value) {
 
 function _sanitizeHTML(html) {
   const tpl = document.createElement('template');
-  tpl.innerHTML = html;          // inert: a template's content has no browsing
-  _scrubNode(tpl.content);       // context, so nothing here loads or runs
+  tpl.innerHTML = html; // inert: a template's content has no browsing
+  _scrubNode(tpl.content); // context, so nothing here loads or runs
   return tpl.content;
 }
 
 function _scrubNode(node) {
   // A live list would shift under the unwrapping below.
   Array.from(node.childNodes).forEach(child => {
-    if (child.nodeType === Node.COMMENT_NODE) { child.remove(); return; }
+    if (child.nodeType === Node.COMMENT_NODE) {
+      child.remove();
+      return;
+    }
     if (child.nodeType !== Node.ELEMENT_NODE) return;
 
     const tag = child.tagName.toLowerCase();
 
-    if (MD_DROP_WHOLE.has(tag)) { child.remove(); return; }
+    if (MD_DROP_WHOLE.has(tag)) {
+      child.remove();
+      return;
+    }
 
     if (!MD_ALLOWED_TAGS.has(tag)) {
       // Unwrap: keep the writing, lose the tag.
@@ -367,7 +477,10 @@ function _scrubAttributes(el, tag) {
     // Every `on*` handler, whatever it is attached to. Checked before the
     // allowlist rather than relying on it, because this is the one class of
     // attribute that must never survive a later edit to the lists above.
-    if (name.startsWith('on') || !allowed.includes(name)) { el.removeAttribute(attr.name); return; }
+    if (name.startsWith('on') || !allowed.includes(name)) {
+      el.removeAttribute(attr.name);
+      return;
+    }
 
     if (name === 'href' && !_isSafeURL(value, { schemes: ['http', 'https', 'mailto', 'tel'], data: false })) {
       el.removeAttribute(attr.name);

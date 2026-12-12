@@ -44,12 +44,14 @@ function updateWeightDisplay() {
   const carried = Math.round(getTotalCarriedWeight() * 100) / 100;
   const level = getEncumbranceLevel();
 
-  document.getElementById('weight-carried').textContent  = carried;
+  document.getElementById('weight-carried').textContent = carried;
   document.getElementById('weight-capacity').textContent = normal;
   const indicator = document.getElementById('weight-indicator');
   indicator.dataset.level = level;
-  indicator.setAttribute('aria-label', `${carried} of ${normal} lb carried`
-    + (level >= 2 ? ', Heavily Encumbered' : level >= 1 ? ', Encumbered' : ''));
+  indicator.setAttribute(
+    'aria-label',
+    `${carried} of ${normal} lb carried` + (level >= 2 ? ', Heavily Encumbered' : level >= 1 ? ', Encumbered' : ''),
+  );
 
   document.querySelectorAll('#weight-card .weight-level').forEach(row => {
     row.classList.toggle('current', Number(row.dataset.level) === level);

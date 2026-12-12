@@ -31,9 +31,9 @@ const SHEET_DRAG_SLOP = 4;
 
 // The widgets, in index.html order. Read from the markup, not written out again
 // here — the sections ARE the markup.
-const SHEET_WIDGET_IDS = Array.from(
-  document.querySelectorAll('#sheet-widget-store .sheet-widget')
-).map(el => el.dataset.widget);
+const SHEET_WIDGET_IDS = Array.from(document.querySelectorAll('#sheet-widget-store .sheet-widget')).map(
+  el => el.dataset.widget,
+);
 
 // A row too narrow to give every child `SHEET_MIN_COL` folds into a stack; it
 // unfolds only past this much extra width (px). The hysteresis is needed: folding
@@ -54,20 +54,28 @@ let lastSheetWidth = -1;
 // `size` is the node's share of its parent — used only by `row` parents. Stored
 // on the node so it travels with the node when one is moved.
 
-function _createSheetWidgetNode(id, size) { return { t: 'w', id, size: size ?? 1 }; }
+function _createSheetWidgetNode(id, size) {
+  return { t: 'w', id, size: size ?? 1 };
+}
 
 // The default arrangement below the identity block: Abilities & Skills beside a
 // column of the shorter boxes at 2:1, then full-width bands.
 function _getDefaultSheetLayout() {
   return {
-    t: 's', dir: 'col', size: 1,
+    t: 's',
+    dir: 'col',
+    size: 1,
     kids: [
       {
-        t: 's', dir: 'row', size: 1,
+        t: 's',
+        dir: 'row',
+        size: 1,
         kids: [
           _createSheetWidgetNode('abilities', 2),
           {
-            t: 's', dir: 'col', size: 1,
+            t: 's',
+            dir: 'col',
+            size: 1,
             kids: ['statuses', 'combat', 'hp', 'death', 'prof'].map(id => _createSheetWidgetNode(id)),
           },
         ],
@@ -76,7 +84,9 @@ function _getDefaultSheetLayout() {
       // want the width. Species and Feats stack beside Class Features because
       // they read together, and both are usually short.
       {
-        t: 's', dir: 'row', size: 1,
+        t: 's',
+        dir: 'row',
+        size: 1,
         kids: [
           _createSheetWidgetNode('features'),
           { t: 's', dir: 'col', size: 1, kids: [_createSheetWidgetNode('species'), _createSheetWidgetNode('feats')] },
@@ -104,14 +114,20 @@ function _normalizeSheetLayout(node) {
       // A row inside a row is the same row — fold it in, scaling its children so
       // they keep between them exactly the share the container had.
       const total = n.kids.reduce((sum, k) => sum + k.size, 0) || 1;
-      n.kids.forEach(k => { k.size = k.size / total * n.size; kids.push(k); });
+      n.kids.forEach(k => {
+        k.size = (k.size / total) * n.size;
+        kids.push(k);
+      });
       return;
     }
     kids.push(n);
   });
 
   if (kids.length === 0) return null;
-  if (kids.length === 1) { kids[0].size = node.size; return kids[0]; }
+  if (kids.length === 1) {
+    kids[0].size = node.size;
+    return kids[0];
+  }
   node.kids = kids;
   return node;
 }
@@ -124,7 +140,9 @@ function _forEachSheetNode(node, fn) {
 
 function _findSheetWidgetNode(id) {
   let found = null;
-  _forEachSheetNode(sheetLayout, n => { if (n.t === 'w' && n.id === id) found = n; });
+  _forEachSheetNode(sheetLayout, n => {
+    if (n.t === 'w' && n.id === id) found = n;
+  });
   return found;
 }
 
@@ -143,7 +161,10 @@ function _findSheetParent(node, child) {
 function _detachSheetWidget(node, id) {
   if (!node || node.t !== 's') return false;
   const i = node.kids.findIndex(k => k.t === 'w' && k.id === id);
-  if (i >= 0) { node.kids.splice(i, 1); return true; }
+  if (i >= 0) {
+    node.kids.splice(i, 1);
+    return true;
+  }
   return node.kids.some(k => _detachSheetWidget(k, id));
 }
 
@@ -176,8 +197,7 @@ function _sanitizeSheetLayout(raw) {
   if (missing.length) {
     const added = missing.map(id => _createSheetWidgetNode(id));
     tree = _normalizeSheetLayout(
-      tree ? { t: 's', dir: 'col', size: 1, kids: [tree, ...added] }
-           : { t: 's', dir: 'col', size: 1, kids: added }
+      tree ? { t: 's', dir: 'col', size: 1, kids: [tree, ...added] } : { t: 's', dir: 'col', size: 1, kids: added },
     );
   }
   return tree ?? _normalizeSheetLayout(_getDefaultSheetLayout());
@@ -191,12 +211,20 @@ function _getShareOrOne(n) {
 // ─── PERSISTENCE ───
 function _loadSheetLayout() {
   let raw = null;
-  try { raw = JSON.parse(localStorage.getItem(SHEET_LAYOUT_KEY)); } catch (e) { raw = null; }
+  try {
+    raw = JSON.parse(localStorage.getItem(SHEET_LAYOUT_KEY));
+  } catch (e) {
+    raw = null;
+  }
   sheetLayout = _sanitizeSheetLayout(raw ?? _getDefaultSheetLayout());
 }
 
 function _saveSheetLayout() {
-  try { localStorage.setItem(SHEET_LAYOUT_KEY, JSON.stringify(sheetLayout)); } catch (e) { /* full or blocked */ }
+  try {
+    localStorage.setItem(SHEET_LAYOUT_KEY, JSON.stringify(sheetLayout));
+  } catch (e) {
+    /* full or blocked */
+  }
 }
 
 // Not wired to any control yet. Kept because the arrangement is otherwise only
@@ -294,8 +322,10 @@ function _createSheetSeam(split, index) {
     seam.setPointerCapture(e.pointerId);
     seam.classList.add('dragging');
 
-    const a = split.kids[index], b = split.kids[index + 1];
-    const aEl = seam.previousElementSibling, bEl = seam.nextElementSibling;
+    const a = split.kids[index],
+      b = split.kids[index + 1];
+    const aEl = seam.previousElementSibling,
+      bEl = seam.nextElementSibling;
     const startX = e.clientX;
     const aPx = aEl.getBoundingClientRect().width;
     const bPx = bEl.getBoundingClientRect().width;
@@ -323,7 +353,8 @@ function _createSheetSeam(split, index) {
   });
 
   seam.addEventListener('dblclick', () => {
-    const a = split.kids[index], b = split.kids[index + 1];
+    const a = split.kids[index],
+      b = split.kids[index + 1];
     const half = (a.size + b.size) / 2;
     a.size = b.size = half;
     _saveSheetLayout();
@@ -365,8 +396,11 @@ function _onSheetDragMove(e) {
   if (!sheetDrag) return;
   if (!sheetDrag.live) {
     // A press that never moves is a click on a heading.
-    if (Math.abs(e.clientX - sheetDrag.startX) < SHEET_DRAG_SLOP &&
-        Math.abs(e.clientY - sheetDrag.startY) < SHEET_DRAG_SLOP) return;
+    if (
+      Math.abs(e.clientX - sheetDrag.startX) < SHEET_DRAG_SLOP &&
+      Math.abs(e.clientY - sheetDrag.startY) < SHEET_DRAG_SLOP
+    )
+      return;
     sheetDrag.live = true;
     document.getElementById('character-sheet').classList.add('sheet-arranging');
     sheetDrag.el.classList.add('dragging');
@@ -394,7 +428,9 @@ function _onSheetDragEnd() {
   _applySheetDrop(drag.id, drag.target);
 }
 
-function _onSheetDragCancel() { _endSheetDrag(); }
+function _onSheetDragCancel() {
+  _endSheetDrag();
+}
 
 function _endSheetDrag() {
   if (!sheetDrag) return;
@@ -430,21 +466,27 @@ function _getSheetDropTargetAt(x, y) {
   // Distances to the layout's four edges. Only an on-screen edge can be close —
   // scroll the sheet away from the top and `dTop` grows past the band on its own.
   const d = {
-    top: y - hr.top, bottom: hr.bottom - y,
-    left: x - hr.left, right: hr.right - x,
+    top: y - hr.top,
+    bottom: hr.bottom - y,
+    left: x - hr.left,
+    right: hr.right - x,
   };
   const nearest = Object.keys(d).reduce((a, b) => (d[a] <= d[b] ? a : b));
   if (d[nearest] < SHEET_RIM) return { root: true, edge: nearest, rect: hr };
 
   // Otherwise: the section under the cursor, or the nearest to it.
-  let best = null, bestDist = Infinity;
+  let best = null,
+    bestDist = Infinity;
   host.querySelectorAll('.sheet-widget').forEach(el => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return;
     const dx = Math.max(r.left - x, 0, x - r.right);
     const dy = Math.max(r.top - y, 0, y - r.bottom);
     const dist = dx * dx + dy * dy;
-    if (dist < bestDist) { bestDist = dist; best = { el, rect: r }; }
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = { el, rect: r };
+    }
   });
   if (!best) return null;
 
@@ -477,7 +519,10 @@ function _showSheetDropFeedback(target, x, y) {
   const onSelf = target && !target.root && target.node.id === sheetDrag.id;
   if (!target || onSelf) {
     zone.classList.add('hidden');
-    if (!target) { hint.classList.add('hidden'); return; }
+    if (!target) {
+      hint.classList.add('hidden');
+      return;
+    }
   }
 
   const base = paper.getBoundingClientRect();
@@ -491,18 +536,27 @@ function _showSheetDropFeedback(target, x, y) {
       : (target.edge === 'top' || target.edge === 'bottom' ? r.height : r.width) / 2;
 
     const box = {
-      left: r.left, top: r.top, width: r.width, height: r.height,
+      left: r.left,
+      top: r.top,
+      width: r.width,
+      height: r.height,
     };
-    if (target.edge === 'top')    box.height = depth;
-    if (target.edge === 'bottom') { box.top = r.bottom - depth; box.height = depth; }
-    if (target.edge === 'left')   box.width = depth;
-    if (target.edge === 'right')  { box.left = r.right - depth; box.width = depth; }
+    if (target.edge === 'top') box.height = depth;
+    if (target.edge === 'bottom') {
+      box.top = r.bottom - depth;
+      box.height = depth;
+    }
+    if (target.edge === 'left') box.width = depth;
+    if (target.edge === 'right') {
+      box.left = r.right - depth;
+      box.width = depth;
+    }
 
     zone.classList.remove('hidden');
     zone.classList.toggle('root', !!target.root);
-    zone.style.left   = (box.left - base.left) + 'px';
-    zone.style.top    = (box.top - base.top) + 'px';
-    zone.style.width  = box.width + 'px';
+    zone.style.left = box.left - base.left + 'px';
+    zone.style.top = box.top - base.top + 'px';
+    zone.style.width = box.width + 'px';
     zone.style.height = box.height + 'px';
   }
 
@@ -510,10 +564,11 @@ function _showSheetDropFeedback(target, x, y) {
   hint.classList.toggle('inert', !!onSelf);
   hint.textContent = _describeSheetDrop(target, onSelf);
   // Measured after the text is in — the chip is as wide as the section's name.
-  const hw = hint.offsetWidth, hh = hint.offsetHeight;
+  const hw = hint.offsetWidth,
+    hh = hint.offsetHeight;
   const flipX = x + 16 + hw > window.innerWidth;
-  hint.style.left = (x - base.left + (flipX ? -16 - hw : 16)) + 'px';
-  hint.style.top  = (y - base.top - hh - 12) + 'px';
+  hint.style.left = x - base.left + (flipX ? -16 - hw : 16) + 'px';
+  hint.style.top = y - base.top - hh - 12 + 'px';
 }
 
 function _describeSheetDrop(target, onSelf) {
@@ -547,7 +602,10 @@ function _applySheetDrop(id, target) {
   _detachSheetWidget(sheetLayout, id);
   sheetLayout = _normalizeSheetLayout(sheetLayout);
   // Nothing left to be moved relative to.
-  if (!sheetLayout || sheetLayout === moving) { sheetLayout = moving; return; }
+  if (!sheetLayout || sheetLayout === moving) {
+    sheetLayout = moving;
+    return;
+  }
   if (target.root) sheetLayout = _insertAtSheetRoot(moving, target.edge);
   else sheetLayout = _insertBesideSheetNode(moving, target.node, target.edge);
 
@@ -561,8 +619,8 @@ function _applySheetDrop(id, target) {
 // (so nothing else shuffles); otherwise the target's slot becomes a new split
 // holding the two.
 function _insertBesideSheetNode(moving, target, edge) {
-  const dir = (edge === 'left' || edge === 'right') ? 'row' : 'col';
-  const before = (edge === 'left' || edge === 'top');
+  const dir = edge === 'left' || edge === 'right' ? 'row' : 'col';
+  const before = edge === 'left' || edge === 'top';
   const parent = _findSheetParent(sheetLayout, target);
 
   if (parent && parent.dir === dir) {
@@ -578,7 +636,7 @@ function _insertBesideSheetNode(moving, target, edge) {
   moving.size = 1;
   split.kids = before ? [moving, target] : [target, moving];
 
-  if (!parent) return split;                              // the target was the root
+  if (!parent) return split; // the target was the root
   parent.kids[parent.kids.indexOf(target)] = split;
   return sheetLayout;
 }
@@ -586,8 +644,8 @@ function _insertBesideSheetNode(moving, target, edge) {
 // The rim: a band across the whole sheet. Joins the root split when it already
 // runs the right way, else the whole layout is demoted to one side of a new one.
 function _insertAtSheetRoot(moving, edge) {
-  const dir = (edge === 'left' || edge === 'right') ? 'row' : 'col';
-  const before = (edge === 'left' || edge === 'top');
+  const dir = edge === 'left' || edge === 'right' ? 'row' : 'col';
+  const before = edge === 'left' || edge === 'top';
   moving.size = 1;
 
   if (sheetLayout.t === 's' && sheetLayout.dir === dir) {
@@ -596,7 +654,9 @@ function _insertAtSheetRoot(moving, edge) {
   }
   sheetLayout.size = 1;
   return {
-    t: 's', dir, size: 1,
+    t: 's',
+    dir,
+    size: 1,
     kids: before ? [moving, sheetLayout] : [sheetLayout, moving],
   };
 }

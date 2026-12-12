@@ -11,9 +11,7 @@
 const THEME_KEY = 'dnd_inventory_theme';
 const THEME_CHOICES = ['light', 'dark', 'system'];
 
-const systemDarkQuery = window.matchMedia
-  ? window.matchMedia('(prefers-color-scheme: dark)')
-  : null;
+const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
 // The stored theme preference: 'light', 'dark' or 'system' (the default).
 function getThemePreference() {
@@ -49,7 +47,11 @@ function _applyTheme(pref, { rerender = true } = {}) {
 
 function _setThemePreference(pref) {
   if (!THEME_CHOICES.includes(pref)) return;
-  try { localStorage.setItem(THEME_KEY, pref); } catch (e) { /* non-fatal */ }
+  try {
+    localStorage.setItem(THEME_KEY, pref);
+  } catch (e) {
+    /* non-fatal */
+  }
   _applyTheme(pref);
 }
 
@@ -64,7 +66,7 @@ function _rerenderThemedContent() {
   clearHostilityColorCache(); // the map bakes hostility colours into a canvas
   renderMapPanel();
   drawBattlemap();
-  renderInitiativePanel();   // its rows are edged in the hostility colours too
+  renderInitiativePanel(); // its rows are edged in the hostility colours too
 
   // Repaint the details card in place (a no-op while it is closed, since
   // closing clears the selection), not via show*Details(), which rewires it.
@@ -86,9 +88,10 @@ function updateThemePickerUI(pref) {
   });
   const hint = document.getElementById('theme-hint');
   if (!hint) return;
-  hint.textContent = pref === 'system'
-    ? `Following your device, which is currently ${_doesSystemPreferDark() ? 'dark' : 'light'}.`
-    : `Always ${pref}, on this browser.`;
+  hint.textContent =
+    pref === 'system'
+      ? `Following your device, which is currently ${_doesSystemPreferDark() ? 'dark' : 'light'}.`
+      : `Always ${pref}, on this browser.`;
 }
 
 // Load the accent and theme, paint them, and wire the theme picker and OS tracking.

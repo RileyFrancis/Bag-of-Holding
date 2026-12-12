@@ -25,10 +25,18 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   box-shadow: var(--shadow-soft);
-  transition: transform 0.15s, border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
-#short-rest-btn { top: 60px; }
-#long-rest-btn  { top: 102px; }
+#short-rest-btn {
+  top: 60px;
+}
+#long-rest-btn {
+  top: 102px;
+}
 
 .rest-dock-btn:hover,
 #rest-dock.short-open #short-rest-btn,
@@ -36,9 +44,18 @@
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--panel));
 }
-.rest-dock-btn:hover { transform: translateY(-2px); }
-.rest-dock-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-.rest-dock-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.rest-dock-btn:hover {
+  transform: translateY(-2px);
+}
+.rest-dock-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.rest-dock-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
 
 /* A long rest is waiting on someone: a dot on the button. */
 #long-rest-btn.pending::after {
@@ -74,15 +91,19 @@
   opacity: 0;
   visibility: hidden;
   clip-path: inset(0 0 0 100% round 18px);
-  transition: clip-path 0.22s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.16s ease,
-              visibility 0s linear 0.22s;
+  transition:
+    clip-path 0.22s cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 0.16s ease,
+    visibility 0s linear 0.22s;
 }
 #rest-dock.short-open #short-rest-tray {
   opacity: 1;
   visibility: visible;
   clip-path: inset(0 0 0 0 round 18px);
-  transition: clip-path 0.26s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.12s ease,
-              visibility 0s;
+  transition:
+    clip-path 0.26s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.12s ease,
+    visibility 0s;
 }
 
 #short-rest-pips {
@@ -95,14 +116,18 @@
   border-radius: 50%;
   border: 1px solid var(--accent);
 }
-.short-rest-pip.left { background: var(--accent); }
+.short-rest-pip.left {
+  background: var(--accent);
+}
 
 #short-rest-count {
   font-size: 12px;
   font-weight: 600;
   color: var(--text);
 }
-#short-rest-tray.empty #short-rest-count { color: var(--text-dim); }
+#short-rest-tray.empty #short-rest-count {
+  color: var(--text-dim);
+}
 
 /* ─── THE REST PROMPT ───────────────────────────────── */
 /* Top centre of the window, over everything but modals. */
@@ -121,8 +146,14 @@
   animation: rest-prompt-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 @keyframes rest-prompt-in {
-  from { opacity: 0; transform: translate(-50%, -10px); }
-  to   { opacity: 1; transform: translate(-50%, 0); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 .rest-prompt-title {
@@ -137,7 +168,9 @@
   line-height: 1.45;
   color: var(--text);
 }
-.rest-prompt-text:empty { display: none; }
+.rest-prompt-text:empty {
+  display: none;
+}
 
 .rest-prompt-body {
   display: flex;
@@ -145,7 +178,9 @@
   gap: 6px;
   margin-top: 8px;
 }
-.rest-prompt-body:empty { display: none; }
+.rest-prompt-body:empty {
+  display: none;
+}
 .rest-prompt-group-label {
   font-size: 10px;
   font-weight: 700;
@@ -167,8 +202,13 @@
   border: 1px solid var(--border);
   border-radius: 10px;
 }
-.rest-prompt-group.resting .rest-prompt-name { border-color: var(--accent-soft); }
-.rest-prompt-group.waiting .rest-prompt-name { color: var(--text-dim); font-style: italic; }
+.rest-prompt-group.resting .rest-prompt-name {
+  border-color: var(--accent-soft);
+}
+.rest-prompt-group.waiting .rest-prompt-name {
+  color: var(--text-dim);
+  font-style: italic;
+}
 
 /* Two figures side by side: HP and Hit Dice. */
 .rest-prompt-stats {
@@ -197,7 +237,9 @@
   font-size: 15px;
   color: var(--text);
 }
-.rest-prompt-body > .rest-stepper { align-self: center; }
+.rest-prompt-body > .rest-stepper {
+  align-self: center;
+}
 .rest-prompt-healed {
   font-size: 12px;
   font-weight: 600;
@@ -250,7 +292,9 @@
   border: 1px solid var(--border);
   border-radius: 6px;
 }
-.rest-supply-row.picked { border-color: var(--accent-soft); }
+.rest-supply-row.picked {
+  border-color: var(--accent-soft);
+}
 /* Spoiled food: a rot tint along the row, still read through `--spoiled` so a
    green custom colour swaps it to the alternate. */
 .rest-supply-row.spoiled {
@@ -258,7 +302,9 @@
   background: color-mix(in srgb, var(--spoiled) 12%, var(--surface));
   box-shadow: inset 3px 0 0 var(--spoiled);
 }
-.rest-supply-row.spoiled .rest-supply-meta { color: color-mix(in srgb, var(--spoiled) 60%, var(--text-dim)); }
+.rest-supply-row.spoiled .rest-supply-meta {
+  color: color-mix(in srgb, var(--spoiled) 60%, var(--text-dim));
+}
 
 /* The camp supplies bar. `--fill` (0–1, set inline) mixes the colour from
    amber when empty to gold when full, or to the rot tint once spoiled food is
@@ -284,9 +330,11 @@
   background: var(--bar);
 }
 .rest-supply-fill.pick {
-  background: repeating-linear-gradient(-45deg,
+  background: repeating-linear-gradient(
+    -45deg,
     color-mix(in srgb, var(--bar) 55%, transparent) 0 4px,
-    color-mix(in srgb, var(--bar) 35%, transparent) 4px 8px);
+    color-mix(in srgb, var(--bar) 35%, transparent) 4px 8px
+  );
 }
 .rest-supply-labels {
   display: flex;
@@ -304,8 +352,13 @@
   font-size: 11px;
   color: var(--text-dim);
 }
-.rest-supply-progress.spoiled { --bar-full: var(--spoiled); }
-.rest-supply-progress.met .rest-supply-need { color: var(--bar-full); font-weight: 600; }
+.rest-supply-progress.spoiled {
+  --bar-full: var(--spoiled);
+}
+.rest-supply-progress.met .rest-supply-need {
+  color: var(--bar-full);
+  font-weight: 600;
+}
 .rest-supply-name {
   font-size: 13px;
   color: var(--text);
@@ -326,9 +379,16 @@
   gap: 8px;
   margin-top: 12px;
 }
-.rest-prompt-actions:empty { display: none; }
+.rest-prompt-actions:empty {
+  display: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  #short-rest-tray, #rest-dock.short-open #short-rest-tray { clip-path: none; }
-  #rest-prompt { animation: none; }
+  #short-rest-tray,
+  #rest-dock.short-open #short-rest-tray {
+    clip-path: none;
+  }
+  #rest-prompt {
+    animation: none;
+  }
 }

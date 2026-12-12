@@ -26,8 +26,8 @@ const SHEET_GRANTED_PROF_NOTES = [
 
 // Total XP needed to reach each level (index 0 = level 1), from the 2024 rules.
 const XP_LEVEL_THRESHOLDS = [
-  0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000,
-  85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000,
+  0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000,
+  265000, 305000, 355000,
 ];
 
 // Whether the ability groups have been built into the page (once per session).
@@ -39,23 +39,31 @@ let isSheetBuilt = false;
 // `_normalizeCharacterMeta()` so a save missing any of them gains it on load.
 function getDefaultSheetFields() {
   return {
-    background: '', alignment: '', subclass: '', xp: 0, size: 'Medium',
+    background: '',
+    alignment: '',
+    subclass: '',
+    xp: 0,
+    size: 'Medium',
     spellsEnabled: true, // whether the Spell Sheet view is offered at all — see spells.js
-    ac: 10, speed: 30,
+    ac: 10,
+    speed: 30,
     hp: { current: 0, max: 0, temp: 0 },
     hitDice: { die: 'd8', max: 1, spent: 0 },
     deathSaves: { successes: 0, failures: 0 },
     inspiration: false,
-    saveProf: {},   // { [abilityId]: true }
-    skillProf: {},  // { [skillId]: 0 | 1 | 2 }
+    saveProf: {}, // { [abilityId]: true }
+    skillProf: {}, // { [skillId]: 0 | 1 | 2 }
     armorTraining: { light: false, medium: false, heavy: false, shields: false },
-    weaponProf: '', toolProf: '', languages: '',
+    weaponProf: '',
+    toolProf: '',
+    languages: '',
     // The written sections — Markdown, rendered by sheet-prose.js; plain strings here.
-    backstory: '', appearance: '',
+    backstory: '',
+    appearance: '',
     knownSpells: [], // ids picked from the Spell Sheet's Available Spells panel — see spells.js
     // Slots SPENT per spell level (index 0 = 1st), never slots left — see spells.js's casting.
     spellSlotsUsed: { slots: [], pact: [] },
-    statuses: [],    // ids from data/statuses.json the player has picked — see statuses.js
+    statuses: [], // ids from data/statuses.json the player has picked — see statuses.js
     // Picks made on feature cards, keyed by card key ('class:<id>' / 'species:<id>' / 'feat:<key>') — see feature-choices.js.
     featureChoices: {},
     // Feats added by hand, [{ key, id }]; feats a feature grants live in featureChoices — see feats.js.
@@ -72,15 +80,20 @@ function normalizeAbilities(raw, strengthFallback) {
   const out = {};
   ABILITIES.forEach(a => {
     const v = parseInt(raw?.[a.id], 10);
-    out[a.id] = Number.isFinite(v) ? _clampAbilityScore(v)
-              : (a.id === 'str' ? _clampAbilityScore(parseInt(strengthFallback, 10) || 10) : 10);
+    out[a.id] = Number.isFinite(v)
+      ? _clampAbilityScore(v)
+      : a.id === 'str'
+        ? _clampAbilityScore(parseInt(strengthFallback, 10) || 10)
+        : 10;
   });
   return out;
 }
 
 // 0 to 30. Zero is a real score (a creature drained to 0 Strength is
 // incapacitated), so it is allowed rather than floored to 1.
-function _clampAbilityScore(n) { return Math.max(0, Math.min(30, n)); }
+function _clampAbilityScore(n) {
+  return Math.max(0, Math.min(30, n));
+}
 
 function _getSkillsOfAbility(abilityId) {
   return SKILLS.filter(s => s.ability === abilityId);
@@ -90,10 +103,14 @@ function _getSkillsOfAbility(abilityId) {
 
 // The live character's score for one ability: the typed base plus what homebrew
 // tags add (effects.js). The score box edits only the base.
-function getAbilityScore(id) { return getEffectiveAbilityScore(state.character, id); }
+function getAbilityScore(id) {
+  return getEffectiveAbilityScore(state.character, id);
+}
 
 // The live character's modifier for one ability.
-function getAbilityModifier(id)   { return Math.floor((getAbilityScore(id) - 10) / 2); }
+function getAbilityModifier(id) {
+  return Math.floor((getAbilityScore(id) - 10) / 2);
+}
 
 // From the total level: +2 at level 1, stepping every four levels.
 function getProficiencyBonus() {
@@ -133,7 +150,9 @@ function getInitiativeBonus() {
   return getStatBreakdown(state.character, 'initiative', getAbilityModifier('dex')).total;
 }
 
-function _formatModifier(n) { return (n >= 0 ? '+' : '-') + Math.abs(n); }
+function _formatModifier(n) {
+  return (n >= 0 ? '+' : '-') + Math.abs(n);
+}
 
 // ─── BUILDING THE REPEATED PARTS ───
 // The unique boxes are static markup in index.html. The six ability groups come
@@ -173,7 +192,8 @@ function _buildAbilityGroup(a) {
   const score = document.createElement('input');
   score.type = 'number';
   score.className = 'ability-score';
-  score.min = 0; score.max = 30;
+  score.min = 0;
+  score.max = 30;
   score.dataset.sheet = `abilities.${a.id}`;
   score.dataset.kind = 'int';
   score.setAttribute('aria-label', a.label + ' score');
@@ -206,12 +226,16 @@ function _buildAbilityGroup(a) {
   save.classList.add('save-row');
   rows.appendChild(save);
 
-  _getSkillsOfAbility(a.id).forEach(s => rows.appendChild(_buildProfRow({
-    dot: { path: `skillProf.${s.id}`, kind: 'prof' },
-    label: s.label,
-    valueId: `sheet-skill-${s.id}`,
-    roll: `skill:${s.id}`,
-  })));
+  _getSkillsOfAbility(a.id).forEach(s =>
+    rows.appendChild(
+      _buildProfRow({
+        dot: { path: `skillProf.${s.id}`, kind: 'prof' },
+        label: s.label,
+        valueId: `sheet-skill-${s.id}`,
+        roll: `skill:${s.id}`,
+      }),
+    ),
+  );
 
   group.append(name, head, rows);
   return group;
@@ -293,7 +317,10 @@ function renderCharacterSheet() {
       return;
     }
     el.disabled = readOnly;
-    if (kind === 'check') { _renderSheetCheck(el, readOnly); return; }
+    if (kind === 'check') {
+      _renderSheetCheck(el, readOnly);
+      return;
+    }
     if (el === document.activeElement) return; // being typed into
     const v = readSheetPath(el.dataset.sheet);
     el.value = v === null || v === undefined ? '' : v;
@@ -301,7 +328,7 @@ function renderCharacterSheet() {
 
   // Derived: the numbers the rules work out for you.
   ABILITIES.forEach(a => {
-    document.getElementById(`sheet-mod-${a.id}`).textContent  = _formatModifier(getAbilityModifier(a.id));
+    document.getElementById(`sheet-mod-${a.id}`).textContent = _formatModifier(getAbilityModifier(a.id));
     document.getElementById(`sheet-save-${a.id}`).textContent = _formatModifier(getSaveModifier(a.id));
   });
   SKILLS.forEach(s => {
@@ -310,7 +337,7 @@ function renderCharacterSheet() {
 
   document.getElementById('sheet-prof-bonus').textContent = _formatModifier(getProficiencyBonus());
   document.getElementById('sheet-initiative').textContent = _formatModifier(getInitiativeBonus());
-  document.getElementById('sheet-passive').textContent    = _getPassivePerception();
+  document.getElementById('sheet-passive').textContent = _getPassivePerception();
   _renderEffectReadouts(c);
 
   // The identity block under the name — the readout of what the gear edits.
@@ -340,10 +367,12 @@ function _renderSheetIdentity(c) {
   const entries = getClassEntries(c);
 
   // A class's own level is said only when multiclassed.
-  const classes = entries.map(e => {
-    const level = entries.length > 1 ? ` ${e.level}` : '';
-    return e.subclass ? `${e.name}${level} (${e.subclass})` : `${e.name}${level}`;
-  }).join(' / ');
+  const classes = entries
+    .map(e => {
+      const level = entries.length > 1 ? ` ${e.level}` : '';
+      return e.subclass ? `${e.name}${level} (${e.subclass})` : `${e.name}${level}`;
+    })
+    .join(' / ');
 
   // The XP bar is static markup at the end of the row, so only the facts are
   // swapped out, and always in front of it.
@@ -351,10 +380,10 @@ function _renderSheetIdentity(c) {
   box.querySelectorAll('.identity-fact:not(#sheet-xp-bar)').forEach(el => el.remove());
   [
     [entries.length > 1 ? 'Classes' : 'Class', classes],
-    ['Species',    c.race],
+    ['Species', c.race],
     ['Background', c.background],
-    ['Alignment',  c.alignment],
-    ['Level',      c.level],
+    ['Alignment', c.alignment],
+    ['Level', c.level],
   ].forEach(([label, value]) => box.insertBefore(_buildIdentityFact(label, value), xpBar));
 }
 
@@ -377,7 +406,9 @@ function _buildIdentityFact(label, value) {
 // ─── EXPERIENCE ───
 
 // The live character's XP, never negative.
-function _getXp() { return Math.max(0, parseInt(state.character.xp, 10) || 0); }
+function _getXp() {
+  return Math.max(0, parseInt(state.character.xp, 10) || 0);
+}
 
 // The character's level and its XP span: where it starts, and where the next
 // level starts (null at level 20). Read off the level set in Character
@@ -414,15 +445,19 @@ function _renderXpBar(readOnly) {
   bar.disabled = readOnly;
   bar.classList.toggle('ready', isReady);
   bar.title = readOnly ? '' : 'Edit experience points';
-  bar.setAttribute('aria-label', to === null
-    ? `Experience: ${xp} XP, max level`
-    : `Experience: ${xp} of ${to} XP to the next level`);
-  document.getElementById('sheet-xp-fill').style.width = (fill * 100) + '%';
+  bar.setAttribute(
+    'aria-label',
+    to === null ? `Experience: ${xp} XP, max level` : `Experience: ${xp} of ${to} XP to the next level`,
+  );
+  document.getElementById('sheet-xp-fill').style.width = fill * 100 + '%';
   document.getElementById('sheet-xp-current').textContent = xp.toLocaleString();
   document.getElementById('sheet-xp-next').textContent = to === null ? 'Max' : to.toLocaleString();
 
   if (modal.classList.contains('hidden')) return;
-  if (readOnly) { hideModal('xp-modal'); return; }
+  if (readOnly) {
+    hideModal('xp-modal');
+    return;
+  }
   _renderXpModal();
 }
 
@@ -433,9 +468,11 @@ function _renderXpModal() {
   if (input !== document.activeElement) input.value = xp;
 
   let note = 'Max level reached.';
-  if (to !== null) note = xp >= to
-    ? `Enough XP for level ${level + 1}. Level up in Character Setup.`
-    : `${(to - xp).toLocaleString()} XP to level ${level + 1}.`;
+  if (to !== null)
+    note =
+      xp >= to
+        ? `Enough XP for level ${level + 1}. Level up in Character Setup.`
+        : `${(to - xp).toLocaleString()} XP to level ${level + 1}.`;
   document.getElementById('xp-modal-next').textContent = note;
 }
 
@@ -466,9 +503,12 @@ function _applyXpDelta(sign) {
 // A dot shows the higher of what it holds and what a tag grants; a granted one
 // is marked and names its source. Clicking still cycles only the typed value.
 function _renderProfDot(el, kind) {
-  const typed = kind === 'bool'
-    ? (readSheetPath(el.dataset.sheet) ? PROF_PROFICIENT : PROF_NONE)
-    : (readSheetPath(el.dataset.sheet) || PROF_NONE);
+  const typed =
+    kind === 'bool'
+      ? readSheetPath(el.dataset.sheet)
+        ? PROF_PROFICIENT
+        : PROF_NONE
+      : readSheetPath(el.dataset.sheet) || PROF_NONE;
   const [group, id] = el.dataset.sheet.split('.');
   const granted = getEffectProficiency(state.character, group === 'saveProf' ? 'save' : 'skill', id);
   const level = Math.max(typed, granted.level);
@@ -498,7 +538,8 @@ function _renderEffectReadouts(c) {
     total.textContent = `→ ${breakdown.total}`;
     total.classList.toggle('hidden', !breakdown.lines.length);
     document.getElementById(`sheet-score-box-${a.id}`).title = breakdown.lines.length
-      ? [`Base ${breakdown.base}`, ...breakdown.lines].join('\n') : '';
+      ? [`Base ${breakdown.base}`, ...breakdown.lines].join('\n')
+      : '';
   });
 
   document.querySelectorAll('#character-sheet [data-effect-stat]').forEach(el => {
@@ -519,7 +560,10 @@ function _renderEffectReadouts(c) {
 
 // Three pips a side, filled left to right.
 function _renderDeathSaves(readOnly) {
-  [['successes', 'sheet-death-succ'], ['failures', 'sheet-death-fail']].forEach(([key, boxId]) => {
+  [
+    ['successes', 'sheet-death-succ'],
+    ['failures', 'sheet-death-fail'],
+  ].forEach(([key, boxId]) => {
     const box = document.getElementById(boxId);
     const filled = state.character.deathSaves?.[key] ?? 0;
     box.innerHTML = '';
@@ -602,12 +646,16 @@ document.getElementById('xp-current-input').addEventListener('input', e => {
   _setXp(Number.isFinite(n) ? n : 0);
 });
 // The typed value stays until blur, so a cleared box is not snapped to 0 mid-edit.
-document.getElementById('xp-current-input').addEventListener('blur', e => { e.target.value = _getXp(); });
+document.getElementById('xp-current-input').addEventListener('blur', e => {
+  e.target.value = _getXp();
+});
 document.getElementById('xp-add-btn').addEventListener('click', () => _applyXpDelta(1));
 document.getElementById('xp-subtract-btn').addEventListener('click', () => _applyXpDelta(-1));
 document.getElementById('xp-modal').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.id === 'xp-delta-input') { e.preventDefault(); _applyXpDelta(1); }
-  else if (e.key === 'Enter' && e.target.id === 'xp-current-input') hideModal('xp-modal');
+  if (e.key === 'Enter' && e.target.id === 'xp-delta-input') {
+    e.preventDefault();
+    _applyXpDelta(1);
+  } else if (e.key === 'Enter' && e.target.id === 'xp-current-input') hideModal('xp-modal');
 });
 
 // Runs everything that must follow a sheet edit to `path`. Strength is marked,
@@ -623,6 +671,6 @@ function commitSheetEdit(path) {
   updateWeightDisplay();
   if (path === 'level' || path === 'name') syncCharacterViewUI();
   renderCharacterSheet(); // the derived numbers move with almost everything
-  renderHomeScreen();     // a card may be showing the level or the name
+  renderHomeScreen(); // a card may be showing the level or the name
   scheduleSaveAndSync();
 }

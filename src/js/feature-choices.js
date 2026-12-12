@@ -120,12 +120,13 @@ function _isKnownFeatPick(saved) {
 // card key, then homebrew tag choices by their own key (effects.js).
 function getPendingFeatureChoiceKeys(character) {
   const pending = [];
-  const collect = (rows, scope) => rows.forEach(row => {
-    const choice = getFeatureChoice(row);
-    if (!choice) return;
-    const key = getFeatureCardKey(row, scope);
-    if (!_isFeatureChoiceMade(choice, _getSavedFeatureChoice(character, key))) pending.push(key);
-  });
+  const collect = (rows, scope) =>
+    rows.forEach(row => {
+      const choice = getFeatureChoice(row);
+      if (!choice) return;
+      const key = getFeatureCardKey(row, scope);
+      if (!_isFeatureChoiceMade(choice, _getSavedFeatureChoice(character, key))) pending.push(key);
+    });
   collect(getOwnedSpeciesTraitRows(character), 'species');
   collect(getOwnedClassFeatureRows(character), 'class');
   collect(getCharacterFeatRows(character), 'feat');
@@ -188,19 +189,21 @@ function _fillOptionChoice(block, options, saved, readOnly) {
 
 function _fillAsiChoice(block, choice, saved, readOnly) {
   if (Array.isArray(saved?.abilities)) {
-    _fillChosenRow(block, _getAsiSummary(saved.abilities), readOnly,
-      'Take these points back off and choose again');
+    _fillChosenRow(block, _getAsiSummary(saved.abilities), readOnly, 'Take these points back off and choose again');
     return;
   }
   if (_isKnownFeatPick(saved)) {
-    _fillChosenRow(block, `Took ${findFeatById(saved.feat).name}`, readOnly,
-      'Remove this feat and choose again');
+    _fillChosenRow(block, `Took ${findFeatById(saved.feat).name}`, readOnly, 'Remove this feat and choose again');
     return;
   }
   if (saved?.feat === true) {
-    _fillChosenRow(block, 'Took a feat instead', readOnly, 'Clear this choice',
-      _createChoiceButton('Choose which…', 'feature-choice-pick-feat', readOnly,
-        'Name the feat you took'));
+    _fillChosenRow(
+      block,
+      'Took a feat instead',
+      readOnly,
+      'Clear this choice',
+      _createChoiceButton('Choose which…', 'feature-choice-pick-feat', readOnly, 'Name the feat you took'),
+    );
     return;
   }
 
@@ -211,35 +214,47 @@ function _fillAsiChoice(block, choice, saved, readOnly) {
   const apply = _createChoiceButton('Apply', 'feature-choice-apply', true, 'Pick two scores first');
   row.appendChild(apply);
   if (choice.allowsFeat) {
-    row.appendChild(_createChoiceButton('Take a feat instead…', 'feature-choice-pick-feat', readOnly,
-      'Choose a feat in place of the ability scores'));
+    row.appendChild(
+      _createChoiceButton(
+        'Take a feat instead…',
+        'feature-choice-pick-feat',
+        readOnly,
+        'Choose a feat in place of the ability scores',
+      ),
+    );
   }
   block.appendChild(row);
 }
 
 function _fillFeatChoice(block, choice, saved, readOnly) {
   if (_isKnownFeatPick(saved)) {
-    _fillChosenRow(block, findFeatById(saved.feat).name, readOnly, 'Remove this feat',
-      _createChoiceButton('Change…', 'feature-choice-pick-feat', readOnly, 'Choose a different feat'));
+    _fillChosenRow(
+      block,
+      findFeatById(saved.feat).name,
+      readOnly,
+      'Remove this feat',
+      _createChoiceButton('Change…', 'feature-choice-pick-feat', readOnly, 'Choose a different feat'),
+    );
     return;
   }
   const category = choice.isAnyCategory ? '' : `${getFeatCategoryLabel(choice.category)} `;
   block.appendChild(_createChoiceLabel(`Choose ${/^[aeiou]/i.test(category || 'feat') ? 'an' : 'a'} ${category}feat`));
   const row = document.createElement('div');
   row.className = 'feature-choice-options';
-  row.appendChild(_createChoiceButton('Choose feat…', 'feature-choice-pick-feat', readOnly,
-    'Pick from the feats you qualify for'));
+  row.appendChild(
+    _createChoiceButton('Choose feat…', 'feature-choice-pick-feat', readOnly, 'Pick from the feats you qualify for'),
+  );
   block.appendChild(row);
 }
 
 function _fillIncreaseChoice(block, choice, saved, readOnly) {
   if (Array.isArray(saved?.abilities) && saved.abilities.length) {
-    _fillChosenRow(block, _getAsiSummary(saved.abilities), readOnly,
-      'Take this point back off and choose again');
+    _fillChosenRow(block, _getAsiSummary(saved.abilities), readOnly, 'Take this point back off and choose again');
     return;
   }
-  block.appendChild(_createChoiceLabel(choice.abilities.length > 1
-    ? 'Increase one score by 1' : 'Increase this score by 1'));
+  block.appendChild(
+    _createChoiceLabel(choice.abilities.length > 1 ? 'Increase one score by 1' : 'Increase this score by 1'),
+  );
   const row = document.createElement('div');
   row.className = 'feature-choice-options';
   choice.abilities.forEach(id => {
@@ -311,8 +326,7 @@ function _createAsiSelect(index, readOnly) {
 function _getAsiSummary(picks) {
   const counts = new Map();
   picks.forEach(id => counts.set(id, (counts.get(id) ?? 0) + 1));
-  return [...counts].map(([id, n]) =>
-    `+${n} ${ABILITIES.find(a => a.id === id)?.label ?? id}`).join(', ');
+  return [...counts].map(([id, n]) => `+${n} ${ABILITIES.find(a => a.id === id)?.label ?? id}`).join(', ');
 }
 
 function _getAsiPicks(block) {
@@ -322,8 +336,7 @@ function _getAsiPicks(block) {
 // Why these picks cannot be applied, or '' when they can.
 function _getAsiPickProblem(picks) {
   if (picks.some(p => !p)) return 'Pick two scores first';
-  const over = ABILITIES.find(a =>
-    getAbilityScore(a.id) + picks.filter(p => p === a.id).length > ASI_MAX_SCORE);
+  const over = ABILITIES.find(a => getAbilityScore(a.id) + picks.filter(p => p === a.id).length > ASI_MAX_SCORE);
   return over ? `${over.label} can't go above ${ASI_MAX_SCORE}` : '';
 }
 

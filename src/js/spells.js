@@ -34,16 +34,30 @@ const ACTION_TAGS = ['Action', 'Bonus Action', 'Reaction'];
 const SPELLBOOK_FACETS = [
   { key: 'schools', label: 'Schools', tags: s => [s.school || 'Other'], rank: () => 0 },
   { key: 'castingTimes', label: 'Casting Time', tags: _getSpellCastingTimeTags, rank: _getCastingTimeRank },
-  { key: 'components', label: 'Components', tags: _getSpellComponentTags, rank: t => 'VSM'.indexOf(t), all: true,
-    titles: { V: 'Verbal', S: 'Somatic', M: 'Material' } },
+  {
+    key: 'components',
+    label: 'Components',
+    tags: _getSpellComponentTags,
+    rank: t => 'VSM'.indexOf(t),
+    all: true,
+    titles: { V: 'Verbal', S: 'Somatic', M: 'Material' },
+  },
   { key: 'ranges', label: 'Range', tags: _getSpellRangeTags, rank: _getRangeRank },
   { key: 'durations', label: 'Duration', tags: _getSpellDurationTags, rank: _getDurationRank },
 ];
 
 // Schools with a glyph (img/icon/spells/, .ico-school-* in icons.css), lower-cased.
 // Anything else (homebrew, a typo) is printed as text instead.
-const SPELL_SCHOOLS_WITH_ICONS = ['abjuration', 'conjuration', 'divination', 'enchantment',
-  'evocation', 'illusion', 'necromancy', 'transmutation'];
+const SPELL_SCHOOLS_WITH_ICONS = [
+  'abjuration',
+  'conjuration',
+  'divination',
+  'enchantment',
+  'evocation',
+  'illusion',
+  'necromancy',
+  'transmutation',
+];
 
 const SPELL_SLOT_POOLS = ['slots', 'pact'];
 
@@ -107,16 +121,21 @@ function _sanitizeSlotsByLevel(raw) {
 
 function _sanitizeSpellSlotClasses(raw) {
   if (!Array.isArray(raw)) return [];
-  return raw.map(c => {
-    const name = String(c?.name ?? '').trim();
-    if (!name) return null;
-    const slotsByLevel = _sanitizeSlotsByLevel(c?.slotsByLevel);
-    return Object.keys(slotsByLevel).length
-      ? { name, slotsByLevel,
-          cantripsByLevel: _sanitizeCountsByLevel(c?.cantripsByLevel),
-          preparedByLevel: _sanitizeCountsByLevel(c?.preparedByLevel) }
-      : null;
-  }).filter(Boolean);
+  return raw
+    .map(c => {
+      const name = String(c?.name ?? '').trim();
+      if (!name) return null;
+      const slotsByLevel = _sanitizeSlotsByLevel(c?.slotsByLevel);
+      return Object.keys(slotsByLevel).length
+        ? {
+            name,
+            slotsByLevel,
+            cantripsByLevel: _sanitizeCountsByLevel(c?.cantripsByLevel),
+            preparedByLevel: _sanitizeCountsByLevel(c?.preparedByLevel),
+          }
+        : null;
+    })
+    .filter(Boolean);
 }
 
 // Twenty counts indexed by class level − 1, or null when the table lacks the column.
@@ -129,27 +148,29 @@ function _sanitizeCountsByLevel(raw) {
 // id, name, level or class. Shared with homebrew-share.js.
 function sanitizeSpellList(raw) {
   if (!Array.isArray(raw)) return [];
-  return raw.map(s => {
-    const id = String(s?.id ?? '').trim();
-    const name = String(s?.name ?? '').trim();
-    const level = parseInt(s?.level, 10);
-    if (!id || !name || !Number.isFinite(level)) return null;
-    const classes = (Array.isArray(s?.classes) ? s.classes : [])
-      .map(c => String(c).trim()).filter(Boolean);
-    if (!classes.length) return null;
-    return {
-      id, name,
-      level: Math.max(0, Math.min(9, level)),
-      school: String(s?.school ?? '').trim(),
-      castingTime: String(s?.castingTime ?? '').trim(),
-      range: String(s?.range ?? '').trim(),
-      components: String(s?.components ?? '').trim(),
-      duration: String(s?.duration ?? '').trim(),
-      classes,
-      source: cleanSource(s?.source), // short book label (class-features.js)
-      description: String(s?.description ?? ''),
-    };
-  }).filter(Boolean);
+  return raw
+    .map(s => {
+      const id = String(s?.id ?? '').trim();
+      const name = String(s?.name ?? '').trim();
+      const level = parseInt(s?.level, 10);
+      if (!id || !name || !Number.isFinite(level)) return null;
+      const classes = (Array.isArray(s?.classes) ? s.classes : []).map(c => String(c).trim()).filter(Boolean);
+      if (!classes.length) return null;
+      return {
+        id,
+        name,
+        level: Math.max(0, Math.min(9, level)),
+        school: String(s?.school ?? '').trim(),
+        castingTime: String(s?.castingTime ?? '').trim(),
+        range: String(s?.range ?? '').trim(),
+        components: String(s?.components ?? '').trim(),
+        duration: String(s?.duration ?? '').trim(),
+        classes,
+        source: cleanSource(s?.source), // short book label (class-features.js)
+        description: String(s?.description ?? ''),
+      };
+    })
+    .filter(Boolean);
 }
 
 _loadDefaultSpellSlots();
@@ -164,12 +185,14 @@ function getAllSpells() {
 // A class's slot table: its own (trimmed, case-insensitive name match), else the
 // standard one for its caster type, else null.
 function _findSpellSlotClass(name) {
-  const key = String(name ?? '').trim().toLowerCase();
+  const key = String(name ?? '')
+    .trim()
+    .toLowerCase();
   if (!key) return null;
   const own = DEFAULT_SPELL_SLOTS.find(c => c.name.toLowerCase() === key);
   if (own) return own;
   const borrowed = BORROWED_SLOT_TABLE_CLASS[_getClassSpellcastingType(name)];
-  return borrowed ? DEFAULT_SPELL_SLOTS.find(c => c.name === borrowed) ?? null : null;
+  return borrowed ? (DEFAULT_SPELL_SLOTS.find(c => c.name === borrowed) ?? null) : null;
 }
 
 // 'full' | 'half' | 'pact' | 'none', from the class registry; 'none' for a class it lacks.
@@ -197,7 +220,9 @@ function _getSpellcastingEntries(character) {
     .map(e => {
       const slots = _getSpellSlotsForClass(e.name, e.level);
       let maxSpellLevel = 0;
-      slots.forEach((n, i) => { if (n > 0) maxSpellLevel = i + 1; });
+      slots.forEach((n, i) => {
+        if (n > 0) maxSpellLevel = i + 1;
+      });
       return { name: e.name, level: e.level, slots, maxSpellLevel };
     });
 }
@@ -283,7 +308,8 @@ function getSpellChoiceShortfall(character) {
   let spells = 0;
   (Array.isArray(character?.knownSpells) ? character.knownSpells : []).forEach(id => {
     if (!levelById.has(id)) return;
-    if (levelById.get(id) === 0) cantrips++; else spells++;
+    if (levelById.get(id) === 0) cantrips++;
+    else spells++;
   });
   return { cantrips: Math.max(0, cantripLimit - cantrips), spells: Math.max(0, spellLimit - spells) };
 }
@@ -302,7 +328,8 @@ function _toggleKnownSpell(spellId) {
   if (isReadOnly()) return;
   const known = Array.isArray(state.character.knownSpells) ? state.character.knownSpells.slice() : [];
   const at = known.indexOf(spellId);
-  if (at === -1) known.push(spellId); else known.splice(at, 1);
+  if (at === -1) known.push(spellId);
+  else known.splice(at, 1);
   state.character.knownSpells = known;
   _renderSpellSheetContent(); // bypasses the signature gate — classes/level didn't change
   scheduleSaveAndSync();
@@ -326,7 +353,9 @@ function _toSentenceCase(text) {
 // What's left of a field once its parenthetical and any trailing ", which you
 // take when…" clause are cut away.
 function _getLeadingPhrase(text) {
-  return String(text ?? '').split(/\s*[(,]/)[0].trim();
+  return String(text ?? '')
+    .split(/\s*[(,]/)[0]
+    .trim();
 }
 
 function _getSpellCastingTimeTags(spell) {
@@ -404,8 +433,9 @@ function _getSpellbookFacetOptions(facet, available, checked) {
 }
 
 function _areSpellbookFiltersDefault(prefs) {
-  return !prefs.hiddenClasses.length && !prefs.shownExtraClasses.length &&
-    SPELLBOOK_FACETS.every(f => !prefs[f.key].length);
+  return (
+    !prefs.hiddenClasses.length && !prefs.shownExtraClasses.length && SPELLBOOK_FACETS.every(f => !prefs[f.key].length)
+  );
 }
 
 // ─── THE AVAILABLE SPELLS PANEL — the pool, and its filter/sort preferences ───
@@ -421,16 +451,24 @@ function _doesSpellNameMatch(spell, query) {
 // empty class lists already mean "only the character's own classes checked".
 function _getDefaultSpellbookFilters() {
   const prefs = { hiddenClasses: [], shownExtraClasses: [] };
-  SPELLBOOK_FACETS.forEach(f => { prefs[f.key] = []; });
+  SPELLBOOK_FACETS.forEach(f => {
+    prefs[f.key] = [];
+  });
   return prefs;
 }
 
 function _loadSpellbookPrefs() {
   const strings = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
   let raw = null;
-  try { raw = JSON.parse(localStorage.getItem(SPELLBOOK_PREFS_KEY)); } catch (e) { /* private mode */ }
+  try {
+    raw = JSON.parse(localStorage.getItem(SPELLBOOK_PREFS_KEY));
+  } catch (e) {
+    /* private mode */
+  }
   const prefs = _getDefaultSpellbookFilters();
-  Object.keys(prefs).forEach(key => { prefs[key] = strings(raw?.[key]); });
+  Object.keys(prefs).forEach(key => {
+    prefs[key] = strings(raw?.[key]);
+  });
   prefs.sortMode = SPELLBOOK_SORT_MODES.includes(raw?.sortMode) ? raw.sortMode : 'class';
   return prefs;
 }
@@ -438,7 +476,11 @@ function _loadSpellbookPrefs() {
 let spellbookPrefs = _loadSpellbookPrefs();
 
 function _saveSpellbookPrefs() {
-  try { localStorage.setItem(SPELLBOOK_PREFS_KEY, JSON.stringify(spellbookPrefs)); } catch (e) { /* private mode */ }
+  try {
+    localStorage.setItem(SPELLBOOK_PREFS_KEY, JSON.stringify(spellbookPrefs));
+  } catch (e) {
+    /* private mode */
+  }
 }
 
 // Every class the spell data knows, alphabetically. Deliberately not limited to the
@@ -454,7 +496,8 @@ function _getSpellbookAllClassNames() {
 function _getSpellbookClassRows(entries) {
   const ownNames = new Set(entries.map(e => e.name));
   const extra = _getSpellbookAllClassNames().filter(n => !ownNames.has(n));
-  return entries.map(e => ({ name: e.name, own: true, entry: e }))
+  return entries
+    .map(e => ({ name: e.name, own: true, entry: e }))
     .concat(extra.map(name => ({ name, own: false, entry: null })));
 }
 
@@ -524,8 +567,7 @@ function _doesSpellPassFacets(spell, prefs) {
 // a search shows in full; anything else it matches is greyed below.
 function _doesSpellPassFilters(spell, classRows, prefs) {
   const shownNames = _getShownSpellbookClassNames(classRows);
-  return _doesSpellPassFacets(spell, prefs) &&
-    _getSpellGrantingClasses(spell, classRows).some(c => shownNames.has(c));
+  return _doesSpellPassFacets(spell, prefs) && _getSpellGrantingClasses(spell, classRows).some(c => shownNames.has(c));
 }
 
 // Groups `available` by class (shown, in `classRows` order), by school, or into
@@ -555,7 +597,9 @@ function _getSpellbookSections(available, classRows, prefs) {
 
   const byClass = new Map();
   const shownNames = _getShownSpellbookClassNames(classRows);
-  classRows.forEach(row => { if (shownNames.has(row.name)) byClass.set(row.name, []); });
+  classRows.forEach(row => {
+    if (shownNames.has(row.name)) byClass.set(row.name, []);
+  });
   available.forEach(spell => {
     if (!_doesSpellPassFacets(spell, prefs)) return;
     _getSpellGrantingClasses(spell, classRows).forEach(cls => {
@@ -571,7 +615,7 @@ function _getSpellbookSections(available, classRows, prefs) {
 // shows as its glyph (createSchoolIcon()), so only an unrecognised one is printed.
 function _getSpellPickerMeta(spell, classRows, prefs) {
   const classes = _getSpellGrantingClasses(spell, classRows);
-  const schoolText = _getSchoolIconName(spell.school) ? '' : (spell.school || '');
+  const schoolText = _getSchoolIconName(spell.school) ? '' : spell.school || '';
   if (prefs.sortMode === 'class') return schoolText;
   return [schoolText, classes.join(', ')].filter(Boolean).join(' · ');
 }
@@ -583,9 +627,11 @@ function _renderSpellbookSettings(classRows, available) {
 
   classBox.textContent = '';
   if (classRows.length) {
-    const classChips = classRows.map(row => _createSpellbookFilterChip(
-      row.name, _isSpellbookClassChecked(row),
-      isChecked => _setSpellbookClassChecked(row, isChecked)));
+    const classChips = classRows.map(row =>
+      _createSpellbookFilterChip(row.name, _isSpellbookClassChecked(row), isChecked =>
+        _setSpellbookClassChecked(row, isChecked),
+      ),
+    );
     // A break after the character's own classes sets them apart from the rest.
     const ownCount = classRows.filter(r => r.own).length;
     if (ownCount && ownCount < classRows.length) {
@@ -594,8 +640,9 @@ function _renderSpellbookSettings(classRows, available) {
       classChips.splice(ownCount, 0, divider);
     }
     const checkedCount = classRows.filter(_isSpellbookClassChecked).length;
-    classBox.appendChild(_createSpellbookFilterSection('Classes', classChips, checkedCount,
-      () => _clearSpellbookClasses(classRows)));
+    classBox.appendChild(
+      _createSpellbookFilterSection('Classes', classChips, checkedCount, () => _clearSpellbookClasses(classRows)),
+    );
   }
 
   facetBox.textContent = '';
@@ -604,14 +651,18 @@ function _renderSpellbookSettings(classRows, available) {
     const options = _getSpellbookFacetOptions(facet, available, checked);
     if (!options.length) return;
     const chips = options.map(tag => {
-      const chip = _createSpellbookFilterChip(tag, checked.includes(tag),
+      const chip = _createSpellbookFilterChip(
+        tag,
+        checked.includes(tag),
         isChecked => _setSpellbookFilter(facet.key, tag, isChecked),
-        facet.key === 'schools' ? createSchoolIcon(tag) : null);
+        facet.key === 'schools' ? createSchoolIcon(tag) : null,
+      );
       if (facet.titles?.[tag]) chip.title = facet.titles[tag];
       return chip;
     });
-    facetBox.appendChild(_createSpellbookFilterSection(facet.label, chips, checked.length,
-      () => _clearSpellbookFilter(facet.key)));
+    facetBox.appendChild(
+      _createSpellbookFilterSection(facet.label, chips, checked.length, () => _clearSpellbookFilter(facet.key)),
+    );
   });
 
   document.querySelectorAll('#spellbook-sort input[name="spellbook-sort"]').forEach(radio => {
@@ -728,10 +779,17 @@ function _getSpellSheetSignature() {
   const c = state.character || {};
   // Subclass is part of the signature — the third-caster check in
   // `_getMulticlassCasterLevel()` reads it, same as `classFeaturesSig`.
-  return getClassEntries(c).map(e => `${e.name}:${e.level}:${e.subclass}`).join('␟') +
-    '‖' + getHomebrewUsableKey() + // a homebrew spell enabled or edited under the sheet
-    '‖' + JSON.stringify(c.spellSlotsUsed ?? null) + // a cast, synced in from whoever made it
-    '‖' + getEffectsSignature(c); // a spell a homebrew tag grants
+  return (
+    getClassEntries(c)
+      .map(e => `${e.name}:${e.level}:${e.subclass}`)
+      .join('␟') +
+    '‖' +
+    getHomebrewUsableKey() + // a homebrew spell enabled or edited under the sheet
+    '‖' +
+    JSON.stringify(c.spellSlotsUsed ?? null) + // a cast, synced in from whoever made it
+    '‖' +
+    getEffectsSignature(c)
+  ); // a spell a homebrew tag grants
 }
 
 // Redraws the Spells view when its signature changes (classes, usable homebrew, slots spent).
@@ -751,7 +809,9 @@ function _renderSpellSheetContent() {
     .filter(Boolean)
     .map(el => ({ el, top: el.scrollTop }));
   _drawSpellSheetContent();
-  scrollers.forEach(({ el, top }) => { el.scrollTop = top; });
+  scrollers.forEach(({ el, top }) => {
+    el.scrollTop = top;
+  });
 }
 
 function _drawSpellSheetContent() {
@@ -844,10 +904,15 @@ function _drawSpellSheetContent() {
   const sections = _getSpellbookSections(named, classRows, spellbookPrefs);
   const outside = query ? named.filter(s => !_doesSpellPassFilters(s, classRows, spellbookPrefs)) : [];
   if (!sections.length) {
-    pickerBox.appendChild(_createSpellNote(
-      !query ? 'Nothing matches the current filters.'
-      : outside.length ? 'Nothing within the current filters.'
-      : `No spell called “${document.getElementById('spellbook-search').value.trim()}”.`));
+    pickerBox.appendChild(
+      _createSpellNote(
+        !query
+          ? 'Nothing matches the current filters.'
+          : outside.length
+            ? 'Nothing within the current filters.'
+            : `No spell called “${document.getElementById('spellbook-search').value.trim()}”.`,
+      ),
+    );
   }
   sections.forEach(({ heading, spells }) => {
     if (heading) pickerBox.appendChild(_createSpellbookGroupHeading(heading));
@@ -857,17 +922,30 @@ function _drawSpellSheetContent() {
         lastLevel = spell.level;
         pickerBox.appendChild(_createSpellLevelHeading(spell.level));
       }
-      pickerBox.appendChild(_createSpellPickerCard(
-        spell, _isSpellKnown(character, spell.id), readOnly,
-        _getSpellPickerMeta(spell, classRows, spellbookPrefs)));
+      pickerBox.appendChild(
+        _createSpellPickerCard(
+          spell,
+          _isSpellKnown(character, spell.id),
+          readOnly,
+          _getSpellPickerMeta(spell, classRows, spellbookPrefs),
+        ),
+      );
     });
   });
   if (outside.length) {
     pickerBox.appendChild(_createSpellbookGroupHeading('Outside your filters'));
     outside.forEach(spell => {
-      const card = _createSpellPickerCard(spell, _isSpellKnown(character, spell.id), readOnly,
-        [spell.level === 0 ? 'Cantrip' : _getSpellLevelLabel(spell.level).replace(' Level', ''),
-          _getSpellGrantingClasses(spell, classRows).join(', ')].filter(Boolean).join(' · '));
+      const card = _createSpellPickerCard(
+        spell,
+        _isSpellKnown(character, spell.id),
+        readOnly,
+        [
+          spell.level === 0 ? 'Cantrip' : _getSpellLevelLabel(spell.level).replace(' Level', ''),
+          _getSpellGrantingClasses(spell, classRows).join(', '),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      );
       card.classList.add('outside');
       pickerBox.appendChild(card);
     });
@@ -912,7 +990,9 @@ function _getSpellLevelLabel(level) {
 function _createSpellSlotGroup(counts, pool, readOnly) {
   const group = document.createElement('div');
   group.className = 'spell-slot-group';
-  counts.forEach((count, i) => { if (count > 0) group.appendChild(_createSpellSlotTile(i + 1, count, pool, readOnly)); });
+  counts.forEach((count, i) => {
+    if (count > 0) group.appendChild(_createSpellSlotTile(i + 1, count, pool, readOnly));
+  });
   return group;
 }
 
@@ -1008,7 +1088,9 @@ function _renderSpellDesc(el, src) {
 }
 
 function _getSchoolIconName(school) {
-  const key = String(school ?? '').trim().toLowerCase();
+  const key = String(school ?? '')
+    .trim()
+    .toLowerCase();
   return SPELL_SCHOOLS_WITH_ICONS.includes(key) ? key : null;
 }
 
@@ -1062,7 +1144,10 @@ function buildSpellCard(spell) {
 
   card.append(head, meta, desc);
   // The school's glyph rides the card's top-right corner, large — see .spell-card .ico-school.
-  if (icon) { card.classList.add('has-school-icon'); card.appendChild(icon); }
+  if (icon) {
+    card.classList.add('has-school-icon');
+    card.appendChild(icon);
+  }
   return card;
 }
 
@@ -1127,16 +1212,22 @@ function _setSpellSlotsLeft(pool, level, total, left) {
 }
 
 // Refills every spell slot, for a Long Rest (rest-effects.js).
-function restoreSpellSlotsForLongRest()  { _restoreSpellSlots(SPELL_SLOT_POOLS); }
+function restoreSpellSlotsForLongRest() {
+  _restoreSpellSlots(SPELL_SLOT_POOLS);
+}
 
 // Refills Pact Magic only, for a Short Rest (rest-effects.js).
-function restoreSpellSlotsForShortRest() { _restoreSpellSlots(['pact']); }
+function restoreSpellSlotsForShortRest() {
+  _restoreSpellSlots(['pact']);
+}
 
 function _restoreSpellSlots(pools) {
   if (isReadOnly()) return;
   const c = state.character;
   c.spellSlotsUsed = { ...(c.spellSlotsUsed ?? {}) };
-  pools.forEach(pool => { c.spellSlotsUsed[pool] = Array(9).fill(0); });
+  pools.forEach(pool => {
+    c.spellSlotsUsed[pool] = Array(9).fill(0);
+  });
   renderSpellSheet();
   scheduleSaveAndSync();
 }
@@ -1151,12 +1242,14 @@ function _getCastOptions(character, spell) {
     pact: _getPactMagicSlots(character) ?? [],
   };
   const opts = [];
-  SPELL_SLOT_POOLS.forEach(pool => pools[pool].forEach((total, i) => {
-    const level = i + 1;
-    if (total > 0 && level >= spell.level) {
-      opts.push({ pool, level, total, left: _getSpellSlotsLeft(character, pool, level, total) });
-    }
-  }));
+  SPELL_SLOT_POOLS.forEach(pool =>
+    pools[pool].forEach((total, i) => {
+      const level = i + 1;
+      if (total > 0 && level >= spell.level) {
+        opts.push({ pool, level, total, left: _getSpellSlotsLeft(character, pool, level, total) });
+      }
+    }),
+  );
   return opts.sort((a, b) => a.level - b.level || (a.pool === 'pact') - (b.pool === 'pact'));
 }
 
@@ -1177,7 +1270,10 @@ function _castSpell(spellId, opt) {
   const spell = _findSpellById(spellId);
   if (!spell) return;
   if (spell.level > 0) {
-    if (!opt || opt.left <= 0) { _flashSpellCard(spellId, 'no-slot'); return; }
+    if (!opt || opt.left <= 0) {
+      _flashSpellCard(spellId, 'no-slot');
+      return;
+    }
     _setSpellSlotsUsed(opt.pool, opt.level, _getSpellSlotsUsed(state.character, opt.pool, opt.level) + 1);
   }
   renderSpellSheet();
@@ -1214,20 +1310,31 @@ function _postCastToChat(spell, opt) {
   const character = String(state.character?.name ?? '').trim();
   const level = opt ? opt.level : 0;
   const pact = opt?.pool === 'pact';
-  const sentence = `${character || getChatAuthorName()} casts ${spell.name}` +
-    (level > 0 ? ` at ${getCastLevelText(level, spell.level, pact)}` : '') + '.';
+  const sentence =
+    `${character || getChatAuthorName()} casts ${spell.name}` +
+    (level > 0 ? ` at ${getCastLevelText(level, spell.level, pact)}` : '') +
+    '.';
 
-  firebaseDb.ref('parties/' + state.party.code + '/chat').push({
-    uid: getOwnPlayerId(),
-    name: getChatAuthorName(),
-    kind: 'cast',
-    text: sentence,
-    cast: {
-      spell: spell.name, school: spell.school || '', character,
-      level, baseLevel: spell.level, pact,
-    },
-    at: firebase.database.ServerValue.TIMESTAMP,
-  }).catch(() => { /* the slot is spent either way */ });
+  firebaseDb
+    .ref('parties/' + state.party.code + '/chat')
+    .push({
+      uid: getOwnPlayerId(),
+      name: getChatAuthorName(),
+      kind: 'cast',
+      text: sentence,
+      cast: {
+        spell: spell.name,
+        school: spell.school || '',
+        character,
+        level,
+        baseLevel: spell.level,
+        pact,
+      },
+      at: firebase.database.ServerValue.TIMESTAMP,
+    })
+    .catch(() => {
+      /* the slot is spent either way */
+    });
 }
 
 // A Spells Known card, made castable. The hover card draws `buildSpellCard()`
@@ -1263,13 +1370,23 @@ function _beginCastGesture(e, card) {
 
   const options = _getCastOptions(state.character, spell);
   castGesture = {
-    spellId: spell.id, card, options,
-    pick: _getDefaultCastOption(options), hover: null, shown: false,
-    x0: e.clientX, y0: e.clientY, pointerId: e.pointerId,
+    spellId: spell.id,
+    card,
+    options,
+    pick: _getDefaultCastOption(options),
+    hover: null,
+    shown: false,
+    x0: e.clientX,
+    y0: e.clientY,
+    pointerId: e.pointerId,
     // One option is nothing to choose between — the wheel never opens.
     timer: options.length > 1 ? setTimeout(_openCastWheel, CAST_WHEEL_HOLD_MS) : null,
   };
-  try { card.setPointerCapture(e.pointerId); } catch (_) { /* still works uncaptured */ }
+  try {
+    card.setPointerCapture(e.pointerId);
+  } catch (_) {
+    /* still works uncaptured */
+  }
 }
 
 // A ring of options around the cursor, the first at twelve o'clock, going
@@ -1292,9 +1409,9 @@ function _openCastWheel() {
     opt.angle = -Math.PI / 2 + (i / g.options.length) * Math.PI * 2;
     const el = document.createElement('div');
     el.className = 'cast-wheel-opt' + (opt.left > 0 ? '' : ' spent') + (opt.pool === 'pact' ? ' pact' : '');
-    el.style.setProperty('--ox', (Math.cos(opt.angle) * radius) + 'px');
-    el.style.setProperty('--oy', (Math.sin(opt.angle) * radius) + 'px');
-    el.style.animationDelay = (i * 18) + 'ms';
+    el.style.setProperty('--ox', Math.cos(opt.angle) * radius + 'px');
+    el.style.setProperty('--oy', Math.sin(opt.angle) * radius + 'px');
+    el.style.animationDelay = i * 18 + 'ms';
     const lvl = document.createElement('span');
     lvl.className = 'cast-wheel-level';
     lvl.textContent = _getSpellLevelLabel(opt.level).replace(' Level', '');
@@ -1320,10 +1437,11 @@ function _paintCastWheel() {
   const shown = g.hover ?? g.pick;
   g.options.forEach(o => o.el?.classList.toggle('active', o === shown));
   const baseLevel = _findSpellById(g.spellId)?.level ?? 1;
-  castWheelEl.querySelector('.cast-wheel-caption').textContent =
-    !shown ? 'No slots left'
-    : shown.left <= 0 ? 'None left'
-    : getCastLevelText(shown.level, baseLevel, shown.pool === 'pact');
+  castWheelEl.querySelector('.cast-wheel-caption').textContent = !shown
+    ? 'No slots left'
+    : shown.left <= 0
+      ? 'None left'
+      : getCastLevelText(shown.level, baseLevel, shown.pool === 'pact');
   castWheelEl.classList.toggle('blocked', !shown || shown.left <= 0);
 }
 
@@ -1334,16 +1452,21 @@ function _endCastGesture(cast) {
   clearTimeout(g.timer);
   castWheelEl.classList.add('hidden');
   castWheelEl.classList.remove('blocked');
-  try { g.card.releasePointerCapture(g.pointerId); } catch (_) { /* never captured */ }
+  try {
+    g.card.releasePointerCapture(g.pointerId);
+  } catch (_) {
+    /* never captured */
+  }
   if (!cast) return;
   if (g.hover && g.hover.left <= 0) return; // let go on a spent option: backed out
   // Re-read off the character rather than trusted from the press — a sync may
   // have spent that slot while the wheel was open.
   const spell = _findSpellById(g.spellId);
   const chosen = g.hover ?? g.pick;
-  const fresh = spell && chosen
-    ? _getCastOptions(state.character, spell).find(o => o.pool === chosen.pool && o.level === chosen.level)
-    : null;
+  const fresh =
+    spell && chosen
+      ? _getCastOptions(state.character, spell).find(o => o.pool === chosen.pool && o.level === chosen.level)
+      : null;
   _castSpell(g.spellId, fresh ?? null);
 }
 
@@ -1360,14 +1483,18 @@ window.addEventListener('pointermove', e => {
     // The option whose direction is nearest the pointer's.
     const a = Math.atan2(dy, dx);
     const off = o => Math.abs(Math.atan2(Math.sin(a - o.angle), Math.cos(a - o.angle)));
-    g.hover = g.options.reduce((best, o) => off(o) < off(best) ? o : best);
+    g.hover = g.options.reduce((best, o) => (off(o) < off(best) ? o : best));
   }
   _paintCastWheel();
 });
 
 window.addEventListener('pointerup', () => _endCastGesture(true));
 window.addEventListener('pointercancel', () => _endCastGesture(false));
-registerEscapeLayer(ESCAPE_TIER.GESTURE, () => !!castGesture, () => _endCastGesture(false));
+registerEscapeLayer(
+  ESCAPE_TIER.GESTURE,
+  () => !!castGesture,
+  () => _endCastGesture(false),
+);
 
 const spellListEl = document.getElementById('spell-list');
 
@@ -1418,7 +1545,9 @@ function _fillSpellHoverCard(spell) {
     spell.level === 0 ? 'Cantrip' : _getSpellLevelLabel(spell.level),
     spell.school,
     spell.classes.join(', '),
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
   card.querySelector('.spell-card-head').after(line);
   spellHoverEl.textContent = '';
   spellHoverEl.appendChild(card);

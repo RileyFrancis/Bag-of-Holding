@@ -4,7 +4,7 @@
 'use strict';
 
 const DRAG_SCROLL_EDGE = 56; // px of a container's edge that pulls
-const DRAG_SCROLL_MAX  = 22; // px per frame with the cursor right on the edge
+const DRAG_SCROLL_MAX = 22; // px per frame with the cursor right on the edge
 
 // An explicit list hit-tested by bounding rect, because the ghost sits under the
 // cursor and elementFromPoint would keep finding it.
@@ -54,9 +54,10 @@ function _runDragScrollFrame() {
   const dy = _getEdgeScrollVelocity(dragScrollY, r.top, r.bottom);
   if (dx === 0 && dy === 0) return;
 
-  const wasLeft = el.scrollLeft, wasTop = el.scrollTop;
+  const wasLeft = el.scrollLeft,
+    wasTop = el.scrollTop;
   el.scrollLeft += dx;
-  el.scrollTop  += dy;
+  el.scrollTop += dy;
   // Refresh only when the view actually moved.
   if ((el.scrollLeft !== wasLeft || el.scrollTop !== wasTop) && dragScrollRefresh) {
     dragScrollRefresh(dragScrollX, dragScrollY);
@@ -83,7 +84,7 @@ function _getDragScrollerAtPoint(x, y) {
 // there past it — the pull is strongest exactly where the drag is heading.
 function _getEdgeScrollVelocity(pos, min, max) {
   if (pos < min + DRAG_SCROLL_EDGE) return -_getEdgeScrollRamp(pos - min);
-  if (pos > max - DRAG_SCROLL_EDGE) return  _getEdgeScrollRamp(max - pos);
+  if (pos > max - DRAG_SCROLL_EDGE) return _getEdgeScrollRamp(max - pos);
   return 0;
 }
 

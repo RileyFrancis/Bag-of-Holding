@@ -13,7 +13,9 @@
   z-index: 4;
 }
 #inventory-panel.sheet-view #view-search-dock,
-#inventory-panel.map-view #view-search-dock { display: none; }
+#inventory-panel.map-view #view-search-dock {
+  display: none;
+}
 
 #view-search-btn {
   position: absolute;
@@ -31,7 +33,10 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   box-shadow: var(--shadow-soft);
-  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    background 0.15s;
 }
 #view-search-btn:hover,
 #view-search-dock.open #view-search-btn,
@@ -39,8 +44,13 @@
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--panel));
 }
-#view-search-btn:hover { transform: translateY(-2px); }
-#view-search-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+#view-search-btn:hover {
+  transform: translateY(-2px);
+}
+#view-search-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
 #view-search-btn svg {
   width: 20px;
   height: 20px;
@@ -83,16 +93,20 @@
   opacity: 0;
   visibility: hidden;
   clip-path: inset(0 100% 0 0 round 18px);
-  transition: clip-path 0.22s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.16s ease,
-              visibility 0s linear 0.22s;
+  transition:
+    clip-path 0.22s cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 0.16s ease,
+    visibility 0s linear 0.22s;
 }
 #view-search-dock.open #view-search-tray {
   pointer-events: auto;
   opacity: 1;
   visibility: visible;
   clip-path: inset(0 0 0 0 round 18px);
-  transition: clip-path 0.26s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.12s ease,
-              visibility 0s;
+  transition:
+    clip-path 0.26s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.12s ease,
+    visibility 0s;
 }
 
 #view-search-input {
@@ -106,11 +120,17 @@
   outline: none;
   box-shadow: none;
 }
-#view-search-input::placeholder { color: var(--text-dim); }
+#view-search-input::placeholder {
+  color: var(--text-dim);
+}
 
 /* Keep clear of the left panel's reopen button, like the grid/list switch. */
-#app.equip-collapsed #view-search-btn  { left: 46px; }
-#app.equip-collapsed #view-search-tray { left: 67px; }
+#app.equip-collapsed #view-search-btn {
+  left: 46px;
+}
+#app.equip-collapsed #view-search-tray {
+  left: 67px;
+}
 
 /* ─── GREYING ────────────────────────────────────────────── */
 /* Still there and still usable, only faded back so the matches stand out. */
@@ -120,5 +140,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #view-search-tray, #view-search-dock.open #view-search-tray { clip-path: none; }
+  #view-search-tray,
+  #view-search-dock.open #view-search-tray {
+    clip-path: none;
+  }
 }

@@ -9,6 +9,7 @@ the d20 and the ink/accent colours are the app's own (img/, tokens.css light
 palette), so the preview looks like the page it links to. Re-run after
 changing any of them; the output is committed, not built on deploy.
 """
+
 import os
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -17,8 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'img', 'og-preview.jpg')
 W, H = 1200, 630
 
-INK = (0x33, 0x28, 0x1a)      # --text, light palette
-ACCENT = (0x8a, 0x5a, 0x1c)   # --accent, light palette
+INK = (0x33, 0x28, 0x1A)  # --text, light palette
+ACCENT = (0x8A, 0x5A, 0x1C)  # --accent, light palette
 
 TITLE = 'BAG OF HOLDING'
 
@@ -49,7 +50,7 @@ def paper():
     vignette = Image.new('L', (W, H), 0)
     ImageDraw.Draw(vignette).rectangle((70, 60, W - 70, H - 60), fill=255)
     vignette = vignette.filter(ImageFilter.GaussianBlur(90))
-    dark = Image.new('RGB', (W, H), (0x4a, 0x36, 0x1c))
+    dark = Image.new('RGB', (W, H), (0x4A, 0x36, 0x1C))
     return Image.composite(img, dark, vignette)
 
 

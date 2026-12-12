@@ -24,18 +24,18 @@
 //   invalid { type: 'invalid', raw, error }      serializes back to `raw`
 //   value   number { value } | word { value } | list { items } | ref | tag
 
-const TAG_MAX_DEPTH = 6;       // tags nested inside tags
-const TAG_MAX_NESTING = 12;    // tags and lists together, so `[[[[…` is bounded too
-const TAG_MAX_COUNT = 200;     // tags per string; later ones stay raw text
-const TAG_MAX_LENGTH = 10000;  // chars one tag may span before it is given up on
+const TAG_MAX_DEPTH = 6; // tags nested inside tags
+const TAG_MAX_NESTING = 12; // tags and lists together, so `[[[[…` is bounded too
+const TAG_MAX_COUNT = 200; // tags per string; later ones stay raw text
+const TAG_MAX_LENGTH = 10000; // chars one tag may span before it is given up on
 
 // What `/stat` can change. Abilities first, in sheet order.
 const TAG_STAT_TARGETS = [
   ...ABILITIES.map(a => ({ id: a.id, label: a.label })),
-  { id: 'ac',                 label: 'Armor Class' },
-  { id: 'speed',              label: 'Speed' },
-  { id: 'hp-max',             label: 'Hit Point Maximum' },
-  { id: 'initiative',         label: 'Initiative' },
+  { id: 'ac', label: 'Armor Class' },
+  { id: 'speed', label: 'Speed' },
+  { id: 'hp-max', label: 'Hit Point Maximum' },
+  { id: 'initiative', label: 'Initiative' },
   { id: 'passive-perception', label: 'Passive Perception' },
 ];
 
@@ -50,7 +50,9 @@ const TAG_PROF_REF_KINDS = ['skill', 'save', 'armor', 'weapon', 'tool', 'languag
 // the tag's `what` ref. Fields are written in this order, always.
 const TAG_REGISTRY = {
   choice: {
-    label: 'Choice', icon: 'choice', isEffect: true,
+    label: 'Choice',
+    icon: 'choice',
+    isEffect: true,
     description: 'The player picks some of the options; each pick takes effect',
     fields: [
       { name: 'count', type: { kind: 'number', min: 1 }, isRequired: true },
@@ -58,7 +60,9 @@ const TAG_REGISTRY = {
     ],
   },
   stat: {
-    label: 'Stat', icon: 'stat', isEffect: true,
+    label: 'Stat',
+    icon: 'stat',
+    isEffect: true,
     description: 'Adds to, subtracts from, or sets an ability score or other stat',
     fields: [
       { name: 'op', type: { kind: 'enum', values: ['add', 'subtract', 'set'] }, isRequired: true },
@@ -68,7 +72,9 @@ const TAG_REGISTRY = {
     ],
   },
   grant: {
-    label: 'Grant', icon: 'grant', isEffect: true,
+    label: 'Grant',
+    icon: 'grant',
+    isEffect: true,
     description: 'Gives the character a spell, feat, item, or feature',
     fields: [
       { name: 'what', type: { kind: 'ref', kinds: TAG_GRANT_REF_KINDS }, isRequired: true },
@@ -78,7 +84,9 @@ const TAG_REGISTRY = {
     ],
   },
   prof: {
-    label: 'Proficiency', icon: 'prof', isEffect: true,
+    label: 'Proficiency',
+    icon: 'prof',
+    isEffect: true,
     description: 'Grants proficiency or expertise in a skill, save, armor, weapon, tool, or language',
     fields: [
       { name: 'what', type: { kind: 'ref', kinds: TAG_PROF_REF_KINDS }, isRequired: true },
@@ -88,44 +96,128 @@ const TAG_REGISTRY = {
 };
 
 const TAG_ARMOR_REFS = [
-  { id: 'light', name: 'Light Armor' }, { id: 'medium', name: 'Medium Armor' },
-  { id: 'heavy', name: 'Heavy Armor' }, { id: 'shields', name: 'Shields' },
+  { id: 'light', name: 'Light Armor' },
+  { id: 'medium', name: 'Medium Armor' },
+  { id: 'heavy', name: 'Heavy Armor' },
+  { id: 'shields', name: 'Shields' },
 ];
-const TAG_WEAPON_REFS = [{ id: 'simple', name: 'Simple Weapons' }, { id: 'martial', name: 'Martial Weapons' }];
+const TAG_WEAPON_REFS = [
+  { id: 'simple', name: 'Simple Weapons' },
+  { id: 'martial', name: 'Martial Weapons' },
+];
 const TAG_TOOL_NAMES = [
-  "Alchemist's Supplies", "Brewer's Supplies", "Calligrapher's Supplies", "Carpenter's Tools",
-  "Cartographer's Tools", "Cobbler's Tools", "Cook's Utensils", "Glassblower's Tools", "Jeweler's Tools",
-  "Leatherworker's Tools", "Mason's Tools", "Painter's Supplies", "Potter's Tools", "Smith's Tools",
-  "Tinker's Tools", "Weaver's Tools", "Woodcarver's Tools", 'Disguise Kit', 'Forgery Kit', 'Gaming Set',
-  'Herbalism Kit', 'Musical Instrument', "Navigator's Tools", "Poisoner's Kit", "Thieves' Tools",
+  "Alchemist's Supplies",
+  "Brewer's Supplies",
+  "Calligrapher's Supplies",
+  "Carpenter's Tools",
+  "Cartographer's Tools",
+  "Cobbler's Tools",
+  "Cook's Utensils",
+  "Glassblower's Tools",
+  "Jeweler's Tools",
+  "Leatherworker's Tools",
+  "Mason's Tools",
+  "Painter's Supplies",
+  "Potter's Tools",
+  "Smith's Tools",
+  "Tinker's Tools",
+  "Weaver's Tools",
+  "Woodcarver's Tools",
+  'Disguise Kit',
+  'Forgery Kit',
+  'Gaming Set',
+  'Herbalism Kit',
+  'Musical Instrument',
+  "Navigator's Tools",
+  "Poisoner's Kit",
+  "Thieves' Tools",
 ];
 const TAG_LANGUAGE_NAMES = [
-  'Common', 'Common Sign Language', 'Draconic', 'Dwarvish', 'Elvish', 'Giant', 'Gnomish', 'Goblin',
-  'Halfling', 'Orc', 'Abyssal', 'Celestial', 'Deep Speech', 'Druidic', 'Infernal', 'Primordial',
-  'Sylvan', "Thieves' Cant", 'Undercommon',
+  'Common',
+  'Common Sign Language',
+  'Draconic',
+  'Dwarvish',
+  'Elvish',
+  'Giant',
+  'Gnomish',
+  'Goblin',
+  'Halfling',
+  'Orc',
+  'Abyssal',
+  'Celestial',
+  'Deep Speech',
+  'Druidic',
+  'Infernal',
+  'Primordial',
+  'Sylvan',
+  "Thieves' Cant",
+  'Undercommon',
 ];
-const TAG_DAMAGE_TYPE_NAMES = ['Acid', 'Bludgeoning', 'Cold', 'Fire', 'Force', 'Lightning', 'Necrotic',
-  'Piercing', 'Poison', 'Psychic', 'Radiant', 'Slashing', 'Thunder'];
+const TAG_DAMAGE_TYPE_NAMES = [
+  'Acid',
+  'Bludgeoning',
+  'Cold',
+  'Fire',
+  'Force',
+  'Lightning',
+  'Necrotic',
+  'Piercing',
+  'Poison',
+  'Psychic',
+  'Radiant',
+  'Slashing',
+  'Thunder',
+];
 
 // Every ref kind, in the order the `@` menu groups them. `getEntries()` reads
 // the registries at call time and returns [{ id, name, detail?, isHomebrew? }].
 const TAG_REF_KINDS = [
-  { id: 'spell',       label: 'Spells',       getEntries: () => _getSpellRefEntries() },
-  { id: 'feat',        label: 'Feats',        getEntries: () => getAllFeats().map(f => ({ id: f.id, name: f.name, detail: getFeatCategoryLabel(f.category), isHomebrew: !!f.homebrew })) },
-  { id: 'item',        label: 'Items',        getEntries: () => _getItemRefEntries() },
-  { id: 'class',       label: 'Classes',      getEntries: () => getAllClasses().map(c => ({ id: c.id, name: c.name, isHomebrew: !!c.homebrew })) },
-  { id: 'subclass',    label: 'Subclasses',   getEntries: () => _getSubclassRefEntries() },
-  { id: 'species',     label: 'Species',      getEntries: () => getAllSpecies().map(s => ({ id: s.id, name: s.name, isHomebrew: !!s.homebrew })) },
-  { id: 'background',  label: 'Backgrounds',  getEntries: () => getUsableHomebrewOfKind('background').map(b => ({ id: b.id, name: b.name, isHomebrew: true })) },
-  { id: 'feature',     label: 'Features',     getEntries: () => _getFeatureRefEntries() },
-  { id: 'ability',     label: 'Abilities',    getEntries: () => ABILITIES.map(a => ({ id: a.id, name: a.label })) },
-  { id: 'skill',       label: 'Skills',       getEntries: () => SKILLS.map(s => ({ id: s.id, name: s.label })) },
-  { id: 'save',        label: 'Saving Throws', getEntries: () => ABILITIES.map(a => ({ id: a.id, name: `${a.label} Saves` })) },
-  { id: 'armor',       label: 'Armor',        getEntries: () => TAG_ARMOR_REFS },
-  { id: 'weapon',      label: 'Weapons',      getEntries: () => TAG_WEAPON_REFS },
-  { id: 'tool',        label: 'Tools',        getEntries: () => _getNamedRefEntries(TAG_TOOL_NAMES) },
-  { id: 'language',    label: 'Languages',    getEntries: () => _getNamedRefEntries(TAG_LANGUAGE_NAMES) },
-  { id: 'condition',   label: 'Conditions',   getEntries: () => getPickableStatuses().map(s => ({ id: s.id, name: s.name })) },
+  { id: 'spell', label: 'Spells', getEntries: () => _getSpellRefEntries() },
+  {
+    id: 'feat',
+    label: 'Feats',
+    getEntries: () =>
+      getAllFeats().map(f => ({
+        id: f.id,
+        name: f.name,
+        detail: getFeatCategoryLabel(f.category),
+        isHomebrew: !!f.homebrew,
+      })),
+  },
+  { id: 'item', label: 'Items', getEntries: () => _getItemRefEntries() },
+  {
+    id: 'class',
+    label: 'Classes',
+    getEntries: () => getAllClasses().map(c => ({ id: c.id, name: c.name, isHomebrew: !!c.homebrew })),
+  },
+  { id: 'subclass', label: 'Subclasses', getEntries: () => _getSubclassRefEntries() },
+  {
+    id: 'species',
+    label: 'Species',
+    getEntries: () => getAllSpecies().map(s => ({ id: s.id, name: s.name, isHomebrew: !!s.homebrew })),
+  },
+  {
+    id: 'background',
+    label: 'Backgrounds',
+    getEntries: () => getUsableHomebrewOfKind('background').map(b => ({ id: b.id, name: b.name, isHomebrew: true })),
+  },
+  { id: 'feature', label: 'Features', getEntries: () => _getFeatureRefEntries() },
+  { id: 'ability', label: 'Abilities', getEntries: () => ABILITIES.map(a => ({ id: a.id, name: a.label })) },
+  { id: 'skill', label: 'Skills', getEntries: () => SKILLS.map(s => ({ id: s.id, name: s.label })) },
+  {
+    id: 'save',
+    label: 'Saving Throws',
+    getEntries: () => ABILITIES.map(a => ({ id: a.id, name: `${a.label} Saves` })),
+  },
+  { id: 'armor', label: 'Armor', getEntries: () => TAG_ARMOR_REFS },
+  { id: 'weapon', label: 'Weapons', getEntries: () => TAG_WEAPON_REFS },
+  { id: 'tool', label: 'Tools', getEntries: () => _getNamedRefEntries(TAG_TOOL_NAMES) },
+  { id: 'language', label: 'Languages', getEntries: () => _getNamedRefEntries(TAG_LANGUAGE_NAMES) },
+  {
+    id: 'condition',
+    label: 'Conditions',
+    getEntries: () => getPickableStatuses().map(s => ({ id: s.id, name: s.name })),
+  },
   { id: 'damage-type', label: 'Damage Types', getEntries: () => _getNamedRefEntries(TAG_DAMAGE_TYPE_NAMES) },
 ];
 const TAG_REF_KIND_IDS = new Set(TAG_REF_KINDS.map(k => k.id));
@@ -137,7 +229,7 @@ const _FIELD_NAME_RE = /[a-z][A-Za-z0-9-]*/y;
 const _BARE_TOKEN_RE = /[A-Za-z0-9_.+-]+/y;
 const _REF_ID_RE = /[A-Za-z0-9_-]+/y;
 const _WHITESPACE_RE = /\s*/y;
-const _NUMBER_RE = /^-?\d{1,9}$/;          // longer digit runs stay words, so they round-trip
+const _NUMBER_RE = /^-?\d{1,9}$/; // longer digit runs stay words, so they round-trip
 const _BARE_WORD_RE = /^[A-Za-z0-9_.+-]+$/;
 const _BARE_REF_ID_RE = /^[A-Za-z0-9_-]+$/;
 
@@ -187,7 +279,7 @@ function parseTagString(raw) {
     text = '';
   };
 
-  const candidateRe = /[\/@\\]/g;
+  const candidateRe = /[/@\\]/g;
   let i = 0;
   while (i < s.length) {
     candidateRe.lastIndex = i;
@@ -202,9 +294,18 @@ function parseTagString(raw) {
       let end = j;
       while (s[end] === '\\') end++;
       const run = end - j;
-      if (!_isTagOrRefStart(s, end)) { text += s.slice(j, end); i = end; continue; }
+      if (!_isTagOrRefStart(s, end)) {
+        text += s.slice(j, end);
+        i = end;
+        continue;
+      }
       text += '\\'.repeat(run >> 1);
-      if (run % 2) { text += s[end]; i = end + 1; } else { i = end; }
+      if (run % 2) {
+        text += s[end];
+        i = end + 1;
+      } else {
+        i = end;
+      }
       continue;
     }
 
@@ -278,8 +379,9 @@ function _findBrokenTagEnd(s, start) {
     }
     if (c === '"') isInString = true;
     else if (c === '{' || c === '[') depth++;
-    else if (c === '}' || c === ']') { if (--depth === 0) return i + 1; }
-    else if (c === '\n' && s[i + 1] === '\n') break;
+    else if (c === '}' || c === ']') {
+      if (--depth === 0) return i + 1;
+    } else if (c === '\n' && s[i + 1] === '\n') break;
   }
   return headEnd;
 }
@@ -328,7 +430,11 @@ function _parseTag(p, start, depth) {
       found[fieldName] = value.node;
       i = _skipWhitespace(s, value.end);
       _expectWithinLimit(p, start, i);
-      if (s[i] === ',') { i = _skipWhitespace(s, i + 1); _expectWithinLimit(p, start, i); continue; }
+      if (s[i] === ',') {
+        i = _skipWhitespace(s, i + 1);
+        _expectWithinLimit(p, start, i);
+        continue;
+      }
       if (s[i] === '}') break;
       throw new TagSyntaxError(`Expected "," or "}" in /${name}`);
     }
@@ -336,7 +442,9 @@ function _parseTag(p, start, depth) {
 
   // Rebuilt in schema order, so equal tags are equal trees.
   const fields = {};
-  def.fields.forEach(f => { if (_hasOwn(found, f.name)) fields[f.name] = found[f.name]; });
+  def.fields.forEach(f => {
+    if (_hasOwn(found, f.name)) fields[f.name] = found[f.name];
+  });
   return { node: { type: 'tag', name, fields }, end: i + 1 };
 }
 
@@ -380,7 +488,11 @@ function _parseList(p, start, depth, tagStart) {
     items.push(value.node);
     i = _skipWhitespace(s, value.end);
     _expectWithinLimit(p, tagStart, i);
-    if (s[i] === ',') { i = _skipWhitespace(s, i + 1); _expectWithinLimit(p, tagStart, i); continue; }
+    if (s[i] === ',') {
+      i = _skipWhitespace(s, i + 1);
+      _expectWithinLimit(p, tagStart, i);
+      continue;
+    }
     if (s[i] === ']') return { node: { type: 'list', items }, end: i + 1 };
     throw new TagSyntaxError('Expected "," or "]" in a list');
   }
@@ -411,7 +523,11 @@ function _parseQuotedString(p, start, limitStart) {
   while (i < s.length && i - limitStart <= TAG_MAX_LENGTH) {
     const c = s[i];
     if (c === '"') return { value, end: i + 1 };
-    if (c === '\\' && i + 1 < s.length) { value += s[i + 1]; i += 2; continue; }
+    if (c === '\\' && i + 1 < s.length) {
+      value += s[i + 1];
+      i += 2;
+      continue;
+    }
     value += c;
     i++;
   }
@@ -424,26 +540,36 @@ function _parseQuotedString(p, start, limitStart) {
 // same tree, so the editor can never save something the parser won't read.
 function serializeTagTree(doc) {
   const children = doc?.children ?? [];
-  return children.map((node, i) => {
-    if (node.type === 'text') {
-      const next = children[i + 1];
-      return _escapeTagText(node.text, !!next && next.type !== 'text');
-    }
-    return serializeTagNode(node);
-  }).join('');
+  return children
+    .map((node, i) => {
+      if (node.type === 'text') {
+        const next = children[i + 1];
+        return _escapeTagText(node.text, !!next && next.type !== 'text');
+      }
+      return serializeTagNode(node);
+    })
+    .join('');
 }
 
 // One node (tag, ref, value or invalid) as tag syntax.
 function serializeTagNode(node) {
   switch (node?.type) {
-    case 'tag':     return _serializeTag(node);
-    case 'ref':     return `@${node.kind}:${_BARE_REF_ID_RE.test(node.id) ? node.id : _quoteTagString(node.id)}`;
-    case 'number':  return String(node.value);
-    case 'word':    return _BARE_WORD_RE.test(node.value) && !_NUMBER_RE.test(node.value) ? node.value : _quoteTagString(node.value);
-    case 'list':    return `[${node.items.map(serializeTagNode).join(', ')}]`;
-    case 'invalid': return node.raw;
-    case 'text':    return _escapeTagText(node.text, false);
-    default:        return '';
+    case 'tag':
+      return _serializeTag(node);
+    case 'ref':
+      return `@${node.kind}:${_BARE_REF_ID_RE.test(node.id) ? node.id : _quoteTagString(node.id)}`;
+    case 'number':
+      return String(node.value);
+    case 'word':
+      return _BARE_WORD_RE.test(node.value) && !_NUMBER_RE.test(node.value) ? node.value : _quoteTagString(node.value);
+    case 'list':
+      return `[${node.items.map(serializeTagNode).join(', ')}]`;
+    case 'invalid':
+      return node.raw;
+    case 'text':
+      return _escapeTagText(node.text, false);
+    default:
+      return '';
   }
 }
 
@@ -465,13 +591,17 @@ function _quoteTagString(value) {
 function _escapeTagText(text, isFollowedByTag) {
   let out = '';
   let i = 0;
-  const startRe = /[\/@]/g;
+  const startRe = /[/@]/g;
   for (;;) {
     startRe.lastIndex = i;
     const found = startRe.exec(text);
     if (!found) break;
     const j = found.index;
-    if (!_isTagOrRefStart(text, j)) { out += text.slice(i, j + 1); i = j + 1; continue; }
+    if (!_isTagOrRefStart(text, j)) {
+      out += text.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
     let runStart = j;
     while (runStart > i && text[runStart - 1] === '\\') runStart--;
     out += text.slice(i, runStart) + '\\'.repeat(2 * (j - runStart) + 1) + text[j];
@@ -512,17 +642,28 @@ function doesTagValueFitType(node, type) {
   if (!node || !type) return false;
   switch (type.kind) {
     case 'number':
-      return node.type === 'number' && (type.allowNegative || node.value >= 0) &&
-        (type.min === undefined || node.value >= type.min);
-    case 'enum':   return node.type === 'word' && type.values.includes(node.value);
-    case 'stat':   return node.type === 'word' && TAG_STAT_TARGETS.some(t => t.id === node.value);
-    case 'ref':    return node.type === 'ref' && type.kinds.includes(node.kind);
-    case 'effect': return node.type === 'tag' && !!TAG_REGISTRY[node.name]?.isEffect;
+      return (
+        node.type === 'number' &&
+        (type.allowNegative || node.value >= 0) &&
+        (type.min === undefined || node.value >= type.min)
+      );
+    case 'enum':
+      return node.type === 'word' && type.values.includes(node.value);
+    case 'stat':
+      return node.type === 'word' && TAG_STAT_TARGETS.some(t => t.id === node.value);
+    case 'ref':
+      return node.type === 'ref' && type.kinds.includes(node.kind);
+    case 'effect':
+      return node.type === 'tag' && !!TAG_REGISTRY[node.name]?.isEffect;
     case 'option':
-      return (node.type === 'tag' && !!TAG_REGISTRY[node.name]?.isEffect) ||
-        (node.type === 'ref' && (TAG_GRANT_REF_KINDS.includes(node.kind) || TAG_PROF_REF_KINDS.includes(node.kind)));
-    case 'list':   return node.type === 'list' && node.items.every(item => doesTagValueFitType(item, type.of));
-    default:       return false;
+      return (
+        (node.type === 'tag' && !!TAG_REGISTRY[node.name]?.isEffect) ||
+        (node.type === 'ref' && (TAG_GRANT_REF_KINDS.includes(node.kind) || TAG_PROF_REF_KINDS.includes(node.kind)))
+      );
+    case 'list':
+      return node.type === 'list' && node.items.every(item => doesTagValueFitType(item, type.of));
+    default:
+      return false;
   }
 }
 
@@ -539,16 +680,18 @@ function canFieldAccept(tagName, fieldName, node, tagNode = null) {
 // `null` (prose) accepts every tag.
 function getTagNamesAcceptedBy(type) {
   const accepting = type?.kind === 'list' ? type.of : type;
-  return Object.keys(TAG_REGISTRY).filter(name => !accepting ||
-    doesTagValueFitType({ type: 'tag', name, fields: {} }, accepting));
+  return Object.keys(TAG_REGISTRY).filter(
+    name => !accepting || doesTagValueFitType({ type: 'tag', name, fields: {} }, accepting),
+  );
 }
 
 // The ref kinds that fit a field type, for the `@` menu in a slot. `null`
 // (prose) accepts every kind.
 function getRefKindsAcceptedBy(type) {
   const accepting = type?.kind === 'list' ? type.of : type;
-  return TAG_REF_KINDS.map(k => k.id).filter(kind => !accepting ||
-    doesTagValueFitType({ type: 'ref', kind, id: '' }, accepting));
+  return TAG_REF_KINDS.map(k => k.id).filter(
+    kind => !accepting || doesTagValueFitType({ type: 'ref', kind, id: '' }, accepting),
+  );
 }
 
 // What is wrong with a tag and everything nested in it, as
@@ -567,7 +710,10 @@ function getTagProblems(tagNode, path = []) {
       return;
     }
     if (field.onlyFor && !field.onlyFor.includes(what?.kind)) {
-      problems.push({ path: at, message: `"${field.name}" only applies when granting a ${field.onlyFor.join(' or ')}` });
+      problems.push({
+        path: at,
+        message: `"${field.name}" only applies when granting a ${field.onlyFor.join(' or ')}`,
+      });
     }
     _collectValueProblems(value, field.type, at, problems);
   });
@@ -576,7 +722,8 @@ function getTagProblems(tagNode, path = []) {
   if (tagNode.name === 'choice') {
     const count = tagNode.fields.count?.value;
     const options = tagNode.fields.options?.items;
-    if (options && !options.length) problems.push({ path: path.concat('options'), message: 'This choice offers no options' });
+    if (options && !options.length)
+      problems.push({ path: path.concat('options'), message: 'This choice offers no options' });
     else if (options && count > options.length) {
       problems.push({ path: path.concat('count'), message: `Asks for ${count} picks but offers ${options.length}` });
     }
@@ -586,7 +733,10 @@ function getTagProblems(tagNode, path = []) {
 
 function _collectValueProblems(value, type, at, problems) {
   if (type.kind === 'list') {
-    if (value.type !== 'list') { problems.push({ path: at, message: 'Expected a list' }); return; }
+    if (value.type !== 'list') {
+      problems.push({ path: at, message: 'Expected a list' });
+      return;
+    }
     value.items.forEach((item, i) => _collectValueProblems(item, type.of, at.concat(i), problems));
     return;
   }
@@ -599,13 +749,20 @@ function _collectValueProblems(value, type, at, problems) {
 
 function _describeTagType(type) {
   switch (type.kind) {
-    case 'number': return type.allowNegative ? 'a whole number' : `a whole number of ${type.min ?? 0} or more`;
-    case 'enum':   return `one of ${type.values.join(', ')}`;
-    case 'stat':   return 'a stat';
-    case 'ref':    return `a link to a ${type.kinds.join(', ')}`;
-    case 'effect': return 'a tag that does something';
-    case 'option': return 'a tag, or a link to something to grant';
-    default:       return 'a value';
+    case 'number':
+      return type.allowNegative ? 'a whole number' : `a whole number of ${type.min ?? 0} or more`;
+    case 'enum':
+      return `one of ${type.values.join(', ')}`;
+    case 'stat':
+      return 'a stat';
+    case 'ref':
+      return `a link to a ${type.kinds.join(', ')}`;
+    case 'effect':
+      return 'a tag that does something';
+    case 'option':
+      return 'a tag, or a link to something to grant';
+    default:
+      return 'a value';
   }
 }
 
@@ -637,7 +794,7 @@ function getRefEntries(kind) {
 
 // The entry a ref points at, or null when it is gone or not enabled.
 function resolveRef(kind, id) {
-  return TAG_REF_KIND_IDS.has(kind) ? _getRefIndex(kind).byId.get(id) ?? null : null;
+  return TAG_REF_KIND_IDS.has(kind) ? (_getRefIndex(kind).byId.get(id) ?? null) : null;
 }
 
 // The name to show for a ref: the entry's current name, or the bare id.
@@ -650,7 +807,9 @@ function getRefDisplayName(kind, id) {
 // the first entry of the first group is the one Enter takes. Each entry carries
 // `matchIndex` for highlighting.
 function searchRefs(query, { kinds = null, perGroup = 5 } = {}) {
-  let q = String(query ?? '').trim().toLowerCase();
+  let q = String(query ?? '')
+    .trim()
+    .toLowerCase();
   let allowed = kinds ?? TAG_REF_KINDS.map(k => k.id);
   const narrowed = /^([a-z-]+):(.*)$/.exec(q);
   if (narrowed && TAG_REF_KIND_IDS.has(narrowed[1])) {
@@ -662,7 +821,8 @@ function searchRefs(query, { kinds = null, perGroup = 5 } = {}) {
   TAG_REF_KINDS.forEach((def, order) => {
     if (!allowed.includes(def.id)) return;
     const ranked = _rankByName(getRefEntries(def.id), q);
-    if (ranked.length) groups.push({ kind: def.id, label: def.label, order, best: ranked[0].score, entries: ranked.slice(0, perGroup) });
+    if (ranked.length)
+      groups.push({ kind: def.id, label: def.label, order, best: ranked[0].score, entries: ranked.slice(0, perGroup) });
   });
   groups.sort((a, b) => a.best - b.best || a.order - b.order);
   return groups.map(({ kind, label, entries }) => ({ kind, label, entries }));
@@ -671,10 +831,18 @@ function searchRefs(query, { kinds = null, perGroup = 5 } = {}) {
 // The `/` menu's matches for `query`, limited to tags that fit `type` (null in prose).
 function searchTags(query, type = null) {
   const entries = getTagNamesAcceptedBy(type).map(name => ({
-    name, label: TAG_REGISTRY[name].label, description: TAG_REGISTRY[name].description,
-    icon: TAG_REGISTRY[name].icon, searchName: name,
+    name,
+    label: TAG_REGISTRY[name].label,
+    description: TAG_REGISTRY[name].description,
+    icon: TAG_REGISTRY[name].icon,
+    searchName: name,
   }));
-  return _rankByName(entries, String(query ?? '').trim().toLowerCase());
+  return _rankByName(
+    entries,
+    String(query ?? '')
+      .trim()
+      .toLowerCase(),
+  );
 }
 
 // Prefix matches first, then word-start, then substring; ties by name. Each
@@ -685,7 +853,10 @@ function _rankByName(entries, q) {
   entries.forEach(e => {
     const at = e.searchName.indexOf(q);
     if (at === -1) return;
-    if (at === 0) { out.push({ ...e, score: 0, matchIndex: 0 }); return; }
+    if (at === 0) {
+      out.push({ ...e, score: 0, matchIndex: 0 });
+      return;
+    }
     const wordAt = _findWordStartMatch(e.searchName, q);
     out.push(wordAt !== -1 ? { ...e, score: 1, matchIndex: wordAt } : { ...e, score: 2, matchIndex: at });
   });
@@ -704,7 +875,10 @@ function _findWordStartMatch(name, q) {
 function _getSpellRefEntries() {
   const homebrewIds = new Set(getUsableHomebrewOfKind('spell').map(e => e.id));
   return getAllSpells().map(s => ({
-    id: s.id, name: s.name, detail: s.level === 0 ? 'Cantrip' : `Level ${s.level}`, isHomebrew: homebrewIds.has(s.id),
+    id: s.id,
+    name: s.name,
+    detail: s.level === 0 ? 'Cantrip' : `Level ${s.level}`,
+    isHomebrew: homebrewIds.has(s.id),
   }));
 }
 
@@ -717,8 +891,11 @@ function _getItemRefEntries() {
 
 function _getSubclassRefEntries() {
   const out = [];
-  getAllClasses().forEach(c => (c.subclasses ?? []).forEach(sc =>
-    out.push({ id: sc.id, name: sc.name, detail: c.name, isHomebrew: !!(c.homebrew || sc.homebrew) })));
+  getAllClasses().forEach(c =>
+    (c.subclasses ?? []).forEach(sc =>
+      out.push({ id: sc.id, name: sc.name, detail: c.name, isHomebrew: !!(c.homebrew || sc.homebrew) }),
+    ),
+  );
   return out;
 }
 
@@ -727,18 +904,26 @@ function _getFeatureRefEntries() {
   const out = [];
   getAllClasses().forEach(c => {
     c.features.forEach(f => out.push({ id: f.id, name: f.name, detail: c.name, isHomebrew: !!c.homebrew }));
-    (c.subclasses ?? []).forEach(sc => sc.features.forEach(f =>
-      out.push({ id: f.id, name: f.name, detail: sc.name, isHomebrew: !!(c.homebrew || sc.homebrew) })));
+    (c.subclasses ?? []).forEach(sc =>
+      sc.features.forEach(f =>
+        out.push({ id: f.id, name: f.name, detail: sc.name, isHomebrew: !!(c.homebrew || sc.homebrew) }),
+      ),
+    );
   });
-  getAllSpecies().forEach(s => s.traits.forEach(t =>
-    out.push({ id: t.id, name: t.name, detail: s.name, isHomebrew: !!s.homebrew })));
+  getAllSpecies().forEach(s =>
+    s.traits.forEach(t => out.push({ id: t.id, name: t.name, detail: s.name, isHomebrew: !!s.homebrew })),
+  );
   return out;
 }
 
 // Fixed lists keyed by a slug of the name ("Thieves' Tools" → thieves-tools).
 function _getNamedRefEntries(names) {
   return names.map(name => ({
-    id: name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    id: name
+      .toLowerCase()
+      .replace(/'/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, ''),
     name,
   }));
 }

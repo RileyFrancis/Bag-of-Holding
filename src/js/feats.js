@@ -10,10 +10,10 @@
 'use strict';
 
 const FEAT_CATEGORIES = [
-  { id: 'origin',         label: 'Origin' },
-  { id: 'general',        label: 'General' },
+  { id: 'origin', label: 'Origin' },
+  { id: 'general', label: 'General' },
   { id: 'fighting-style', label: 'Fighting Style' },
-  { id: 'epic-boon',      label: 'Epic Boon' },
+  { id: 'epic-boon', label: 'Epic Boon' },
 ];
 const FEAT_ARMOR_LABELS = { light: 'Light Armor', medium: 'Medium Armor', heavy: 'Heavy Armor', shields: 'Shield' };
 const FEAT_PICKER_ALL = 'all'; // the category filter value that shows every category
@@ -53,20 +53,23 @@ function _loadDefaultFeats() {
 function sanitizeFeatList(raw) {
   if (!Array.isArray(raw)) return [];
   const categoryIds = FEAT_CATEGORIES.map(c => c.id);
-  return raw.map(f => {
-    const id = String(f?.id ?? '').trim();
-    const name = String(f?.name ?? '').trim();
-    if (!id || !name) return null;
-    return {
-      id, name,
-      category: categoryIds.includes(f.category) ? f.category : 'general',
-      prerequisite: String(f.prerequisite ?? '').trim(),
-      requires: _sanitizeFeatRequires(f.requires),
-      isRepeatable: f.repeatable === true,
-      abilityIncrease: _sanitizeAbilityIncrease(f.abilityIncrease),
-      description: normalizeDescription(f.description), // class-features.js
-    };
-  }).filter(Boolean);
+  return raw
+    .map(f => {
+      const id = String(f?.id ?? '').trim();
+      const name = String(f?.name ?? '').trim();
+      if (!id || !name) return null;
+      return {
+        id,
+        name,
+        category: categoryIds.includes(f.category) ? f.category : 'general',
+        prerequisite: String(f.prerequisite ?? '').trim(),
+        requires: _sanitizeFeatRequires(f.requires),
+        isRepeatable: f.repeatable === true,
+        abilityIncrease: _sanitizeAbilityIncrease(f.abilityIncrease),
+        description: normalizeDescription(f.description), // class-features.js
+      };
+    })
+    .filter(Boolean);
 }
 
 function _sanitizeFeatRequires(raw) {
@@ -125,11 +128,12 @@ function getCharacterFeatRows(character) {
 // Shared with effects.js, which walks these for tags.
 function getPickedFeatRows(character) {
   const rows = [];
-  const addGranted = (featureRows, scope) => featureRows.forEach(row => {
-    const key = getFeatureCardKey(row, scope);
-    const feat = findFeatById(character?.featureChoices?.[key]?.feat);
-    if (feat) rows.push(buildFeatRow(feat, key, _getGrantLabel(row)));
-  });
+  const addGranted = (featureRows, scope) =>
+    featureRows.forEach(row => {
+      const key = getFeatureCardKey(row, scope);
+      const feat = findFeatById(character?.featureChoices?.[key]?.feat);
+      if (feat) rows.push(buildFeatRow(feat, key, _getGrantLabel(row)));
+    });
   addGranted(getOwnedSpeciesTraitRows(character), 'species');
   addGranted(getOwnedClassFeatureRows(character), 'class');
 
@@ -152,8 +156,7 @@ function buildFeatRow(feat, key, grantLabel, isHandAdded = false) {
   const prereq = feat.prerequisite ? `*Prerequisite: ${feat.prerequisite}*\n\n` : '';
   const category = getFeatCategoryLabel(feat.category);
   // "Fighter 1 · Fighting Style" already says the category; don't say it twice.
-  const tag = !grantLabel ? category
-    : grantLabel.endsWith(category) ? grantLabel : `${category} · ${grantLabel}`;
+  const tag = !grantLabel ? category : grantLabel.endsWith(category) ? grantLabel : `${category} · ${grantLabel}`;
   return {
     ...feat,
     id: key,
@@ -201,8 +204,11 @@ function getFeatPrerequisiteProblem(feat, character) {
 function _getFeatsSignature() {
   const c = state.character || {};
   return [
-    getClassEntries(c).map(e => `${e.name}:${e.level}:${e.subclass}`).join('␟'),
-    c.level ?? '', c.race || '',
+    getClassEntries(c)
+      .map(e => `${e.name}:${e.level}:${e.subclass}`)
+      .join('␟'),
+    c.level ?? '',
+    c.race || '',
     JSON.stringify(c.feats ?? []),
     getFeatureChoicesSignature(c),
     getHomebrewUsableKey(), // a homebrew class or species can grant a feat
@@ -281,8 +287,9 @@ function openFeatPicker(scope) {
 function _renderFeatPickerTitle() {
   const { grantKey, category, isAnyCategory } = featPickerScope;
   const isLocked = category && !isAnyCategory;
-  document.getElementById('feat-picker-title').textContent =
-    isLocked ? `Choose ${category === 'origin' ? 'an' : 'a'} ${getFeatCategoryLabel(category)} Feat` : 'Choose a Feat';
+  document.getElementById('feat-picker-title').textContent = isLocked
+    ? `Choose ${category === 'origin' ? 'an' : 'a'} ${getFeatCategoryLabel(category)} Feat`
+    : 'Choose a Feat';
   document.getElementById('feat-picker-note').textContent = grantKey
     ? 'Feats you don’t qualify for are greyed out.'
     : 'Add a feat from your background, or one your DM grants.';
@@ -293,9 +300,7 @@ function _renderFeatPickerCategories() {
   const box = document.getElementById('feat-picker-categories');
   box.textContent = '';
   const { category, isAnyCategory } = featPickerScope;
-  const choices = category && !isAnyCategory
-    ? [category]
-    : [FEAT_PICKER_ALL, ...FEAT_CATEGORIES.map(c => c.id)];
+  const choices = category && !isAnyCategory ? [category] : [FEAT_PICKER_ALL, ...FEAT_CATEGORIES.map(c => c.id)];
   choices.forEach(id => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -354,9 +359,14 @@ function _buildFeatPickerRow({ feat, problem }) {
 
   const meta = document.createElement('span');
   meta.className = 'feat-option-meta';
-  meta.textContent = [getFeatCategoryLabel(feat.category), feat.prerequisite, feat.isRepeatable ? 'Repeatable' : '',
-    feat.homebrew ? 'Homebrew' : '']
-    .filter(Boolean).join(' · ');
+  meta.textContent = [
+    getFeatCategoryLabel(feat.category),
+    feat.prerequisite,
+    feat.isRepeatable ? 'Repeatable' : '',
+    feat.homebrew ? 'Homebrew' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const take = document.createElement('button');
   take.type = 'button';
@@ -411,7 +421,10 @@ function _onFeatPickerClick(e) {
   const row = e.target.closest('.feat-option');
   if (!row) return;
   const featId = row.dataset.featId;
-  if (e.target.closest('.feat-option-take')) { _takeFeat(featId); return; }
+  if (e.target.closest('.feat-option-take')) {
+    _takeFeat(featId);
+    return;
+  }
   if (e.target.closest('.feat-option-name')) {
     if (!featPickerExpanded.delete(featId)) featPickerExpanded.add(featId);
     _renderFeatPickerList();

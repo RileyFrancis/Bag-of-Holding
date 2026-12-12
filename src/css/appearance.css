@@ -28,13 +28,21 @@
   height: 26px;
   border-radius: 50%;
   border: 1px solid var(--border2);
-  box-shadow: inset 0 1px 0 var(--emboss-hi), 0 1px 3px var(--emboss-lo);
+  box-shadow:
+    inset 0 1px 0 var(--emboss-hi),
+    0 1px 3px var(--emboss-lo);
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
 }
-.color-swatch:hover { transform: scale(1.08); }
+.color-swatch:hover {
+  transform: scale(1.08);
+}
 .color-row.open .color-swatch {
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--accent);
 }
 
 .color-row-value {
@@ -48,10 +56,18 @@
   white-space: nowrap;
 }
 /* An untouched role reads as the palette's own rather than as a choice. */
-.color-row-value.is-default { font-style: italic; opacity: 0.75; }
+.color-row-value.is-default {
+  font-style: italic;
+  opacity: 0.75;
+}
 
-.color-clear { flex: 0 0 auto; }
-.color-clear:disabled { opacity: 0.4; cursor: default; }
+.color-clear {
+  flex: 0 0 auto;
+}
+.color-clear:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 
 /* ── The wheel panel ── */
 /* Moved under whichever row was clicked (see `openColorWheel`), so it reads as
@@ -95,9 +111,11 @@
   margin: 0 auto;
   border-radius: 50%;
   border: 1px solid var(--border2);
-  box-shadow: inset 0 0 0 1px var(--emboss-hi), 0 2px 8px var(--emboss-lo);
+  box-shadow:
+    inset 0 0 0 1px var(--emboss-hi),
+    0 2px 8px var(--emboss-lo);
   cursor: crosshair;
-  touch-action: none;   /* the wheel is dragged, not scrolled */
+  touch-action: none; /* the wheel is dragged, not scrolled */
 }
 
 /* Rides the point that produced the current hue and saturation. Hidden while
@@ -106,11 +124,13 @@
   position: absolute;
   width: 16px;
   height: 16px;
-  margin: -8px 0 0 -8px;   /* centred on its own left/top */
+  margin: -8px 0 0 -8px; /* centred on its own left/top */
   border-radius: 50%;
   border: 2px solid var(--paper);
-  box-shadow: 0 0 0 1px var(--ink), 0 1px 4px var(--emboss-lo);
-  pointer-events: none;    /* the wheel underneath owns the drag */
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 1px 4px var(--emboss-lo);
+  pointer-events: none; /* the wheel underneath owns the drag */
 }
 
 .wheel-foot {

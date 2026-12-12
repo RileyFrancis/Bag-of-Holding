@@ -6,7 +6,9 @@
 /* A third view of the middle panel, alongside the inventory and the character
    sheet — one switch drives the swap exactly as `.sheet-view` does (see
    character.css), so the three never share the panel. */
-#spell-sheet { display: none; }
+#spell-sheet {
+  display: none;
+}
 #inventory-panel.spell-view #spell-sheet {
   display: block;
   flex: 1;
@@ -17,7 +19,9 @@
 #inventory-panel.spell-view #grid-scroll,
 #inventory-panel.spell-view #stash-section,
 #inventory-panel.spell-view #container-tabs,
-#inventory-panel.spell-view #character-sheet { display: none; }
+#inventory-panel.spell-view #character-sheet {
+  display: none;
+}
 
 /* ─── THE TWO SHEETS ─────────────────────────────────────── */
 /* The slots are a sheet of their own: above the spell list by default, and
@@ -40,8 +44,12 @@
   margin: 62px auto 124px; /* two paper overhangs, so the tears never overlap */
   padding: 4px 22px 16px;
 }
-.spell-slots-sheet .sheet-h { margin-top: 16px; }
-.spell-known-sheet { margin-top: 0; }
+.spell-slots-sheet .sheet-h {
+  margin-top: 16px;
+}
+.spell-known-sheet {
+  margin-top: 0;
+}
 
 @container (min-width: 900px) {
   .spell-sheet-layout {
@@ -94,7 +102,10 @@
 /* Warlock Pact Magic is a separate pool from the rest of #spell-slots (see
    pactMagicSlots() in spells.js), headed between the two groups. Centred, to
    sit over its centred tiles. */
-.spell-slots .spellbook-group-heading { margin: 4px 0 -2px; text-align: center; }
+.spell-slots .spellbook-group-heading {
+  margin: 4px 0 -2px;
+  text-align: center;
+}
 .spell-slot-tile {
   display: flex;
   flex-direction: column;
@@ -123,7 +134,9 @@
   font-weight: 400;
   color: var(--text-dim);
 }
-.spell-slot-tile.spent .spell-slot-count { color: var(--text-dim); }
+.spell-slot-tile.spent .spell-slot-count {
+  color: var(--text-dim);
+}
 
 /* One per slot, filled while unspent — clicking one is the manual correction
    (spellSlotTile() in spells.js). */
@@ -143,11 +156,19 @@
   border: 1.5px solid var(--accent);
   background: transparent;
   cursor: pointer;
-  transition: background 0.12s, transform 0.12s;
+  transition:
+    background 0.12s,
+    transform 0.12s;
 }
-.spell-slot-pip.full { background: var(--accent); }
-.spell-slot-pip:hover:not(:disabled) { transform: scale(1.2); }
-.spell-slot-pip:disabled { cursor: default; }
+.spell-slot-pip.full {
+  background: var(--accent);
+}
+.spell-slot-pip:hover:not(:disabled) {
+  transform: scale(1.2);
+}
+.spell-slot-pip:disabled {
+  cursor: default;
+}
 
 /* ─── THE SPELL LIST ──────────────────────────────────────── */
 .spell-level-heading {
@@ -160,7 +181,9 @@
   border-bottom: 1px solid var(--border);
   padding-bottom: 4px;
 }
-.spell-level-heading:first-child { margin-top: 0; }
+.spell-level-heading:first-child {
+  margin-top: 0;
+}
 
 .spell-card {
   position: relative;
@@ -174,7 +197,9 @@
 .spell-card.castable {
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.12s, box-shadow 0.12s;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
 .spell-card.castable:hover,
 .spell-card.castable:focus-visible {
@@ -183,21 +208,46 @@
   outline: none;
 }
 /* Nothing left to cast it with: still a card worth reading, just quieter. */
-.spell-card.castable.no-slots { opacity: 0.6; }
-.spell-card.castable.no-slots:hover { border-color: var(--border2); }
+.spell-card.castable.no-slots {
+  opacity: 0.6;
+}
+.spell-card.castable.no-slots:hover {
+  border-color: var(--border2);
+}
 
-.spell-card.cast { animation: spell-cast-flash 650ms ease-out; }
-.spell-card.no-slot { animation: spell-no-slot 380ms ease; }
+.spell-card.cast {
+  animation: spell-cast-flash 650ms ease-out;
+}
+.spell-card.no-slot {
+  animation: spell-no-slot 380ms ease;
+}
 @keyframes spell-cast-flash {
-  from { box-shadow: 0 0 0 3px var(--accent), var(--shadow-soft); }
-  to   { box-shadow: 0 0 0 0 transparent; }
+  from {
+    box-shadow:
+      0 0 0 3px var(--accent),
+      var(--shadow-soft);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
 }
 @keyframes spell-no-slot {
-  0%, 100% { transform: none; }
-  20% { transform: translateX(-5px); }
-  40% { transform: translateX(5px); }
-  60% { transform: translateX(-3px); }
-  80% { transform: translateX(3px); }
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
 }
 
 /* ─── THE UPCAST WHEEL ────────────────────────────────────── */
@@ -212,7 +262,7 @@
   pointer-events: none;
   /* Read back by openCastWheel() to place the options and keep the ring on
      screen — declared once, here. */
-  --cast-r: 64px;   /* origin to the middle of each option */
+  --cast-r: 64px; /* origin to the middle of each option */
   --cast-opt: 46px; /* one option's diameter */
 }
 .cast-wheel-anchor {
@@ -238,7 +288,11 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   box-shadow: var(--shadow-deep);
-  transition: color 0.12s, background 0.12s, border-color 0.12s, transform 0.14s ease;
+  transition:
+    color 0.12s,
+    background 0.12s,
+    border-color 0.12s,
+    transform 0.14s ease;
   animation: cast-wheel-in 160ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
 .cast-wheel-level {
@@ -254,8 +308,12 @@
   white-space: nowrap;
   line-height: 1;
 }
-.cast-wheel-opt.pact { border-style: dashed; }
-.cast-wheel-opt.spent { opacity: 0.45; }
+.cast-wheel-opt.pact {
+  border-style: dashed;
+}
+.cast-wheel-opt.spent {
+  opacity: 0.45;
+}
 .cast-wheel-opt.active {
   color: var(--on-accent);
   background: var(--accent);
@@ -288,17 +346,29 @@
   border-radius: 3px;
   box-shadow: var(--shadow-soft);
 }
-#cast-wheel.blocked .cast-wheel-caption { color: var(--danger); }
+#cast-wheel.blocked .cast-wheel-caption {
+  color: var(--danger);
+}
 
 /* Out of the pressed point, like the advantage wheel's two options. */
 @keyframes cast-wheel-in {
-  from { opacity: 0; transform: translate(calc(var(--ox) * -0.4), calc(var(--oy) * -0.4)) scale(0.8); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--ox) * -0.4), calc(var(--oy) * -0.4)) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cast-wheel-opt { animation: none; }
-  .spell-card.no-slot { animation: none; }
+  .cast-wheel-opt {
+    animation: none;
+  }
+  .spell-card.no-slot {
+    animation: none;
+  }
 }
 
 .spell-card-head {
@@ -364,13 +434,15 @@
   /* grime.png is neutral grey; warm it to a faint brown, like an old stain. */
   filter: sepia(0.7);
   -webkit-mask-image: linear-gradient(to left, #000, transparent), linear-gradient(to bottom, #000, transparent);
-          mask-image: linear-gradient(to left, #000, transparent), linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to left, #000, transparent), linear-gradient(to bottom, #000, transparent);
   -webkit-mask-composite: source-in;
-          mask-composite: intersect;
+  mask-composite: intersect;
   clip-path: inset(var(--grime-over) var(--grime-over) 0 0 round 0 5px 0 0);
 }
 .spell-card.has-school-icon .spell-card-head,
-.spell-card.has-school-icon .spell-meta { padding-right: 50px; }
+.spell-card.has-school-icon .spell-meta {
+  padding-right: 50px;
+}
 .spell-meta {
   display: flex;
   flex-wrap: wrap;
@@ -390,10 +462,16 @@
   overflow-wrap: break-word;
 }
 
-.spell-desc > :first-child { margin-top: 0; }
-.spell-desc > :last-child { margin-bottom: 0; }
+.spell-desc > :first-child {
+  margin-top: 0;
+}
+.spell-desc > :last-child {
+  margin-bottom: 0;
+}
 
-.spell-desc p { margin: 0 0 0.6em; }
+.spell-desc p {
+  margin: 0 0 0.6em;
+}
 
 .spell-desc h1,
 .spell-desc h2,
@@ -410,10 +488,17 @@
 }
 
 .spell-desc ul,
-.spell-desc ol { margin: 0 0 0.6em; padding-left: 1.35em; }
-.spell-desc li { margin-bottom: 0.15em; }
+.spell-desc ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.35em;
+}
+.spell-desc li {
+  margin-bottom: 0.15em;
+}
 .spell-desc li > ul,
-.spell-desc li > ol { margin: 0.15em 0 0; }
+.spell-desc li > ol {
+  margin: 0.15em 0 0;
+}
 
 .spell-desc blockquote {
   margin: 0 0 0.6em;
@@ -422,11 +507,13 @@
   color: var(--text-dim);
   font-style: italic;
 }
-.spell-desc blockquote > :last-child { margin-bottom: 0; }
+.spell-desc blockquote > :last-child {
+  margin-bottom: 0;
+}
 
 .spell-desc code {
   padding: 0.05em 0.3em;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 0.92em;
   background: var(--field);
   border: 1px solid var(--border);
@@ -440,13 +527,28 @@
   border-radius: 4px;
   overflow-x: auto;
 }
-.spell-desc pre code { padding: 0; background: none; border: none; }
+.spell-desc pre code {
+  padding: 0;
+  background: none;
+  border: none;
+}
 
-.spell-desc a { color: var(--accent); text-decoration: underline; }
-.spell-desc a:hover { text-decoration: none; }
+.spell-desc a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.spell-desc a:hover {
+  text-decoration: none;
+}
 
-.spell-desc strong, .spell-desc b { font-weight: 700; }
-.spell-desc em, .spell-desc i { font-style: italic; }
+.spell-desc strong,
+.spell-desc b {
+  font-weight: 700;
+}
+.spell-desc em,
+.spell-desc i {
+  font-style: italic;
+}
 
 .spell-desc table {
   width: 100%;
@@ -476,7 +578,11 @@
    Takes Chat's place in the sidebar while viewing the Spell Sheet — a plain
    sidebar pane, like Chat, not drawn on the torn paper. See character-tabs.js
    / modals.js for why the two never show together. */
-#tab-spellbook { padding: 0; gap: 0; overflow: hidden; }
+#tab-spellbook {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
 
 #spellbook-header {
   display: flex;
@@ -498,12 +604,16 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
 }
-#spellbook-search { width: 100%; }
+#spellbook-search {
+  width: 100%;
+}
 
 /* A dot on the settings button while any filter is off its default — the
    panel folds away, and a list quietly narrowed by it would read as missing
    spells. */
-#spellbook-settings-btn { position: relative; }
+#spellbook-settings-btn {
+  position: relative;
+}
 #spellbook-settings-btn.filtered::after {
   content: '';
   position: absolute;
@@ -528,10 +638,15 @@
   background: var(--field);
   box-shadow: inset 0 -6px 8px -8px var(--emboss-lo);
 }
-#spellbook-facet-filters { display: flex; flex-direction: column; }
+#spellbook-facet-filters {
+  display: flex;
+  flex-direction: column;
+}
 
 /* Each group sits under a hairline, so six of them scan as separate questions. */
-.spellbook-filter-section { padding: 10px 0; }
+.spellbook-filter-section {
+  padding: 10px 0;
+}
 #spellbook-class-filters .spellbook-filter-section,
 #spellbook-facet-filters .spellbook-filter-section {
   border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
@@ -556,7 +671,11 @@
   font-style: italic;
   color: var(--text-dim);
 }
-.spellbook-filter-status.active { font-style: normal; font-weight: 600; color: var(--accent); }
+.spellbook-filter-status.active {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+}
 .spellbook-filter-clear {
   margin-left: auto;
   padding: 1px 4px;
@@ -567,13 +686,25 @@
   border-radius: 3px;
   cursor: pointer;
 }
-.spellbook-filter-clear:hover { text-decoration: underline; }
-.spellbook-filter-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.spellbook-filter-clear:hover {
+  text-decoration: underline;
+}
+.spellbook-filter-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 
 /* ─── FILTER CHIPS ─── */
 /* A real checkbox, hidden, inside a pill-shaped label: the pill is the control. */
-.spellbook-filter-group { display: flex; flex-wrap: wrap; gap: 5px; }
-.spellbook-chip-break { flex-basis: 100%; height: 0; }
+.spellbook-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.spellbook-chip-break {
+  flex-basis: 100%;
+  height: 0;
+}
 .spellbook-chip {
   position: relative;
   display: inline-flex;
@@ -588,7 +719,10 @@
   border-radius: 999px;
   cursor: pointer;
   user-select: none;
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
 }
 .spellbook-chip input,
 #spellbook-sort input {
@@ -598,18 +732,32 @@
   height: 1px;
   pointer-events: none;
 }
-.spellbook-chip:hover { border-color: var(--accent-soft); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.spellbook-chip:hover {
+  border-color: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
 .spellbook-chip:has(input:checked) {
   color: var(--on-accent);
   background: var(--accent);
   border-color: var(--accent);
   box-shadow: inset 0 1px 0 var(--emboss-hi);
 }
-.spellbook-chip:has(input:checked):hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
-.spellbook-chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.spellbook-chip .ico-school { width: 14px; height: 14px; flex-shrink: 0; }
+.spellbook-chip:has(input:checked):hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+}
+.spellbook-chip:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.spellbook-chip .ico-school {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
 /* A school's tint would clash with the accent fill; the glyph follows the text instead. */
-.spellbook-chip:has(input:checked) .ico-school { color: inherit; }
+.spellbook-chip:has(input:checked) .ico-school {
+  color: inherit;
+}
 
 /* ─── GROUP BY (segmented) ─── */
 #spellbook-sort {
@@ -629,12 +777,25 @@
   color: var(--text-dim);
   background: var(--panel);
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
-#spellbook-sort label + label { border-left: 1px solid var(--border); }
-#spellbook-sort label:hover:not(:has(input:checked)) { color: var(--text); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
-#spellbook-sort label:has(input:checked) { color: var(--on-accent); background: var(--accent); }
-#spellbook-sort label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+#spellbook-sort label + label {
+  border-left: 1px solid var(--border);
+}
+#spellbook-sort label:hover:not(:has(input:checked)) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
+#spellbook-sort label:has(input:checked) {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+#spellbook-sort label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
 
 #spellbook-settings-footer {
   display: flex;
@@ -644,8 +805,14 @@
   padding-top: 10px;
   border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
-.spellbook-filter-hint { font-size: 11px; font-style: italic; color: var(--text-dim); }
-#spellbook-reset-filters { flex-shrink: 0; }
+.spellbook-filter-hint {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-dim);
+}
+#spellbook-reset-filters {
+  flex-shrink: 0;
+}
 
 .spellbook-group-heading {
   margin: 14px 0 8px;
@@ -656,7 +823,9 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.spellbook-group-heading:first-child { margin-top: 0; }
+.spellbook-group-heading:first-child {
+  margin-top: 0;
+}
 
 #spellbook-list {
   flex: 1;
@@ -666,7 +835,11 @@
   scrollbar-gutter: stable;
 }
 
-.spell-picker-list { display: flex; flex-direction: column; gap: 6px; }
+.spell-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
 .spell-pick-card {
   display: flex;
@@ -681,8 +854,13 @@
   text-align: left;
   cursor: pointer;
 }
-.spell-pick-card:hover:not(:disabled) { border-color: var(--accent); }
-.spell-pick-card:disabled { cursor: default; opacity: 0.6; }
+.spell-pick-card:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.spell-pick-card:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
 
 /* Filled = on the character's list — the same on/off language as `.prof-dot`
    (character.css), just two states instead of three. */
@@ -694,8 +872,13 @@
   border: 1px solid var(--border2);
   background: transparent;
 }
-.spell-pick-card.known { border-color: var(--accent); }
-.spell-pick-card.known .spell-pick-dot { background: var(--accent); border-color: var(--accent); }
+.spell-pick-card.known {
+  border-color: var(--accent);
+}
+.spell-pick-card.known .spell-pick-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
 
 .spell-pick-name {
   flex: 1;
@@ -711,12 +894,22 @@
   font-size: 10px;
   color: var(--text-dim);
 }
-.spell-pick-meta:empty { display: none; }
-.spell-pick-card .ico-school { width: 16px; height: 16px; }
+.spell-pick-meta:empty {
+  display: none;
+}
+.spell-pick-card .ico-school {
+  width: 16px;
+  height: 16px;
+}
 /* A search's name match that the filters leave out — listed, still pickable,
    but plainly not what the boxes asked for. */
-.spell-pick-card.outside { opacity: 0.5; filter: grayscale(1); }
-.spell-pick-card.outside:hover:not(:disabled) { opacity: 0.8; }
+.spell-pick-card.outside {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.spell-pick-card.outside:hover:not(:disabled) {
+  opacity: 0.8;
+}
 
 /* ─── HOVER CARD (AVAILABLE SPELLS) ───────────────────────── */
 /* A row's full card, floated beside the sidebar (showSpellHoverCard() in
@@ -743,7 +936,9 @@
   font-style: italic;
   color: var(--text-dim);
 }
-.spell-card.has-school-icon .spell-hover-level { padding-right: 50px; }
+.spell-card.has-school-icon .spell-hover-level {
+  padding-right: 50px;
+}
 
 /* What the reminder glow on the Available Spells list is asking for (pending.css). */
 .spell-pending-note {

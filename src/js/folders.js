@@ -21,30 +21,65 @@ const UNFILED_NAME = 'Unfiled';
 // containers, Wondrous Items anything magic), so `_getDefaultFolderIdFor` always
 // has an answer.
 const DEFAULT_FOLDERS = [
-  { id: 'folder_weapons',     name: 'Weapons & Ammunition', match: t => _hasTagWord(t, 'weapon') || _hasTagWord(t, 'ammunition') },
-  { id: 'folder_armor',       name: 'Armor & Shields',      match: t => _hasTagWord(t, 'armor') || _hasTagWord(t, 'shield') },
-  { id: 'folder_apparel',     name: 'Apparel',              match: t => APPAREL_NAME.test(t.name) },
-  { id: 'folder_jewelry',     name: 'Jewelry',              match: t => _hasTagWord(t, 'ring') || JEWELRY_NAME.test(t.name) },
-  { id: 'folder_implements',  name: 'Rods, Staffs & Wands', match: t => _hasTagWord(t, 'rod') || _hasTagWord(t, 'staff') || _hasTagWord(t, 'wand') },
-  { id: 'folder_consumables', name: 'Consumables',          match: t => !!t.consumable || _hasTagWord(t, 'potion') || _hasTagWord(t, 'scroll') },
-  { id: 'folder_food',        name: 'Food & Drink',         match: t => _hasTagWord(t, 'food') || _hasTagWord(t, 'drink') },
-  { id: 'folder_wondrous',    name: 'Wondrous Items',       match: t => _hasTagWord(t, 'magic') },
-  { id: 'folder_tools',       name: 'Tools & Instruments',  match: t => _hasTagWord(t, 'tool') || _hasTagWord(t, 'instrument') },
-  { id: 'folder_gear',        name: 'Gear & Containers',    match: t => !!t.container || _hasTagWord(t, 'container') || !_hasTagWord(t, 'magic') },
-  { id: 'folder_currency',    name: 'Coins & Treasure',     match: t => _hasTagWord(t, 'currency') || _hasTagWord(t, 'valuable') || _hasTagWord(t, 'trade') },
-  { id: 'folder_artifacts',   name: 'Artifacts',            match: t => t.rarity === 'artifact' },
+  {
+    id: 'folder_weapons',
+    name: 'Weapons & Ammunition',
+    match: t => _hasTagWord(t, 'weapon') || _hasTagWord(t, 'ammunition'),
+  },
+  { id: 'folder_armor', name: 'Armor & Shields', match: t => _hasTagWord(t, 'armor') || _hasTagWord(t, 'shield') },
+  { id: 'folder_apparel', name: 'Apparel', match: t => APPAREL_NAME.test(t.name) },
+  { id: 'folder_jewelry', name: 'Jewelry', match: t => _hasTagWord(t, 'ring') || JEWELRY_NAME.test(t.name) },
+  {
+    id: 'folder_implements',
+    name: 'Rods, Staffs & Wands',
+    match: t => _hasTagWord(t, 'rod') || _hasTagWord(t, 'staff') || _hasTagWord(t, 'wand'),
+  },
+  {
+    id: 'folder_consumables',
+    name: 'Consumables',
+    match: t => !!t.consumable || _hasTagWord(t, 'potion') || _hasTagWord(t, 'scroll'),
+  },
+  { id: 'folder_food', name: 'Food & Drink', match: t => _hasTagWord(t, 'food') || _hasTagWord(t, 'drink') },
+  { id: 'folder_wondrous', name: 'Wondrous Items', match: t => _hasTagWord(t, 'magic') },
+  {
+    id: 'folder_tools',
+    name: 'Tools & Instruments',
+    match: t => _hasTagWord(t, 'tool') || _hasTagWord(t, 'instrument'),
+  },
+  {
+    id: 'folder_gear',
+    name: 'Gear & Containers',
+    match: t => !!t.container || _hasTagWord(t, 'container') || !_hasTagWord(t, 'magic'),
+  },
+  {
+    id: 'folder_currency',
+    name: 'Coins & Treasure',
+    match: t => _hasTagWord(t, 'currency') || _hasTagWord(t, 'valuable') || _hasTagWord(t, 'trade'),
+  },
+  { id: 'folder_artifacts', name: 'Artifacts', match: t => t.rarity === 'artifact' },
 ];
 
 const DEFAULT_FOLDER_MATCH_ORDER = [
-  'folder_artifacts', 'folder_currency', 'folder_food', 'folder_weapons', 'folder_armor',
-  'folder_implements', 'folder_tools', 'folder_apparel', 'folder_jewelry',
-  'folder_consumables', 'folder_gear', 'folder_wondrous',
+  'folder_artifacts',
+  'folder_currency',
+  'folder_food',
+  'folder_weapons',
+  'folder_armor',
+  'folder_implements',
+  'folder_tools',
+  'folder_apparel',
+  'folder_jewelry',
+  'folder_consumables',
+  'folder_gear',
+  'folder_wondrous',
 ];
 
 // Worn things that aren't armor, and small worn things, by name, since the
 // data's tags don't say where an item is worn. Rings go by their `ring` tag.
-const APPAREL_NAME = /\b(cloak|cape|mantle|robes?|boots|slippers|gloves|gauntlets|bracers|belt|girdle|hat|helm|cap|circlet|headband|goggles|lenses|eyes of|wraps|vestments|clothes|garb|sandals)\b/i;
-const JEWELRY_NAME = /\b(amulet|necklace|brooch|periapt|medallion|scarab|talisman|pendant|ioun stone|stone of good luck)\b/i;
+const APPAREL_NAME =
+  /\b(cloak|cape|mantle|robes?|boots|slippers|gloves|gauntlets|bracers|belt|girdle|hat|helm|cap|circlet|headband|goggles|lenses|eyes of|wraps|vestments|clothes|garb|sandals)\b/i;
+const JEWELRY_NAME =
+  /\b(amulet|necklace|brooch|periapt|medallion|scarab|talisman|pendant|ioun stone|stone of good luck)\b/i;
 
 // Which generation of DEFAULT_FOLDERS a browser's folders were laid out from:
 // 1 = Weapons / Armor / Currency / Gear, 2 = sorted by what an item is,
@@ -56,8 +91,11 @@ const FOLDER_LAYOUT_VERSION = 3;
 // still has this name (a folder the user renamed is theirs). folder_magic is a
 // layout-1 folder the layout-2 set replaces.
 const V1_DEFAULT_NAMES = {
-  folder_weapons: 'Weapons', folder_armor: 'Armor', folder_currency: 'Currency',
-  folder_gear: 'Gear', folder_magic: 'Magic Items',
+  folder_weapons: 'Weapons',
+  folder_armor: 'Armor',
+  folder_currency: 'Currency',
+  folder_gear: 'Gear',
+  folder_magic: 'Magic Items',
 };
 
 // Whether the default folders have been laid down for this browser. Stored, so
@@ -90,8 +128,10 @@ function loadFolders() {
         .map(f => ({ id: String(f.id), name: f.name }));
     }
     // Keys are template ids, so legacy ones are translated (items.js).
-    if (data.assign) state.folderAssign = Object.fromEntries(
-      Object.entries(data.assign).map(([id, folderId]) => [getCurrentTemplateId(id), folderId]));
+    if (data.assign)
+      state.folderAssign = Object.fromEntries(
+        Object.entries(data.assign).map(([id, folderId]) => [getCurrentTemplateId(id), folderId]),
+      );
     if (data.collapsed) state.folderCollapsed = { ...data.collapsed };
     hasSeededFolders = !!data.seeded;
     folderLayoutVersion = Number(data.layout) || 1;
@@ -111,7 +151,8 @@ function _upgradeFolderLayout() {
   if (folderLayoutVersion >= FOLDER_LAYOUT_VERSION) return;
   const fromVersion = folderLayoutVersion;
   folderLayoutVersion = FOLDER_LAYOUT_VERSION;
-  if (state.folders.length && fromVersion < 2) _upgradeFolderLayoutToV2(); // adds v3's too
+  if (state.folders.length && fromVersion < 2)
+    _upgradeFolderLayoutToV2(); // adds v3's too
   else if (state.folders.length && fromVersion < 3) _addDefaultFolderAfter('folder_food', 'folder_consumables');
   _saveFolders();
 }
@@ -168,14 +209,19 @@ function _addMissingDefaultFolders() {
 
 function _saveFolders() {
   try {
-    localStorage.setItem(FOLDERS_KEY, JSON.stringify({
-      folders:   state.folders,
-      assign:    state.folderAssign,
-      collapsed: state.folderCollapsed,
-      seeded:    hasSeededFolders,
-      layout:    folderLayoutVersion,
-    }));
-  } catch (e) { /* non-fatal */ }
+    localStorage.setItem(
+      FOLDERS_KEY,
+      JSON.stringify({
+        folders: state.folders,
+        assign: state.folderAssign,
+        collapsed: state.folderCollapsed,
+        seeded: hasSeededFolders,
+        layout: folderLayoutVersion,
+      }),
+    );
+  } catch (e) {
+    /* non-fatal */
+  }
 }
 
 // Safe to reuse a freed id: deleteFolder() purges its assignments first.
@@ -289,7 +335,9 @@ function toggleFolderCollapsed(id) {
 function _setAllFoldersCollapsed(isCollapsed) {
   state.folderCollapsed = {};
   if (isCollapsed) {
-    state.folders.forEach(f => { state.folderCollapsed[f.id] = true; });
+    state.folders.forEach(f => {
+      state.folderCollapsed[f.id] = true;
+    });
     state.folderCollapsed[UNFILED_ID] = true;
   }
   _saveFolders();
@@ -324,7 +372,9 @@ function updateFolderToolbar(isSearchLocked) {
   btn.textContent = areCollapsed ? '▾' : '▸';
   btn.title = isSearchLocked
     ? 'A search keeps every folder open'
-    : (areCollapsed ? 'Open every folder' : 'Close every folder');
+    : areCollapsed
+      ? 'Open every folder'
+      : 'Close every folder';
 }
 
 document.getElementById('toggle-folders-btn').addEventListener('click', () => {
@@ -335,13 +385,18 @@ document.getElementById('toggle-folders-btn').addEventListener('click', () => {
 // Every hand-filed item moves, so it says exactly what will and will not happen first.
 document.getElementById('restore-folders-btn').addEventListener('click', () => {
   const filedCount = Object.keys(state.folderAssign).length;
-  const moving = filedCount > 0
-    ? `${filedCount} item${filedCount > 1 ? 's' : ''} you filed by hand will move back to the folder its type belongs in.\n\n`
-    : '';
-  if (!confirm(
-    'Restore every item to its default folder?\n\n' + moving +
-    'Any missing default folder is re-created. Folders you made yourself are kept, but items will leave them.'
-  )) return;
+  const moving =
+    filedCount > 0
+      ? `${filedCount} item${filedCount > 1 ? 's' : ''} you filed by hand will move back to the folder its type belongs in.\n\n`
+      : '';
+  if (
+    !confirm(
+      'Restore every item to its default folder?\n\n' +
+        moving +
+        'Any missing default folder is re-created. Folders you made yourself are kept, but items will leave them.',
+    )
+  )
+    return;
   _restoreDefaultFolders();
   renderItemList();
 });
@@ -398,7 +453,10 @@ function openFolderNameModal({ title, value, confirmLabel }, callback) {
 
 function _confirmFolderName() {
   const name = document.getElementById('folder-name-input').value.trim();
-  if (!name) { alert('Folder name is required.'); return; }
+  if (!name) {
+    alert('Folder name is required.');
+    return;
+  }
   hideModal('folder-modal');
   const callback = folderModalCallback;
   folderModalCallback = null;
@@ -407,7 +465,10 @@ function _confirmFolderName() {
 
 document.getElementById('folder-confirm-btn').addEventListener('click', _confirmFolderName);
 document.getElementById('folder-name-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); _confirmFolderName(); }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    _confirmFolderName();
+  }
 });
 
 document.getElementById('new-folder-btn').addEventListener('click', () => {
@@ -433,7 +494,10 @@ function openMoveToFolderModal(templateId) {
     btn.className = 'btn-sm folder-pick-btn' + (isActive ? ' active' : '');
     if (icon) setIconLabel(btn, icon, label);
     else btn.textContent = label;
-    btn.addEventListener('click', () => { hideModal('folder-picker-modal'); onPick(); });
+    btn.addEventListener('click', () => {
+      hideModal('folder-picker-modal');
+      onPick();
+    });
     list.appendChild(btn);
   };
 
@@ -442,20 +506,27 @@ function openMoveToFolderModal(templateId) {
     setItemFolder(templateId, null);
     renderItemList();
   });
-  state.folders.forEach(f => addChoice(f.name, current === f.id, () => {
-    setItemFolder(templateId, f.id);
-    renderItemList();
-  }));
+  state.folders.forEach(f =>
+    addChoice(f.name, current === f.id, () => {
+      setItemFolder(templateId, f.id);
+      renderItemList();
+    }),
+  );
   addChoice(UNFILED_NAME, current === UNFILED_ID, () => {
     setItemFolder(templateId, UNFILED_ID);
     renderItemList();
   });
-  addChoice('New Folder…', false, () => {
-    openFolderNameModal({ title: 'New Folder', value: '', confirmLabel: 'Create' }, name => {
-      setItemFolder(templateId, _createFolder(name));
-      renderItemList();
-    });
-  }, 'plus');
+  addChoice(
+    'New Folder…',
+    false,
+    () => {
+      openFolderNameModal({ title: 'New Folder', value: '', confirmLabel: 'Create' }, name => {
+        setItemFolder(templateId, _createFolder(name));
+        renderItemList();
+      });
+    },
+    'plus',
+  );
   list.lastChild.classList.add('new');
 
   showModal('folder-picker-modal');

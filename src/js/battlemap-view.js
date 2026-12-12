@@ -26,30 +26,30 @@ const GRID_HANDLE_PX = 13;
 
 // `ix`/`iy` run 0→1 across the map; the pivot is always `1 - i`.
 const GRID_HANDLE_SPOTS = [
-  { ix: 0,   iy: 0,   axis: null },   // the four corners: both axes speak
-  { ix: 1,   iy: 0,   axis: null },
-  { ix: 0,   iy: 1,   axis: null },
-  { ix: 1,   iy: 1,   axis: null },
-  { ix: 0.5, iy: 0,   axis: 'y' },    // the four edges: only the axis they face
-  { ix: 0.5, iy: 1,   axis: 'y' },
-  { ix: 0,   iy: 0.5, axis: 'x' },
-  { ix: 1,   iy: 0.5, axis: 'x' },
+  { ix: 0, iy: 0, axis: null }, // the four corners: both axes speak
+  { ix: 1, iy: 0, axis: null },
+  { ix: 0, iy: 1, axis: null },
+  { ix: 1, iy: 1, axis: null },
+  { ix: 0.5, iy: 0, axis: 'y' }, // the four edges: only the axis they face
+  { ix: 0.5, iy: 1, axis: 'y' },
+  { ix: 0, iy: 0.5, axis: 'x' },
+  { ix: 1, iy: 0.5, axis: 'x' },
 ];
 
 // The GM's view of the terrain; players see only its effect on the fog. Raised
 // reads warm, lowered cool, so the two are never confused. Height 0 is neutral.
 const ELEVATION_TONE = {
-  up:      { fill: 'rgba(235, 150, 60, 0.16)', stroke: 'rgba(245, 175, 90, 0.95)' },
-  down:    { fill: 'rgba(90, 150, 230, 0.14)', stroke: 'rgba(120, 175, 240, 0.9)' },
+  up: { fill: 'rgba(235, 150, 60, 0.16)', stroke: 'rgba(245, 175, 90, 0.95)' },
+  down: { fill: 'rgba(90, 150, 230, 0.14)', stroke: 'rgba(120, 175, 240, 0.9)' },
   neutral: { fill: 'rgba(150, 150, 150, 0.12)', stroke: 'rgba(180, 180, 180, 0.85)' },
 };
 
 // A drawing's colour comes from its mode, independent of its shape.
 const MAP_MODE_TONE = {
-  'wall':      'rgba(255, 92, 92, 0.95)',
-  'fog-hide':  'rgba(150, 110, 220, 0.95)',
-  'fog-show':  'rgba(90, 210, 130, 0.95)',
-  'elev':      'rgba(245, 175, 90, 0.95)',
+  wall: 'rgba(255, 92, 92, 0.95)',
+  'fog-hide': 'rgba(150, 110, 220, 0.95)',
+  'fog-show': 'rgba(90, 210, 130, 0.95)',
+  elev: 'rgba(245, 175, 90, 0.95)',
 };
 
 // Image px; a smaller shape is a click that slipped, not a wall.
@@ -62,50 +62,70 @@ const MAP_LASSO_MAX_POINTS = 3000;
 // be any outline. Picking either switches `mapTool` to 'draw'.
 const MAP_STANDALONE_TOOLS = [
   { id: 'select', label: 'Select', hint: 'Move creatures · drag the board to pan', gm: false },
-  { id: 'grid',   label: 'Grid',   hint: 'Line the grid up: drag a corner or edge of the map to size the squares, anywhere else to slide them', gm: true },
+  {
+    id: 'grid',
+    label: 'Grid',
+    hint: 'Line the grid up: drag a corner or edge of the map to size the squares, anywhere else to slide them',
+    gm: true,
+  },
 ];
 const MAP_SHAPES = [
-  { id: 'rect',   label: 'Rectangle', hint: 'Drag a rectangle' },
-  { id: 'circle', label: 'Circle',    hint: 'Drag out a circle' },
-  { id: 'lasso',  label: 'Lasso',     hint: 'Trace a freehand outline' },
+  { id: 'rect', label: 'Rectangle', hint: 'Drag a rectangle' },
+  { id: 'circle', label: 'Circle', hint: 'Drag out a circle' },
+  { id: 'lasso', label: 'Lasso', hint: 'Trace a freehand outline' },
 ];
 const MAP_MODES = [
-  { id: 'wall',      label: 'Wall',        hint: 'The region blocks sight' },
-  { id: 'fog-hide',  label: 'Obscure',     hint: 'The players cannot see into the region' },
-  { id: 'fog-show',  label: 'Reveal',      hint: 'The players can always see the region' },
-  { id: 'elev',      label: 'Height',      hint: 'A raised or lowered zone — set its height (ft from the base map) in the box, or right-click a zone to change it' },
+  { id: 'wall', label: 'Wall', hint: 'The region blocks sight' },
+  { id: 'fog-hide', label: 'Obscure', hint: 'The players cannot see into the region' },
+  { id: 'fog-show', label: 'Reveal', hint: 'The players can always see the region' },
+  {
+    id: 'elev',
+    label: 'Height',
+    hint: 'A raised or lowered zone — set its height (ft from the base map) in the box, or right-click a zone to change it',
+  },
 ];
-const MAP_ERASE_TOOL = { id: 'erase', label: 'Erase', hint: 'Click, or hold and drag, over a wall, a fog edit, or an elevation region to remove it — the most recently drawn one first where they overlap' };
+const MAP_ERASE_TOOL = {
+  id: 'erase',
+  label: 'Erase',
+  hint: 'Click, or hold and drag, over a wall, a fog edit, or an elevation region to remove it — the most recently drawn one first where they overlap',
+};
 
 // ─── THE VIEW'S OWN STATE ───
 
 let isMapOpen = false;
-let mapViewId = null;          // which map a GM has open; players follow the party's
-let mapCam = { x: 0, y: 0, scale: 1 };   // the world point at the centre, and the zoom
+let mapViewId = null; // which map a GM has open; players follow the party's
+let mapCam = { x: 0, y: 0, scale: 1 }; // the world point at the centre, and the zoom
 // 'select' | 'grid' | 'erase' | 'draw'. The shape and mode take effect only under
 // 'draw' and stay set while away, so panning or selecting does not lose them.
 let mapTool = 'select';
-let mapShape = 'rect';   // 'rect' | 'circle' | 'lasso' — the selection outline
-let mapMode = 'wall';    // 'wall' | 'fog-hide' | 'fog-show' | 'elev' — what it does
+let mapShape = 'rect'; // 'rect' | 'circle' | 'lasso' — the selection outline
+let mapMode = 'wall'; // 'wall' | 'fog-hide' | 'fog-show' | 'elev' — what it does
 let mapSelectedTokenId = null;
-let elevNewHeight = 0;   // feet — the height a freshly drawn Height zone starts at
+let elevNewHeight = 0; // feet — the height a freshly drawn Height zone starts at
 
-let mapCanvas = null, mapCtx = null;
-let mapCanvasW = 0, mapCanvasH = 0;      // CSS pixels
+let mapCanvas = null,
+  mapCtx = null;
+let mapCanvasW = 0,
+  mapCanvasH = 0; // CSS pixels
 
 // The picture, kept as one <img> and reloaded only when the map changes.
-let mapImage = null, mapImageSrc = null, isMapImageReady = false;
+let mapImage = null,
+  mapImageSrc = null,
+  isMapImageReady = false;
 
 // The fog, at the picture's resolution (capped). `isFogDirty` keeps it from being
 // recomputed on every pan.
-let fogCanvas = null, fogCtx = null, fogScale = 1, isFogDirty = true;
+let fogCanvas = null,
+  fogCtx = null,
+  fogScale = 1,
+  isFogDirty = true;
 let hiddenTokenIds = new Set();
 
 // A gesture in flight: a pan, a token drag, a shape being drawn, or the grid
 // being stretched or slid.
-let mapPan = null;      // { sx, sy, camX, camY }
-let mapTokenDrag = null;// { id, x, y, ox, oy, dx, dy, moved }
-let mapDrawing = null;  // { shape, mode, x0, y0, x1, y1 } or, for a lasso, { shape, mode, points }
+let mapPan = null; // { sx, sy, camX, camY }
+let mapTokenDrag = null; // { id, x, y, ox, oy, dx, dy, moved }
+let mapDrawing = null; // { shape, mode, x0, y0, x1, y1 } or, for a lasso, { shape, mode, points }
 let mapGridDrag = null; // { mode, held, pivot, sx, sy, grid0, grid, moved }
 let isMapErasing = false; // the Erase button is held; every point the cursor crosses is wiped
 
@@ -186,7 +206,10 @@ function onMapViewShown() {
     const map = getViewedMap();
     if (map) {
       _loadMapImage(map);
-      if (mapFramedId !== map.id) { mapFramedId = map.id; _fitMapToView(map); }
+      if (mapFramedId !== map.id) {
+        mapFramedId = map.id;
+        _fitMapToView(map);
+      }
     }
     isFogDirty = true;
     renderMapToolbar();
@@ -206,7 +229,7 @@ function onMapViewHidden() {
   mapSelectedTokenId = null;
   setInitiativeHover(null);
   _syncGridHint();
-  renderInitiativePanel();   // which, with the board gone, is what hides it
+  renderInitiativePanel(); // which, with the board gone, is what hides it
   renderMapSpeedIndicator();
 }
 
@@ -216,7 +239,10 @@ function onBattlemapDataChanged() {
   const map = getViewedMap();
   // The map was deleted, or a player's map hidden again — hand the reader back
   // their inventory rather than standing empty.
-  if (!map) { _closeBattlemap(); return; }
+  if (!map) {
+    _closeBattlemap();
+    return;
+  }
   _loadMapImage(map);
   isFogDirty = true;
   renderMapToolbar();
@@ -235,8 +261,14 @@ function _loadMapImage(map) {
   isMapImageReady = false;
   mapImage = new Image();
   mapImage.crossOrigin = 'anonymous';
-  mapImage.onload = () => { isMapImageReady = true; drawBattlemap(); };
-  mapImage.onerror = () => { isMapImageReady = false; drawBattlemap(); };
+  mapImage.onload = () => {
+    isMapImageReady = true;
+    drawBattlemap();
+  };
+  mapImage.onerror = () => {
+    isMapImageReady = false;
+    drawBattlemap();
+  };
   mapImage.src = map.image || '';
 }
 
@@ -305,7 +337,11 @@ function _buildFog(map) {
   const masks = getMapMasks(map);
   hiddenTokenIds = new Set();
 
-  if (!sources.length && !masks.length) { fogCanvas = fogCtx = null; isFogDirty = false; return; }
+  if (!sources.length && !masks.length) {
+    fogCanvas = fogCtx = null;
+    isFogDirty = false;
+    return;
+  }
 
   fogScale = Math.min(1, FOG_MAX_DIM / Math.max(b.w, b.h));
   if (!fogCanvas) fogCanvas = document.createElement('canvas');
@@ -342,10 +378,20 @@ function _buildFog(map) {
 
   // The GM's masks override the walls: Reveal beats walls, and Obscure beats
   // everything, so it goes last.
-  masks.filter(m => m.mode === 'show').forEach(m => { _traceMapShape(fx, m); fx.fill(); });
+  masks
+    .filter(m => m.mode === 'show')
+    .forEach(m => {
+      _traceMapShape(fx, m);
+      fx.fill();
+    });
   fx.globalCompositeOperation = 'source-over';
   fx.fillStyle = '#000';
-  masks.filter(m => m.mode === 'hide').forEach(m => { _traceMapShape(fx, m); fx.fill(); });
+  masks
+    .filter(m => m.mode === 'hide')
+    .forEach(m => {
+      _traceMapShape(fx, m);
+      fx.fill();
+    });
   fx.filter = 'none';
 
   // Hidden creatures are sampled from the fog, so hidden and dark are one answer.
@@ -353,7 +399,13 @@ function _buildFog(map) {
   getMapTokens(map).forEach(t => {
     const at = _getTokenDrawPos(t);
     const r = getTokenRadius(map, t) * 0.7;
-    const probes = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]];
+    const probes = [
+      [0, 0],
+      [r, 0],
+      [-r, 0],
+      [0, r],
+      [0, -r],
+    ];
     const isSeen = probes.some(p => _getFogAlphaAt(at.x + p[0], at.y + p[1]) < 128);
     if (!isSeen) hiddenTokenIds.add(t.id);
   });
@@ -363,9 +415,14 @@ function _buildFog(map) {
 
 function _getFogAlphaAt(wx, wy) {
   if (!fogCtx) return 0;
-  const x = Math.round(wx * fogScale), y = Math.round(wy * fogScale);
+  const x = Math.round(wx * fogScale),
+    y = Math.round(wy * fogScale);
   if (x < 0 || y < 0 || x >= fogCanvas.width || y >= fogCanvas.height) return 255; // off the map is dark
-  try { return fogCtx.getImageData(x, y, 1, 1).data[3]; } catch { return 0; }
+  try {
+    return fogCtx.getImageData(x, y, 1, 1).data[3];
+  } catch {
+    return 0;
+  }
 }
 
 // A dragged token is drawn — and casts its vision — from where the cursor has
@@ -391,7 +448,10 @@ function _ensureMapCanvas() {
   mapCanvas.addEventListener('pointerleave', () => setInitiativeHover(null));
   mapCanvas.addEventListener('wheel', _onMapWheel, { passive: false });
   mapCanvas.addEventListener('contextmenu', e => e.preventDefault()); // right button pans
-  new ResizeObserver(() => { _resizeMapCanvas(); drawBattlemap(); }).observe(mapCanvas.parentElement);
+  new ResizeObserver(() => {
+    _resizeMapCanvas();
+    drawBattlemap();
+  }).observe(mapCanvas.parentElement);
 }
 
 function _resizeMapCanvas() {
@@ -471,8 +531,14 @@ function _drawMapGrid(ctx, map, b) {
   const startX = g.offsetX - Math.ceil((g.offsetX - b.x) / cell) * cell;
   const startY = g.offsetY - Math.ceil((g.offsetY - b.y) / cell) * cell;
   ctx.beginPath();
-  for (let x = startX; x <= b.x + b.w; x += cell) { ctx.moveTo(x, b.y); ctx.lineTo(x, b.y + b.h); }
-  for (let y = startY; y <= b.y + b.h; y += cell) { ctx.moveTo(b.x, y); ctx.lineTo(b.x + b.w, y); }
+  for (let x = startX; x <= b.x + b.w; x += cell) {
+    ctx.moveTo(x, b.y);
+    ctx.lineTo(x, b.y + b.h);
+  }
+  for (let y = startY; y <= b.y + b.h; y += cell) {
+    ctx.moveTo(b.x, y);
+    ctx.lineTo(b.x + b.w, y);
+  }
   ctx.stroke();
   ctx.restore();
 }
@@ -501,8 +567,12 @@ function _getMapShapeCenter(s) {
   if (s.kind === 'poly') {
     const p = s.points || [];
     if (!p.length) return { x: 0, y: 0 };
-    let sx = 0, sy = 0;
-    p.forEach(([x, y]) => { sx += x; sy += y; });
+    let sx = 0,
+      sy = 0;
+    p.forEach(([x, y]) => {
+      sx += x;
+      sy += y;
+    });
     return { x: sx / p.length, y: sy / p.length };
   }
   return { x: s.x + s.w / 2, y: s.y + s.h / 2 };
@@ -628,7 +698,7 @@ function _drawMapTokens(ctx, map) {
     }
 
     if (token.icon) {
-      ctx.font = (r * 1.05) + 'px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", serif';
+      ctx.font = r * 1.05 + 'px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(token.icon, at.x, at.y + r * 0.05);
@@ -711,11 +781,15 @@ function _drawMapDrawing(ctx) {
 
 function _getDrawingRect(d) {
   return {
-    x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1),
-    w: Math.abs(d.x1 - d.x0), h: Math.abs(d.y1 - d.y0),
+    x: Math.min(d.x0, d.x1),
+    y: Math.min(d.y0, d.y1),
+    w: Math.abs(d.x1 - d.x0),
+    h: Math.abs(d.y1 - d.y0),
   };
 }
-function _getDrawingRadius(d) { return Math.hypot(d.x1 - d.x0, d.y1 - d.y0); }
+function _getDrawingRadius(d) {
+  return Math.hypot(d.x1 - d.x0, d.y1 - d.y0);
+}
 
 // ─── THE GRID'S HANDLES ───
 
@@ -739,12 +813,17 @@ function _getMapGridHandles(map) {
 // back. Nearest wins.
 function _getGridHandleAtPoint(map, clientX, clientY) {
   const r = mapCanvas.getBoundingClientRect();
-  const px = clientX - r.left, py = clientY - r.top;
-  let best = null, bestD = GRID_HANDLE_PX + 5;
+  const px = clientX - r.left,
+    py = clientY - r.top;
+  let best = null,
+    bestD = GRID_HANDLE_PX + 5;
   _getMapGridHandles(map).forEach(h => {
     const at = _convertWorldToScreen(h.x, h.y);
     const d = Math.hypot(px - at.x, py - at.y);
-    if (d <= bestD) { bestD = d; best = h; }
+    if (d <= bestD) {
+      bestD = d;
+      best = h;
+    }
   });
   return best;
 }
@@ -755,8 +834,10 @@ function _getGridHandleAtPoint(map, clientX, clientY) {
 // sideways movement dominate); an edge asks only the axis it faces. The size
 // clamp catches a drag straight past the pivot.
 function _scaleGridDrag(map, drag, w) {
-  const held = drag.held, pivot = drag.pivot;
-  const spanX = held.x - pivot.x, spanY = held.y - pivot.y;
+  const held = drag.held,
+    pivot = drag.pivot;
+  const spanX = held.x - pivot.x,
+    spanY = held.y - pivot.y;
   const kx = held.axis === 'y' || !spanX ? null : Math.abs((w.x - pivot.x) / spanX);
   const ky = held.axis === 'x' || !spanY ? null : Math.abs((w.y - pivot.y) / spanY);
   const ks = [kx, ky].filter(k => k !== null);
@@ -783,7 +864,7 @@ function _getGridHandleCursor(h) {
 // an edge a bar along its edge, so each handle's axis is legible before use.
 function _drawGridHandles(ctx, map) {
   const accent = 'rgba(255, 196, 64, ';
-  const px = 1 / mapCam.scale;           // one screen pixel, in image pixels
+  const px = 1 / mapCam.scale; // one screen pixel, in image pixels
   const size = GRID_HANDLE_PX * px;
   const held = mapGridDrag && mapGridDrag.mode === 'scale' ? mapGridDrag.held : null;
 
@@ -791,7 +872,8 @@ function _drawGridHandles(ctx, map) {
   ctx.setLineDash([]);
   ctx.strokeStyle = 'rgba(20, 14, 6, 0.9)';
   ctx.lineWidth = Math.max(1, px);
-  const LONG = size * 2.6, THIN = size * 0.55;
+  const LONG = size * 2.6,
+    THIN = size * 0.55;
   _getMapGridHandles(map).forEach(h => {
     const isHeld = held && held.ix === h.ix && held.iy === h.iy;
     ctx.fillStyle = accent + (isHeld ? '1)' : '0.9)');
@@ -857,13 +939,26 @@ function _onMapPointerDown(e) {
   // Right-click on a Height zone (with the Height tool up) edits its height —
   // otherwise middle and right buttons always pan, whatever tool is up.
   if (e.button === 2 && canEditMap() && mapTool === 'draw' && mapMode === 'elev') {
-    const zone = getMapElevationZones(map).slice().reverse().find(z => isPointInWall(w.x, w.y, z));
-    if (zone) { _promptElevationHeight(map.id, zone); return; }
+    const zone = getMapElevationZones(map)
+      .slice()
+      .reverse()
+      .find(z => isPointInWall(w.x, w.y, z));
+    if (zone) {
+      _promptElevationHeight(map.id, zone);
+      return;
+    }
   }
-  if (e.button === 1 || e.button === 2) { mapPan = { sx: e.clientX, sy: e.clientY, camX: mapCam.x, camY: mapCam.y }; return; }
+  if (e.button === 1 || e.button === 2) {
+    mapPan = { sx: e.clientX, sy: e.clientY, camX: mapCam.x, camY: mapCam.y };
+    return;
+  }
   if (e.button !== 0) return;
 
-  if (mapTool === 'erase') { isMapErasing = true; _eraseMapPieceAt(map, w); return; }
+  if (mapTool === 'erase') {
+    isMapErasing = true;
+    _eraseMapPieceAt(map, w);
+    return;
+  }
 
   // Grid tool: a corner or edge magnifies about the point opposite, anywhere
   // else slides the whole grid (it runs over the whole picture, so the whole
@@ -886,7 +981,16 @@ function _onMapPointerDown(e) {
       // ox/oy stay fixed for the gesture, since x/y follow the cursor and the
       // drag's distance is measured from the start.
       if (canControlToken(token)) {
-        mapTokenDrag = { id: token.id, x: token.x, y: token.y, ox: token.x, oy: token.y, dx: token.x - w.x, dy: token.y - w.y, moved: false };
+        mapTokenDrag = {
+          id: token.id,
+          x: token.x,
+          y: token.y,
+          ox: token.x,
+          oy: token.y,
+          dx: token.x - w.x,
+          dy: token.y - w.y,
+          moved: false,
+        };
       }
       renderMapToolbar();
       drawBattlemap();
@@ -900,9 +1004,10 @@ function _onMapPointerDown(e) {
   }
 
   // mapTool === 'draw' from here.
-  mapDrawing = mapShape === 'lasso'
-    ? { shape: 'lasso', mode: mapMode, points: [[w.x, w.y]] }
-    : { shape: mapShape, mode: mapMode, x0: w.x, y0: w.y, x1: w.x, y1: w.y };
+  mapDrawing =
+    mapShape === 'lasso'
+      ? { shape: 'lasso', mode: mapMode, points: [[w.x, w.y]] }
+      : { shape: mapShape, mode: mapMode, x0: w.x, y0: w.y, x1: w.x, y1: w.y };
 }
 
 function _onMapPointerMove(e) {
@@ -925,7 +1030,11 @@ function _onMapPointerMove(e) {
     return;
   }
 
-  if (isMapErasing) { _eraseMapPieceAt(map, w); drawBattlemap(); return; }
+  if (isMapErasing) {
+    _eraseMapPieceAt(map, w);
+    drawBattlemap();
+    return;
+  }
 
   if (mapTokenDrag) {
     let nx = w.x + mapTokenDrag.dx;
@@ -1004,7 +1113,8 @@ function _onMapPointerUp(e) {
       const snapped = snapToGrid(map, drag.x, drag.y, token ? token.size : 1);
       updateToken(map.id, drag.id, snapped);
       // getGridManhattanFeet() snaps both ends, so this matches the squares crossed.
-      if (token) spendTokenMovement(map, token, getGridManhattanFeet(map, drag.ox, drag.oy, drag.x, drag.y, token.size));
+      if (token)
+        spendTokenMovement(map, token, getGridManhattanFeet(map, drag.ox, drag.oy, drag.x, drag.y, token.size));
     }
     // The fog settles here and only here: a fog that followed the drag would let
     // anyone sweep a token across the board and read the whole map out of it.
@@ -1045,12 +1155,14 @@ function _getMapDrawingShape(d) {
   if (d.shape === 'lasso') {
     const pts = d.points;
     if (pts.length < 3) return null;
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-    return (w < MAP_MIN_SHAPE || h < MAP_MIN_SHAPE) ? null : { kind: 'poly', points: pts };
+    const xs = pts.map(p => p[0]),
+      ys = pts.map(p => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs),
+      h = Math.max(...ys) - Math.min(...ys);
+    return w < MAP_MIN_SHAPE || h < MAP_MIN_SHAPE ? null : { kind: 'poly', points: pts };
   }
   const r = _getDrawingRect(d);
-  return (r.w < MAP_MIN_SHAPE || r.h < MAP_MIN_SHAPE) ? null : { kind: 'rect', x: r.x, y: r.y, w: r.w, h: r.h };
+  return r.w < MAP_MIN_SHAPE || r.h < MAP_MIN_SHAPE ? null : { kind: 'rect', x: r.x, y: r.y, w: r.w, h: r.h };
 }
 
 function _commitMapDrawing(map, d) {
@@ -1058,7 +1170,8 @@ function _commitMapDrawing(map, d) {
   const shape = _getMapDrawingShape(d);
   if (!shape) return;
   if (d.mode === 'wall') addWall(map.id, shape);
-  else if (d.mode === 'fog-hide' || d.mode === 'fog-show') addMask(map.id, { ...shape, mode: d.mode === 'fog-hide' ? 'hide' : 'show' });
+  else if (d.mode === 'fog-hide' || d.mode === 'fog-show')
+    addMask(map.id, { ...shape, mode: d.mode === 'fog-hide' ? 'hide' : 'show' });
   else if (d.mode === 'elev') addElevationZone(map.id, { ...shape, height: clampElevHeight(elevNewHeight) });
   isFogDirty = true;
 }
@@ -1067,7 +1180,11 @@ function _commitMapDrawing(map, d) {
 // an overlap undoes it in the order it was built.
 function _eraseMapPieceAt(map, w) {
   let best = null;
-  [['masks', getMapMasks(map)], ['elevation', getMapElevationZones(map)], ['walls', getMapWalls(map)]].forEach(([kind, list]) => {
+  [
+    ['masks', getMapMasks(map)],
+    ['elevation', getMapElevationZones(map)],
+    ['walls', getMapWalls(map)],
+  ].forEach(([kind, list]) => {
     list.forEach(p => {
       if (!isPointInWall(w.x, w.y, p)) return;
       if (!best || getPieceTime(p) > getPieceTime(best.piece)) best = { kind, piece: p };
@@ -1133,11 +1250,17 @@ function _buildElevHeightBox() {
   wrap.className = 'map-tool-group map-elev-height';
   const inp = document.createElement('input');
   inp.type = 'number';
-  inp.min = -500; inp.max = 500; inp.step = 1;
+  inp.min = -500;
+  inp.max = 500;
+  inp.step = 1;
   inp.value = String(elevNewHeight);
   inp.title = 'The height new zones start at, in feet from the base map (−500 to 500)';
-  inp.addEventListener('input', () => { elevNewHeight = clampElevHeight(inp.value); });
-  inp.addEventListener('change', () => { inp.value = String(elevNewHeight); });
+  inp.addEventListener('input', () => {
+    elevNewHeight = clampElevHeight(inp.value);
+  });
+  inp.addEventListener('change', () => {
+    inp.value = String(elevNewHeight);
+  });
   const unit = document.createElement('span');
   unit.className = 'map-elev-unit';
   unit.textContent = 'ft';
@@ -1166,10 +1289,16 @@ function _syncGridHint() {
   el.classList.toggle('hidden', !isShown);
   if (!isShown) return;
   const g = _getViewGrid(map);
-  el.textContent = 'Drag a corner or an edge of the map to grow or shrink the squares — the far side stays put. '
-    + 'Drag anywhere else to slide the grid. '
-    + 'Now: ' + roundGridValue(g.size) + ' px, offset ' + roundGridValue(g.offsetX)
-    + ' / ' + roundGridValue(g.offsetY) + '.';
+  el.textContent =
+    'Drag a corner or an edge of the map to grow or shrink the squares — the far side stays put. ' +
+    'Drag anywhere else to slide the grid. ' +
+    'Now: ' +
+    roundGridValue(g.size) +
+    ' px, offset ' +
+    roundGridValue(g.offsetX) +
+    ' / ' +
+    roundGridValue(g.offsetY) +
+    '.';
 }
 
 // The reader's remaining movement this turn, when their marker has a tracked
@@ -1220,15 +1349,29 @@ function renderMapToolbar() {
     tools.appendChild(group);
   };
 
-  buildToolGroup(MAP_STANDALONE_TOOLS.filter(t => !t.gm || isGM), mapTool, id => { mapTool = id; });
+  buildToolGroup(
+    MAP_STANDALONE_TOOLS.filter(t => !t.gm || isGM),
+    mapTool,
+    id => {
+      mapTool = id;
+    },
+  );
   if (isGM) {
     // Picking a shape or mode also picks 'draw'. They read as selected only
     // while 'draw' is live, so other tools don't leave every group lit.
     const isDrawActive = mapTool === 'draw';
-    buildToolGroup(MAP_SHAPES, isDrawActive ? mapShape : null, id => { mapShape = id; mapTool = 'draw'; });
-    buildToolGroup(MAP_MODES, isDrawActive ? mapMode : null, id => { mapMode = id; mapTool = 'draw'; });
+    buildToolGroup(MAP_SHAPES, isDrawActive ? mapShape : null, id => {
+      mapShape = id;
+      mapTool = 'draw';
+    });
+    buildToolGroup(MAP_MODES, isDrawActive ? mapMode : null, id => {
+      mapMode = id;
+      mapTool = 'draw';
+    });
     if (mapMode === 'elev' && mapTool === 'draw') tools.appendChild(_buildElevHeightBox());
-    buildToolGroup([MAP_ERASE_TOOL], mapTool, id => { mapTool = id; });
+    buildToolGroup([MAP_ERASE_TOOL], mapTool, id => {
+      mapTool = id;
+    });
   }
   _syncGridHint();
 
@@ -1278,7 +1421,12 @@ function renderMapToolbar() {
   fit.className = 'btn-sm';
   fit.textContent = 'Fit';
   fit.title = 'Frame the whole map';
-  fit.addEventListener('click', () => { if (map) { _fitMapToView(map); drawBattlemap(); } });
+  fit.addEventListener('click', () => {
+    if (map) {
+      _fitMapToView(map);
+      drawBattlemap();
+    }
+  });
   acts.appendChild(fit);
 }
 
@@ -1289,11 +1437,15 @@ document.getElementById('map-close-btn').addEventListener('click', _closeBattlem
 
 // A shape half drawn, or a grid half dragged, is what Escape backs out of
 // first; the next one closes the map back to the view it was opened from.
-registerEscapeLayer(ESCAPE_TIER.GESTURE, () => isMapOpen && !!(mapDrawing || mapGridDrag), () => {
-  mapDrawing = null;
-  mapGridDrag = null;
-  drawBattlemap();
-});
+registerEscapeLayer(
+  ESCAPE_TIER.GESTURE,
+  () => isMapOpen && !!(mapDrawing || mapGridDrag),
+  () => {
+    mapDrawing = null;
+    mapGridDrag = null;
+    drawBattlemap();
+  },
+);
 registerEscapeLayer(ESCAPE_TIER.VIEW, () => isMapOpen && state.view === 'map', _closeBattlemap);
 
 document.addEventListener('keydown', e => {

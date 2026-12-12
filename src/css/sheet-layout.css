@@ -21,10 +21,14 @@
 
 /* Where the widgets sit before the first layout render, and where one is parked
    while the scaffolding around it is rebuilt. */
-#sheet-widget-store { display: none; }
+#sheet-widget-store {
+  display: none;
+}
 
 /* The drop feedback is absolutely positioned against the paper. */
-#character-sheet .sheet-scroll { position: relative; }
+#character-sheet .sheet-scroll {
+  position: relative;
+}
 
 /* ── The pinned header ── */
 /* The identity block sits outside #sheet-layout, which is the whole of what
@@ -32,29 +36,40 @@
    character's own name heads the page — so there is no handle to un-offer, and
    all that is left here is to keep the dashed drop-target outline off it while
    a drag is in the air. */
-.sheet-widget.pinned { margin-bottom: 18px; }
-#character-sheet.sheet-arranging .sheet-widget.pinned { outline: none; }
+.sheet-widget.pinned {
+  margin-bottom: 18px;
+}
+#character-sheet.sheet-arranging .sheet-widget.pinned {
+  outline: none;
+}
 
 /* ── Splits ── */
-#sheet-layout { min-width: 0; }
+#sheet-layout {
+  min-width: 0;
+}
 
-.sheet-split { display: flex; min-width: 0; }
-.sheet-split[data-dir="row"] {
+.sheet-split {
+  display: flex;
+  min-width: 0;
+}
+.sheet-split[data-dir='row'] {
   flex-direction: row;
   /* A short section ends where it ends rather than stretching to match the
      tall one beside it — the same reason `.ability-groups` uses `start`. */
   align-items: flex-start;
-  gap: 0;              /* the seams are real elements and provide the gap */
+  gap: 0; /* the seams are real elements and provide the gap */
 }
-.sheet-split[data-dir="col"],
-.sheet-split[data-dir="row"].folded {
+.sheet-split[data-dir='col'],
+.sheet-split[data-dir='row'].folded {
   flex-direction: column;
   gap: 18px;
 }
 /* A folded row is a column, so its `flex-start` becomes a *cross*-axis rule and
    would leave each section at its natural width, ragged down the left. Stacked
    sections fill the width, exactly as a real column's do. */
-.sheet-split[data-dir="row"].folded { align-items: stretch; }
+.sheet-split[data-dir='row'].folded {
+  align-items: stretch;
+}
 
 /* How a child spends its share. `--share` is the only thing the JS writes on a
    node — what it means is settled here, by the parent — so a row that runs out
@@ -66,25 +81,27 @@
    a column it would be a bug instead: the sheet scrolls, so a column has no
    height to divide, and a zero basis would collapse it to nothing. Hence
    `0 0 auto` there — a stacked section is as tall as what is in it. */
-.sheet-split[data-dir="row"] > :not(.sheet-seam) {
+.sheet-split[data-dir='row'] > :not(.sheet-seam) {
   flex: var(--share, 1) 1 0px;
   min-width: 0;
 }
-.sheet-split[data-dir="col"] > *,
-.sheet-split[data-dir="row"].folded > :not(.sheet-seam) {
+.sheet-split[data-dir='col'] > *,
+.sheet-split[data-dir='row'].folded > :not(.sheet-seam) {
   flex: 0 0 auto;
   min-width: 0;
 }
 
 /* A folded row has no width left to divide, so there is nothing to drag. */
-.sheet-split[data-dir="row"].folded > .sheet-seam { display: none; }
+.sheet-split[data-dir='row'].folded > .sheet-seam {
+  display: none;
+}
 
 /* ── A row's seam ── */
 /* Wide enough to grab, with the visible line down the middle of it. */
 .sheet-seam {
   position: relative;
   flex: 0 0 22px;
-  align-self: stretch;   /* the row is flex-start, so say so explicitly */
+  align-self: stretch; /* the row is flex-start, so say so explicitly */
   min-height: 40px;
   cursor: col-resize;
   touch-action: none;
@@ -92,7 +109,9 @@
 .sheet-seam::before {
   content: '';
   position: absolute;
-  top: 4px; bottom: 4px; left: 50%;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
   width: 1px;
   transform: translateX(-50%);
   background: var(--border);
@@ -105,7 +124,9 @@
 }
 
 /* ── A widget ── */
-.sheet-widget { min-width: 0; }
+.sheet-widget {
+  min-width: 0;
+}
 
 /* The title is the drag handle, so it says so on hover and never selects as
    text under a press that was meant to move the section. */
@@ -121,7 +142,9 @@
 .widget-title::after {
   content: '';
   position: absolute;
-  left: 0; right: 0; bottom: -1px;
+  left: 0;
+  right: 0;
+  bottom: -1px;
   height: 1px;
   background: var(--gold-line);
   opacity: 0.8;
@@ -145,7 +168,9 @@
   user-select: none;
   -webkit-user-select: none;
 }
-#character-sheet.sheet-arranging .widget-title { cursor: grabbing; }
+#character-sheet.sheet-arranging .widget-title {
+  cursor: grabbing;
+}
 #character-sheet.sheet-arranging .sheet-widget {
   outline: 1px dashed var(--border2);
   outline-offset: 7px;
@@ -167,7 +192,11 @@
   border: 1px solid var(--accent);
   border-radius: 4px;
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-  transition: left 0.08s ease, top 0.08s ease, width 0.08s ease, height 0.08s ease;
+  transition:
+    left 0.08s ease,
+    top 0.08s ease,
+    width 0.08s ease,
+    height 0.08s ease;
 }
 /* A drop on the rim spans the whole sheet, which is a bigger claim — say it
    with a heavier edge rather than a different colour. */

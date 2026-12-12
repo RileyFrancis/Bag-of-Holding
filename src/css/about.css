@@ -4,8 +4,14 @@
 
 /* base.css pins the app shell to the window; this page is a document and
    scrolls like one. The desk and torn sheet are the home screen's. */
-html, body { height: auto; overflow: auto; }
-body { background: var(--desk); }
+html,
+body {
+  height: auto;
+  overflow: auto;
+}
+body {
+  background: var(--desk);
+}
 
 #about-screen {
   min-height: 100vh;
@@ -14,9 +20,13 @@ body { background: var(--desk); }
   align-items: center;
 }
 
-.home-banner a.home-banner-title { text-decoration: none; }
+.home-banner a.home-banner-title {
+  text-decoration: none;
+}
 .about-page a.btn-primary,
-.home-banner a.btn-primary { text-decoration: none; }
+.home-banner a.btn-primary {
+  text-decoration: none;
+}
 
 /* ─── THE PAGE'S TEXT ────────────────────────────────────── */
 /* Reading size, not the app's 13px — this page is nothing but prose. */
@@ -37,13 +47,26 @@ body { background: var(--desk); }
   margin: 28px 0 8px;
 }
 
-.about-page p { margin-bottom: 12px; }
-.about-page ul { margin: 0 0 12px 20px; }
-.about-page li { margin-bottom: 6px; }
-.about-page a:not(.btn-primary) { color: var(--accent); }
+.about-page p {
+  margin-bottom: 12px;
+}
+.about-page ul {
+  margin: 0 0 12px 20px;
+}
+.about-page li {
+  margin-bottom: 6px;
+}
+.about-page a:not(.btn-primary) {
+  color: var(--accent);
+}
 
-.about-lede { font-size: 16px; }
-.about-fine { font-size: 12px; color: var(--text-dim); }
+.about-lede {
+  font-size: 16px;
+}
+.about-fine {
+  font-size: 12px;
+  color: var(--text-dim);
+}
 
 .about-cta {
   display: flex;
@@ -60,5 +83,7 @@ body { background: var(--desk); }
     margin: 40px auto;
     padding: 20px 4px 40px;
   }
-  .home-banner { padding: 10px 16px; }
+  .home-banner {
+    padding: 10px 16px;
+  }
 }

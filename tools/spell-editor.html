@@ -1,758 +1,1113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Spell Editor</title>
-<script src="../src/js/markdown.js"></script>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  <head>
+    <meta charset="UTF-8" />
+    <title>Spell Editor</title>
+    <script src="../src/js/markdown.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-  body {
-    font-family: monospace;
-    background: #1a1a2e;
-    color: #e0e0e0;
-    display: flex;
-    gap: 24px;
-    padding: 24px;
-    min-height: 100vh;
-    align-items: flex-start;
-  }
+      body {
+        font-family: monospace;
+        background: #1a1a2e;
+        color: #e0e0e0;
+        display: flex;
+        gap: 24px;
+        padding: 24px;
+        min-height: 100vh;
+        align-items: flex-start;
+      }
 
-  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #888; margin-bottom: 12px; }
-  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #666; margin: 14px 0 6px; }
-  h3:first-child { margin-top: 0; }
+      h2 {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #888;
+        margin-bottom: 12px;
+      }
+      h3 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #666;
+        margin: 14px 0 6px;
+      }
+      h3:first-child {
+        margin-top: 0;
+      }
 
-  button {
-    background: #2a2a3e;
-    border: 1px solid #555;
-    color: #ccc;
-    padding: 6px 14px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-family: monospace;
-    font-size: 13px;
-    transition: background 0.1s;
-  }
-  button:hover { background: #3a3a5e; color: #fff; }
-  button.primary { border-color: #7c6fcd; color: #b4acf0; }
-  button.primary:hover { background: #3a3060; }
-  button.danger { border-color: #7c3535; color: #f08080; }
-  button.danger:hover { background: #3a1515; }
-  button:disabled { opacity: 0.4; cursor: default; }
-  button:disabled:hover { background: #2a2a3e; color: #ccc; }
+      button {
+        background: #2a2a3e;
+        border: 1px solid #555;
+        color: #ccc;
+        padding: 6px 14px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: monospace;
+        font-size: 13px;
+        transition: background 0.1s;
+      }
+      button:hover {
+        background: #3a3a5e;
+        color: #fff;
+      }
+      button.primary {
+        border-color: #7c6fcd;
+        color: #b4acf0;
+      }
+      button.primary:hover {
+        background: #3a3060;
+      }
+      button.danger {
+        border-color: #7c3535;
+        color: #f08080;
+      }
+      button.danger:hover {
+        background: #3a1515;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:disabled:hover {
+        background: #2a2a3e;
+        color: #ccc;
+      }
 
-  input[type=text], input[type=number], textarea, select {
-    width: 100%;
-    background: #2a2a3e;
-    border: 1px solid #444;
-    color: #e0e0e0;
-    padding: 6px 8px;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 13px;
-  }
-  textarea { resize: vertical; min-height: 90px; line-height: 1.4; }
+      input[type='text'],
+      input[type='number'],
+      textarea,
+      select {
+        width: 100%;
+        background: #2a2a3e;
+        border: 1px solid #444;
+        color: #e0e0e0;
+        padding: 6px 8px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 13px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 90px;
+        line-height: 1.4;
+      }
 
-  label.field { display: block; margin-bottom: 10px; }
-  label.field span { display: block; color: #aaa; font-size: 11px; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .field-row { display: flex; gap: 10px; }
-  .field-row > label.field { flex: 1; }
+      label.field {
+        display: block;
+        margin-bottom: 10px;
+      }
+      label.field span {
+        display: block;
+        color: #aaa;
+        font-size: 11px;
+        margin-bottom: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .field-row {
+        display: flex;
+        gap: 10px;
+      }
+      .field-row > label.field {
+        flex: 1;
+      }
 
-  .table-tool {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 8px 0 14px;
-    padding: 8px 10px;
-    background: #202035;
-    border: 1px solid #333;
-    border-radius: 4px;
-    font-size: 12px;
-    color: #aaa;
-  }
-  .table-tool-label { text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px; color: #888; }
-  .table-tool label { display: flex; align-items: center; gap: 5px; }
-  .table-tool input[type=number] { width: 48px; padding: 3px 5px; }
-  .table-tool label.tt-check { gap: 4px; }
-  .table-tool input[type=checkbox] { width: auto; }
+      .table-tool {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 8px 0 14px;
+        padding: 8px 10px;
+        background: #202035;
+        border: 1px solid #333;
+        border-radius: 4px;
+        font-size: 12px;
+        color: #aaa;
+      }
+      .table-tool-label {
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 11px;
+        color: #888;
+      }
+      .table-tool label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .table-tool input[type='number'] {
+        width: 48px;
+        padding: 3px 5px;
+      }
+      .table-tool label.tt-check {
+        gap: 4px;
+      }
+      .table-tool input[type='checkbox'] {
+        width: auto;
+      }
 
-  .checkbox-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    padding: 8px;
-    background: #202035;
-    border: 1px solid #444;
-    border-radius: 4px;
-    max-height: 110px;
-    overflow-y: auto;
-  }
-  .class-check { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #ddd; white-space: nowrap; }
-  .class-check input { width: auto; }
+      .checkbox-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 8px;
+        background: #202035;
+        border: 1px solid #444;
+        border-radius: 4px;
+        max-height: 110px;
+        overflow-y: auto;
+      }
+      .class-check {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        color: #ddd;
+        white-space: nowrap;
+      }
+      .class-check input {
+        width: auto;
+      }
 
-  .add-class-row { display: flex; gap: 6px; margin-top: 6px; }
-  .add-class-row input { flex: 1; }
+      .add-class-row {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .add-class-row input {
+        flex: 1;
+      }
 
-  .inline-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ccc; margin: -4px 0 10px; }
-  .inline-check input { width: auto; }
+      .inline-check {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #ccc;
+        margin: -4px 0 10px;
+      }
+      .inline-check input {
+        width: auto;
+      }
 
-  /* Columns */
-  .col { display: flex; flex-direction: column; gap: 4px; }
-  .col-list   { width: 260px; }
-  .col-form   { width: 380px; }
-  .col-preview{ flex: 1; min-width: 320px; }
+      /* Columns */
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .col-list {
+        width: 260px;
+      }
+      .col-form {
+        width: 380px;
+      }
+      .col-preview {
+        flex: 1;
+        min-width: 320px;
+      }
 
-  /* Left: list */
-  #status { font-size: 11px; color: #888; margin-bottom: 10px; line-height: 1.5; }
-  #status.ok   { color: #a0d0a0; }
-  #status.warn { color: #e0c080; }
-  .toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  #search { margin-bottom: 8px; }
-  #spell-list-box { display: flex; flex-direction: column; gap: 2px; max-height: 70vh; overflow-y: auto; }
-  .spell-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 8px; border-radius: 4px; border: 1px solid transparent;
-    cursor: pointer; font-size: 12px; gap: 6px;
-  }
-  .spell-row:hover { background: #24243a; }
-  .spell-row.active { background: #2f2a52; border-color: #7c6fcd; }
-  .spell-row .lvl { color: #888; font-size: 10px; width: 34px; flex-shrink: 0; }
-  .spell-row .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .spell-row .rm { color: #a05050; flex-shrink: 0; }
-  .spell-row .rm:hover { color: #f08080; }
-  .empty-note { color: #666; font-size: 12px; padding: 8px; }
+      /* Left: list */
+      #status {
+        font-size: 11px;
+        color: #888;
+        margin-bottom: 10px;
+        line-height: 1.5;
+      }
+      #status.ok {
+        color: #a0d0a0;
+      }
+      #status.warn {
+        color: #e0c080;
+      }
+      .toolbar {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      #search {
+        margin-bottom: 8px;
+      }
+      #spell-list-box {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        max-height: 70vh;
+        overflow-y: auto;
+      }
+      .spell-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 8px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-size: 12px;
+        gap: 6px;
+      }
+      .spell-row:hover {
+        background: #24243a;
+      }
+      .spell-row.active {
+        background: #2f2a52;
+        border-color: #7c6fcd;
+      }
+      .spell-row .lvl {
+        color: #888;
+        font-size: 10px;
+        width: 34px;
+        flex-shrink: 0;
+      }
+      .spell-row .nm {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .spell-row .rm {
+        color: #a05050;
+        flex-shrink: 0;
+      }
+      .spell-row .rm:hover {
+        color: #f08080;
+      }
+      .empty-note {
+        color: #666;
+        font-size: 12px;
+        padding: 8px;
+      }
 
-  /* Preview card — mirrors src/css/spells.css's .spell-card, tool-local palette */
-  .preview-card {
-    background: #22223a;
-    border: 1px solid #3a3a5e;
-    border-radius: 6px;
-    padding: 12px 14px;
-  }
-  .preview-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .preview-name { font-size: 15px; font-weight: 700; color: #f0eafc; }
-  .preview-school { font-size: 11px; font-style: italic; color: #999; }
-  .preview-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 11px; color: #999; }
-  .preview-desc { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #ddd; overflow-wrap: break-word; }
-  .preview-desc > :first-child { margin-top: 0; }
-  .preview-desc > :last-child { margin-bottom: 0; }
-  .preview-desc p { margin: 0 0 0.6em; }
-  .preview-desc h1, .preview-desc h2, .preview-desc h3,
-  .preview-desc h4, .preview-desc h5, .preview-desc h6 {
-    margin: 0.9em 0 0.3em; font-size: 1em; font-weight: 700;
-    letter-spacing: 0.04em; color: #b4acf0;
-  }
-  .preview-desc ul, .preview-desc ol { margin: 0 0 0.6em; padding-left: 1.35em; }
-  .preview-desc li { margin-bottom: 0.15em; }
-  .preview-desc blockquote {
-    margin: 0 0 0.6em; padding: 0.1em 0 0.1em 0.8em;
-    border-left: 2px solid #5a5080; color: #aaa; font-style: italic;
-  }
-  .preview-desc code {
-    padding: 0.05em 0.3em; font-size: 0.92em;
-    background: #1a1a2e; border: 1px solid #444; border-radius: 3px;
-  }
-  .preview-desc pre {
-    margin: 0 0 0.6em; padding: 7px 9px;
-    background: #1a1a2e; border: 1px solid #444; border-radius: 4px; overflow-x: auto;
-  }
-  .preview-desc pre code { padding: 0; background: none; border: none; }
-  .preview-desc a { color: #b4acf0; }
-  .preview-desc table { width: 100%; margin: 0 0 0.6em; border-collapse: collapse; font-size: 0.95em; }
-  .preview-desc th, .preview-desc td { padding: 3px 6px; border: 1px solid #444; text-align: left; }
-  .preview-desc th { background: #1a1a2e; color: #999; }
+      /* Preview card — mirrors src/css/spells.css's .spell-card, tool-local palette */
+      .preview-card {
+        background: #22223a;
+        border: 1px solid #3a3a5e;
+        border-radius: 6px;
+        padding: 12px 14px;
+      }
+      .preview-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .preview-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #f0eafc;
+      }
+      .preview-school {
+        font-size: 11px;
+        font-style: italic;
+        color: #999;
+      }
+      .preview-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        margin-top: 4px;
+        font-size: 11px;
+        color: #999;
+      }
+      .preview-desc {
+        margin: 10px 0 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #ddd;
+        overflow-wrap: break-word;
+      }
+      .preview-desc > :first-child {
+        margin-top: 0;
+      }
+      .preview-desc > :last-child {
+        margin-bottom: 0;
+      }
+      .preview-desc p {
+        margin: 0 0 0.6em;
+      }
+      .preview-desc h1,
+      .preview-desc h2,
+      .preview-desc h3,
+      .preview-desc h4,
+      .preview-desc h5,
+      .preview-desc h6 {
+        margin: 0.9em 0 0.3em;
+        font-size: 1em;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #b4acf0;
+      }
+      .preview-desc ul,
+      .preview-desc ol {
+        margin: 0 0 0.6em;
+        padding-left: 1.35em;
+      }
+      .preview-desc li {
+        margin-bottom: 0.15em;
+      }
+      .preview-desc blockquote {
+        margin: 0 0 0.6em;
+        padding: 0.1em 0 0.1em 0.8em;
+        border-left: 2px solid #5a5080;
+        color: #aaa;
+        font-style: italic;
+      }
+      .preview-desc code {
+        padding: 0.05em 0.3em;
+        font-size: 0.92em;
+        background: #1a1a2e;
+        border: 1px solid #444;
+        border-radius: 3px;
+      }
+      .preview-desc pre {
+        margin: 0 0 0.6em;
+        padding: 7px 9px;
+        background: #1a1a2e;
+        border: 1px solid #444;
+        border-radius: 4px;
+        overflow-x: auto;
+      }
+      .preview-desc pre code {
+        padding: 0;
+        background: none;
+        border: none;
+      }
+      .preview-desc a {
+        color: #b4acf0;
+      }
+      .preview-desc table {
+        width: 100%;
+        margin: 0 0 0.6em;
+        border-collapse: collapse;
+        font-size: 0.95em;
+      }
+      .preview-desc th,
+      .preview-desc td {
+        padding: 3px 6px;
+        border: 1px solid #444;
+        text-align: left;
+      }
+      .preview-desc th {
+        background: #1a1a2e;
+        color: #999;
+      }
 
-  .output-block {
-    background: #0f0f1a;
-    border: 1px solid #333;
-    border-radius: 6px;
-    padding: 14px;
-    font-size: 12px;
-    white-space: pre-wrap;
-    overflow-x: auto;
-    color: #7090a0;
-    max-height: 220px;
-    overflow-y: auto;
-  }
-  .out-label { font-size: 11px; color: #555; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
-</style>
-</head>
-<body>
-
-<div class="col col-list">
-  <h2>Spell Editor</h2>
-  <div id="status">Loading data/spells.json…</div>
-  <div class="toolbar">
-    <button id="btn-open" class="primary">Open spells.json</button>
-    <button id="btn-save" class="primary">Save</button>
-    <button id="btn-new">New Spell</button>
-  </div>
-  <input type="text" id="search" placeholder="Search name / class…">
-  <div id="spell-list-box"></div>
-</div>
-
-<div class="col col-form">
-  <h2>Edit</h2>
-
-  <label class="field"><span>Name</span>
-    <input type="text" id="f-name" placeholder="Fire Bolt">
-  </label>
-
-  <div class="field-row">
-    <label class="field"><span>ID</span>
-      <input type="text" id="f-id" placeholder="fire-bolt">
-    </label>
-    <label class="field" style="max-width:120px"><span>Level</span>
-      <select id="f-level"></select>
-    </label>
-  </div>
-
-  <div class="field-row">
-    <label class="field"><span>School</span>
-      <input type="text" id="f-school" list="dl-school" placeholder="Evocation">
-    </label>
-    <label class="field"><span>Classes</span>
-      <div class="checkbox-grid" id="f-classes-box"></div>
-      <div class="add-class-row">
-        <input type="text" id="f-classes-new" placeholder="Add a class…">
-        <button type="button" id="btn-add-class">+ Add</button>
+      .output-block {
+        background: #0f0f1a;
+        border: 1px solid #333;
+        border-radius: 6px;
+        padding: 14px;
+        font-size: 12px;
+        white-space: pre-wrap;
+        overflow-x: auto;
+        color: #7090a0;
+        max-height: 220px;
+        overflow-y: auto;
+      }
+      .out-label {
+        font-size: 11px;
+        color: #555;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="col col-list">
+      <h2>Spell Editor</h2>
+      <div id="status">Loading data/spells.json…</div>
+      <div class="toolbar">
+        <button id="btn-open" class="primary">Open spells.json</button>
+        <button id="btn-save" class="primary">Save</button>
+        <button id="btn-new">New Spell</button>
       </div>
-    </label>
-  </div>
+      <input type="text" id="search" placeholder="Search name / class…" />
+      <div id="spell-list-box"></div>
+    </div>
 
-  <div class="field-row">
-    <label class="field"><span>Casting Time</span>
-      <input type="text" id="f-casting-time" list="dl-casting-time" placeholder="1 action">
-    </label>
-    <label class="field"><span>Range</span>
-      <input type="text" id="f-range" list="dl-range" placeholder="120 feet">
-    </label>
-  </div>
-  <label class="inline-check"><input type="checkbox" id="f-ritual"> Ritual (adds " (ritual)" to Casting Time)</label>
+    <div class="col col-form">
+      <h2>Edit</h2>
 
-  <div class="field-row">
-    <label class="field"><span>Components</span>
-      <input type="text" id="f-components" list="dl-components" placeholder="V, S">
-    </label>
-    <label class="field"><span>Duration</span>
-      <input type="text" id="f-duration" list="dl-duration" placeholder="Instantaneous">
-    </label>
-  </div>
-  <label class="inline-check"><input type="checkbox" id="f-concentration"> Concentration (prefixes Duration with "Concentration, up to")</label>
+      <label class="field"
+        ><span>Name</span>
+        <input type="text" id="f-name" placeholder="Fire Bolt" />
+      </label>
 
-  <label class="field"><span>Description (Markdown)</span>
-    <textarea id="f-description" placeholder="A mote of fire streaks toward a creature..."></textarea>
-  </label>
+      <div class="field-row">
+        <label class="field"
+          ><span>ID</span>
+          <input type="text" id="f-id" placeholder="fire-bolt" />
+        </label>
+        <label class="field" style="max-width: 120px"
+          ><span>Level</span>
+          <select id="f-level"></select>
+        </label>
+      </div>
 
-  <!-- markdown.js does not parse `| a | b |` pipe syntax (see CLAUDE.md § The
+      <div class="field-row">
+        <label class="field"
+          ><span>School</span>
+          <input type="text" id="f-school" list="dl-school" placeholder="Evocation" />
+        </label>
+        <label class="field"
+          ><span>Classes</span>
+          <div class="checkbox-grid" id="f-classes-box"></div>
+          <div class="add-class-row">
+            <input type="text" id="f-classes-new" placeholder="Add a class…" />
+            <button type="button" id="btn-add-class">+ Add</button>
+          </div>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field"
+          ><span>Casting Time</span>
+          <input type="text" id="f-casting-time" list="dl-casting-time" placeholder="1 action" />
+        </label>
+        <label class="field"
+          ><span>Range</span>
+          <input type="text" id="f-range" list="dl-range" placeholder="120 feet" />
+        </label>
+      </div>
+      <label class="inline-check"
+        ><input type="checkbox" id="f-ritual" /> Ritual (adds " (ritual)" to Casting Time)</label
+      >
+
+      <div class="field-row">
+        <label class="field"
+          ><span>Components</span>
+          <input type="text" id="f-components" list="dl-components" placeholder="V, S" />
+        </label>
+        <label class="field"
+          ><span>Duration</span>
+          <input type="text" id="f-duration" list="dl-duration" placeholder="Instantaneous" />
+        </label>
+      </div>
+      <label class="inline-check"
+        ><input type="checkbox" id="f-concentration" /> Concentration (prefixes Duration with "Concentration, up
+        to")</label
+      >
+
+      <label class="field"
+        ><span>Description (Markdown)</span>
+        <textarea id="f-description" placeholder="A mote of fire streaks toward a creature..."></textarea>
+      </label>
+
+      <!-- markdown.js does not parse `| a | b |` pipe syntax (see CLAUDE.md § The
        written sections) — a hand-written `<table>` is the documented escape
        hatch, so this inserts raw HTML rather than markdown table syntax. -->
-  <div class="table-tool">
-    <span class="table-tool-label">Table</span>
-    <label>Rows <input type="number" id="tt-rows" value="2" min="1" max="20"></label>
-    <label>Cols <input type="number" id="tt-cols" value="2" min="1" max="10"></label>
-    <label class="tt-check"><input type="checkbox" id="tt-header" checked> Header row</label>
-    <button id="btn-insert-table">Insert Table</button>
-  </div>
+      <div class="table-tool">
+        <span class="table-tool-label">Table</span>
+        <label>Rows <input type="number" id="tt-rows" value="2" min="1" max="20" /></label>
+        <label>Cols <input type="number" id="tt-cols" value="2" min="1" max="10" /></label>
+        <label class="tt-check"><input type="checkbox" id="tt-header" checked /> Header row</label>
+        <button id="btn-insert-table">Insert Table</button>
+      </div>
 
-  <div class="toolbar">
-    <button id="btn-save-entry" class="primary">Save Spell to List</button>
-    <button id="btn-clear">Clear</button>
-  </div>
+      <div class="toolbar">
+        <button id="btn-save-entry" class="primary">Save Spell to List</button>
+        <button id="btn-clear">Clear</button>
+      </div>
 
-  <datalist id="dl-school">
-    <option value="Abjuration"><option value="Conjuration"><option value="Divination">
-    <option value="Enchantment"><option value="Evocation"><option value="Illusion">
-    <option value="Necromancy"><option value="Transmutation">
-  </datalist>
-  <datalist id="dl-casting-time">
-    <option value="1 action"><option value="1 bonus action"><option value="1 reaction">
-    <option value="1 minute"><option value="10 minutes"><option value="1 hour">
-    <option value="8 hours"><option value="12 hours"><option value="24 hours">
-  </datalist>
-  <datalist id="dl-range">
-    <option value="Self"><option value="Touch"><option value="5 feet"><option value="10 feet">
-    <option value="15 feet"><option value="30 feet"><option value="60 feet"><option value="90 feet">
-    <option value="120 feet"><option value="150 feet"><option value="300 feet"><option value="500 feet">
-    <option value="1 mile"><option value="Sight"><option value="Unlimited">
-  </datalist>
-  <datalist id="dl-components">
-    <option value="V"><option value="S"><option value="M">
-    <option value="V, S"><option value="V, M"><option value="S, M"><option value="V, S, M">
-  </datalist>
-  <datalist id="dl-duration">
-    <option value="Instantaneous"><option value="1 round"><option value="1 minute">
-    <option value="10 minutes"><option value="1 hour"><option value="8 hours">
-    <option value="24 hours"><option value="7 days"><option value="Until dispelled">
-  </datalist>
-</div>
-
-<div class="col col-preview">
-  <h3>Live preview</h3>
-  <div class="preview-card">
-    <div class="preview-head">
-      <span class="preview-name" id="pv-name">Spell Name</span>
-      <span class="preview-school" id="pv-school"></span>
+      <datalist id="dl-school">
+        <option value="Abjuration"></option>
+        <option value="Conjuration"></option>
+        <option value="Divination"></option>
+        <option value="Enchantment"></option>
+        <option value="Evocation"></option>
+        <option value="Illusion"></option>
+        <option value="Necromancy"></option>
+        <option value="Transmutation"></option>
+      </datalist>
+      <datalist id="dl-casting-time">
+        <option value="1 action"></option>
+        <option value="1 bonus action"></option>
+        <option value="1 reaction"></option>
+        <option value="1 minute"></option>
+        <option value="10 minutes"></option>
+        <option value="1 hour"></option>
+        <option value="8 hours"></option>
+        <option value="12 hours"></option>
+        <option value="24 hours"></option>
+      </datalist>
+      <datalist id="dl-range">
+        <option value="Self"></option>
+        <option value="Touch"></option>
+        <option value="5 feet"></option>
+        <option value="10 feet"></option>
+        <option value="15 feet"></option>
+        <option value="30 feet"></option>
+        <option value="60 feet"></option>
+        <option value="90 feet"></option>
+        <option value="120 feet"></option>
+        <option value="150 feet"></option>
+        <option value="300 feet"></option>
+        <option value="500 feet"></option>
+        <option value="1 mile"></option>
+        <option value="Sight"></option>
+        <option value="Unlimited"></option>
+      </datalist>
+      <datalist id="dl-components">
+        <option value="V"></option>
+        <option value="S"></option>
+        <option value="M"></option>
+        <option value="V, S"></option>
+        <option value="V, M"></option>
+        <option value="S, M"></option>
+        <option value="V, S, M"></option>
+      </datalist>
+      <datalist id="dl-duration">
+        <option value="Instantaneous"></option>
+        <option value="1 round"></option>
+        <option value="1 minute"></option>
+        <option value="10 minutes"></option>
+        <option value="1 hour"></option>
+        <option value="8 hours"></option>
+        <option value="24 hours"></option>
+        <option value="7 days"></option>
+        <option value="Until dispelled"></option>
+      </datalist>
     </div>
-    <div class="preview-meta" id="pv-meta"></div>
-    <div class="preview-desc" id="pv-desc"></div>
-  </div>
 
-  <h3>JSON (this entry)</h3>
-  <div class="output-block" id="output-entry"></div>
-</div>
+    <div class="col col-preview">
+      <h3>Live preview</h3>
+      <div class="preview-card">
+        <div class="preview-head">
+          <span class="preview-name" id="pv-name">Spell Name</span>
+          <span class="preview-school" id="pv-school"></span>
+        </div>
+        <div class="preview-meta" id="pv-meta"></div>
+        <div class="preview-desc" id="pv-desc"></div>
+      </div>
 
-<script>
-'use strict';
+      <h3>JSON (this entry)</h3>
+      <div class="output-block" id="output-entry"></div>
+    </div>
 
-// =============================================================================
-// STATE
-// =============================================================================
-let fileHandle = null;       // FileSystemFileHandle, when the File System Access API picked a real file
-let commentLines = [
-  "A small sample spell list, read by src/js/spells.js. `level` is 0 for a",
-  "cantrip. `classes` names whichever classes in data/spell-slots.json can",
-  "cast it — matched by name the same case-insensitive way class-features.js",
-  "matches a character's classLevels. `description` is Markdown, same rules",
-  "as data/classes.json, but always a single string here (never an array).",
-  "",
-  "tools/spell-editor.html is a standalone form for adding/editing entries",
-  "in this file without hand-writing JSON — see CLAUDE.md § Spells."
-];
-let workingSpells = [];      // the in-memory list this tool reads/writes
-let editingId = null;        // id of the entry currently loaded in the form, or null for a fresh one
-let idFollowsName = true;    // whether the ID field still auto-derives from Name
+    <script>
+      'use strict';
 
-const SUPPORTS_FS_ACCESS = 'showOpenFilePicker' in window;
+      // =============================================================================
+      // STATE
+      // =============================================================================
+      let fileHandle = null; // FileSystemFileHandle, when the File System Access API picked a real file
+      let commentLines = [
+        'A small sample spell list, read by src/js/spells.js. `level` is 0 for a',
+        'cantrip. `classes` names whichever classes in data/spell-slots.json can',
+        'cast it — matched by name the same case-insensitive way class-features.js',
+        "matches a character's classLevels. `description` is Markdown, same rules",
+        'as data/classes.json, but always a single string here (never an array).',
+        '',
+        'tools/spell-editor.html is a standalone form for adding/editing entries',
+        'in this file without hand-writing JSON — see CLAUDE.md § Spells.',
+      ];
+      let workingSpells = []; // the in-memory list this tool reads/writes
+      let editingId = null; // id of the entry currently loaded in the form, or null for a fresh one
+      let idFollowsName = true; // whether the ID field still auto-derives from Name
 
-// =============================================================================
-// SCHEMA HELPERS — mirrors src/js/spells.js's sanitizeSpellList exactly
-// =============================================================================
-function slugify(name) {
-  return String(name).trim().toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+      const SUPPORTS_FS_ACCESS = 'showOpenFilePicker' in window;
 
-function levelLabel(n) {
-  if (n === 0) return 'Cantrip';
-  const suffix = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
-  return `${n}${suffix} Level`;
-}
+      // =============================================================================
+      // SCHEMA HELPERS — mirrors src/js/spells.js's sanitizeSpellList exactly
+      // =============================================================================
+      function slugify(name) {
+        return String(name)
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      }
 
-// Ritual and concentration aren't their own fields in src/js/spells.js's schema
-// (see sanitizeSpellList) — they're text baked into castingTime/duration, the
-// same way the sample data already writes "Concentration, up to 1 minute" as
-// one string. These checkboxes are a tool-side convenience over that existing
-// convention, not a schema change: the text fields always hold the BASE value,
-// and the checkbox adds/removes the suffix/prefix at save and load time.
-const RITUAL_SUFFIX = ' (ritual)';
-const RITUAL_RE = /\s*\(ritual\)\s*$/i;
-const CONCENTRATION_RE = /^\s*concentration\s*,?\s*(?:up to\s*)?/i;
+      function levelLabel(n) {
+        if (n === 0) return 'Cantrip';
+        const suffix = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
+        return `${n}${suffix} Level`;
+      }
 
-function stripRitual(castingTime) {
-  const base = String(castingTime ?? '');
-  const m = RITUAL_RE.exec(base);
-  return m ? { base: base.slice(0, m.index).trim(), ritual: true } : { base: base.trim(), ritual: false };
-}
+      // Ritual and concentration aren't their own fields in src/js/spells.js's schema
+      // (see sanitizeSpellList) — they're text baked into castingTime/duration, the
+      // same way the sample data already writes "Concentration, up to 1 minute" as
+      // one string. These checkboxes are a tool-side convenience over that existing
+      // convention, not a schema change: the text fields always hold the BASE value,
+      // and the checkbox adds/removes the suffix/prefix at save and load time.
+      const RITUAL_SUFFIX = ' (ritual)';
+      const RITUAL_RE = /\s*\(ritual\)\s*$/i;
+      const CONCENTRATION_RE = /^\s*concentration\s*,?\s*(?:up to\s*)?/i;
 
-// Idempotent against a base that already carries the marker, so a stray paste
-// (or a datalist pick) can't double it up.
-function applyRitual(base, ritual) {
-  const stripped = stripRitual(base).base;
-  return ritual ? stripped + RITUAL_SUFFIX : stripped;
-}
+      function stripRitual(castingTime) {
+        const base = String(castingTime ?? '');
+        const m = RITUAL_RE.exec(base);
+        return m ? { base: base.slice(0, m.index).trim(), ritual: true } : { base: base.trim(), ritual: false };
+      }
 
-function stripConcentration(duration) {
-  const base = String(duration ?? '');
-  const m = CONCENTRATION_RE.exec(base);
-  return m ? { base: base.slice(m[0].length).trim(), concentration: true } : { base: base.trim(), concentration: false };
-}
+      // Idempotent against a base that already carries the marker, so a stray paste
+      // (or a datalist pick) can't double it up.
+      function applyRitual(base, ritual) {
+        const stripped = stripRitual(base).base;
+        return ritual ? stripped + RITUAL_SUFFIX : stripped;
+      }
 
-function applyConcentration(base, concentration) {
-  const stripped = stripConcentration(base).base;
-  return concentration ? `Concentration, up to ${stripped}` : stripped;
-}
+      function stripConcentration(duration) {
+        const base = String(duration ?? '');
+        const m = CONCENTRATION_RE.exec(base);
+        return m
+          ? { base: base.slice(m[0].length).trim(), concentration: true }
+          : { base: base.trim(), concentration: false };
+      }
 
-function sanitizeEntry(raw) {
-  const id = String(raw.id ?? '').trim();
-  const name = String(raw.name ?? '').trim();
-  const level = Math.max(0, Math.min(9, parseInt(raw.level, 10) || 0));
-  const classes = Array.isArray(raw.classes)
-    ? raw.classes.map(c => String(c).trim()).filter(Boolean)
-    : String(raw.classes ?? '').split(',').map(c => c.trim()).filter(Boolean);
-  return {
-    id, name, level,
-    school: String(raw.school ?? '').trim(),
-    castingTime: String(raw.castingTime ?? '').trim(),
-    range: String(raw.range ?? '').trim(),
-    components: String(raw.components ?? '').trim(),
-    duration: String(raw.duration ?? '').trim(),
-    classes,
-    description: String(raw.description ?? ''),
-  };
-}
+      function applyConcentration(base, concentration) {
+        const stripped = stripConcentration(base).base;
+        return concentration ? `Concentration, up to ${stripped}` : stripped;
+      }
 
-function entryErrors(e) {
-  const errs = [];
-  if (!e.id) errs.push('ID is required.');
-  if (!e.name) errs.push('Name is required.');
-  if (!e.classes.length) errs.push('At least one class is required.');
-  return errs;
-}
+      function sanitizeEntry(raw) {
+        const id = String(raw.id ?? '').trim();
+        const name = String(raw.name ?? '').trim();
+        const level = Math.max(0, Math.min(9, parseInt(raw.level, 10) || 0));
+        const classes = Array.isArray(raw.classes)
+          ? raw.classes.map(c => String(c).trim()).filter(Boolean)
+          : String(raw.classes ?? '')
+              .split(',')
+              .map(c => c.trim())
+              .filter(Boolean);
+        return {
+          id,
+          name,
+          level,
+          school: String(raw.school ?? '').trim(),
+          castingTime: String(raw.castingTime ?? '').trim(),
+          range: String(raw.range ?? '').trim(),
+          components: String(raw.components ?? '').trim(),
+          duration: String(raw.duration ?? '').trim(),
+          classes,
+          description: String(raw.description ?? ''),
+        };
+      }
 
-// =============================================================================
-// LOADING
-// =============================================================================
-const levelSelect = document.getElementById('f-level');
-for (let i = 0; i <= 9; i++) {
-  const opt = document.createElement('option');
-  opt.value = i;
-  opt.textContent = levelLabel(i);
-  levelSelect.appendChild(opt);
-}
+      function entryErrors(e) {
+        const errs = [];
+        if (!e.id) errs.push('ID is required.');
+        if (!e.name) errs.push('Name is required.');
+        if (!e.classes.length) errs.push('At least one class is required.');
+        return errs;
+      }
 
-function setStatus(text, kind) {
-  const el = document.getElementById('status');
-  el.textContent = text;
-  el.className = kind || '';
-}
+      // =============================================================================
+      // LOADING
+      // =============================================================================
+      const levelSelect = document.getElementById('f-level');
+      for (let i = 0; i <= 9; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = levelLabel(i);
+        levelSelect.appendChild(opt);
+      }
 
-async function loadViaFetch() {
-  try {
-    const res = await fetch('../data/spells.json');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    workingSpells = Array.isArray(data.spells) ? data.spells.map(sanitizeEntry) : [];
-    if (Array.isArray(data._comment)) commentLines = data._comment;
-    setStatus(`Loaded ${workingSpells.length} spells via fetch (read-only — Save will download a new file; use "Open spells.json" to save in place).`, 'warn');
-  } catch (e) {
-    workingSpells = [];
-    setStatus('Could not auto-load data/spells.json (serve this page over http, or use "Open spells.json"). Starting empty.', 'warn');
-  }
-  registerLoadedClasses();
-  renderList();
-}
+      function setStatus(text, kind) {
+        const el = document.getElementById('status');
+        el.textContent = text;
+        el.className = kind || '';
+      }
 
-async function openFile() {
-  if (!SUPPORTS_FS_ACCESS) {
-    alert('Your browser doesn\'t support picking a file to save in place (Chrome or Edge do). Falling back to fetch + download.');
-    return loadViaFetch();
-  }
-  try {
-    const [handle] = await window.showOpenFilePicker({
-      types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
-    });
-    const file = await handle.getFile();
-    const data = JSON.parse(await file.text());
-    fileHandle = handle;
-    workingSpells = Array.isArray(data.spells) ? data.spells.map(sanitizeEntry) : [];
-    if (Array.isArray(data._comment)) commentLines = data._comment;
-    setStatus(`Loaded ${workingSpells.length} spells from ${file.name} — Save writes back to this file.`, 'ok');
-    registerLoadedClasses();
-    renderList();
-  } catch (e) {
-    if (e.name !== 'AbortError') setStatus('Failed to open file: ' + e.message, 'warn');
-  }
-}
+      async function loadViaFetch() {
+        try {
+          const res = await fetch('../data/spells.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          workingSpells = Array.isArray(data.spells) ? data.spells.map(sanitizeEntry) : [];
+          if (Array.isArray(data._comment)) commentLines = data._comment;
+          setStatus(
+            `Loaded ${workingSpells.length} spells via fetch (read-only — Save will download a new file; use "Open spells.json" to save in place).`,
+            'warn',
+          );
+        } catch (e) {
+          workingSpells = [];
+          setStatus(
+            'Could not auto-load data/spells.json (serve this page over http, or use "Open spells.json"). Starting empty.',
+            'warn',
+          );
+        }
+        registerLoadedClasses();
+        renderList();
+      }
 
-async function saveFile() {
-  const payload = { _comment: commentLines, spells: workingSpells };
-  const text = JSON.stringify(payload, null, 2) + '\n';
+      async function openFile() {
+        if (!SUPPORTS_FS_ACCESS) {
+          alert(
+            "Your browser doesn't support picking a file to save in place (Chrome or Edge do). Falling back to fetch + download.",
+          );
+          return loadViaFetch();
+        }
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
+          });
+          const file = await handle.getFile();
+          const data = JSON.parse(await file.text());
+          fileHandle = handle;
+          workingSpells = Array.isArray(data.spells) ? data.spells.map(sanitizeEntry) : [];
+          if (Array.isArray(data._comment)) commentLines = data._comment;
+          setStatus(`Loaded ${workingSpells.length} spells from ${file.name} — Save writes back to this file.`, 'ok');
+          registerLoadedClasses();
+          renderList();
+        } catch (e) {
+          if (e.name !== 'AbortError') setStatus('Failed to open file: ' + e.message, 'warn');
+        }
+      }
 
-  if (fileHandle) {
-    try {
-      const writable = await fileHandle.createWritable();
-      await writable.write(text);
-      await writable.close();
-      setStatus(`Saved ${workingSpells.length} spells to the open file.`, 'ok');
-      return;
-    } catch (e) {
-      setStatus('Failed to save: ' + e.message, 'warn');
-      return;
-    }
-  }
+      async function saveFile() {
+        const payload = { _comment: commentLines, spells: workingSpells };
+        const text = JSON.stringify(payload, null, 2) + '\n';
 
-  // No writable handle — fall back to a download, same as items.csv's export.
-  const blob = new Blob([text], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'spells.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  setStatus(`Downloaded spells.json (${workingSpells.length} spells) — move it into data/ to replace the existing file.`, 'warn');
-}
+        if (fileHandle) {
+          try {
+            const writable = await fileHandle.createWritable();
+            await writable.write(text);
+            await writable.close();
+            setStatus(`Saved ${workingSpells.length} spells to the open file.`, 'ok');
+            return;
+          } catch (e) {
+            setStatus('Failed to save: ' + e.message, 'warn');
+            return;
+          }
+        }
 
-document.getElementById('btn-open').addEventListener('click', openFile);
-document.getElementById('btn-save').addEventListener('click', saveFile);
+        // No writable handle — fall back to a download, same as items.csv's export.
+        const blob = new Blob([text], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'spells.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus(
+          `Downloaded spells.json (${workingSpells.length} spells) — move it into data/ to replace the existing file.`,
+          'warn',
+        );
+      }
 
-// =============================================================================
-// LIST
-// =============================================================================
-function renderList() {
-  const box = document.getElementById('spell-list-box');
-  const query = document.getElementById('search').value.trim().toLowerCase();
-  box.textContent = '';
+      document.getElementById('btn-open').addEventListener('click', openFile);
+      document.getElementById('btn-save').addEventListener('click', saveFile);
 
-  const rows = workingSpells
-    .filter(s => !query || s.name.toLowerCase().includes(query) || s.classes.some(c => c.toLowerCase().includes(query)))
-    .slice()
-    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+      // =============================================================================
+      // LIST
+      // =============================================================================
+      function renderList() {
+        const box = document.getElementById('spell-list-box');
+        const query = document.getElementById('search').value.trim().toLowerCase();
+        box.textContent = '';
 
-  if (!rows.length) {
-    const note = document.createElement('div');
-    note.className = 'empty-note';
-    note.textContent = workingSpells.length ? 'No spells match.' : 'No spells loaded yet.';
-    box.appendChild(note);
-    return;
-  }
+        const rows = workingSpells
+          .filter(
+            s => !query || s.name.toLowerCase().includes(query) || s.classes.some(c => c.toLowerCase().includes(query)),
+          )
+          .slice()
+          .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 
-  rows.forEach(s => {
-    const row = document.createElement('div');
-    row.className = 'spell-row' + (s.id === editingId ? ' active' : '');
+        if (!rows.length) {
+          const note = document.createElement('div');
+          note.className = 'empty-note';
+          note.textContent = workingSpells.length ? 'No spells match.' : 'No spells loaded yet.';
+          box.appendChild(note);
+          return;
+        }
 
-    const lvl = document.createElement('span');
-    lvl.className = 'lvl';
-    lvl.textContent = s.level === 0 ? 'Cantrip' : `Lv ${s.level}`;
+        rows.forEach(s => {
+          const row = document.createElement('div');
+          row.className = 'spell-row' + (s.id === editingId ? ' active' : '');
 
-    const nm = document.createElement('span');
-    nm.className = 'nm';
-    nm.textContent = s.name;
-    nm.title = s.classes.join(', ');
+          const lvl = document.createElement('span');
+          lvl.className = 'lvl';
+          lvl.textContent = s.level === 0 ? 'Cantrip' : `Lv ${s.level}`;
 
-    const rm = document.createElement('span');
-    rm.className = 'rm';
-    rm.textContent = '✕';
-    rm.title = 'Remove';
-    rm.addEventListener('click', ev => {
-      ev.stopPropagation();
-      if (!confirm(`Remove "${s.name}" from the list?`)) return;
-      workingSpells = workingSpells.filter(x => x.id !== s.id);
-      if (editingId === s.id) clearForm();
-      renderList();
-    });
+          const nm = document.createElement('span');
+          nm.className = 'nm';
+          nm.textContent = s.name;
+          nm.title = s.classes.join(', ');
 
-    row.append(lvl, nm, rm);
-    row.addEventListener('click', () => loadIntoForm(s));
-    box.appendChild(row);
-  });
-}
+          const rm = document.createElement('span');
+          rm.className = 'rm';
+          rm.textContent = '✕';
+          rm.title = 'Remove';
+          rm.addEventListener('click', ev => {
+            ev.stopPropagation();
+            if (!confirm(`Remove "${s.name}" from the list?`)) return;
+            workingSpells = workingSpells.filter(x => x.id !== s.id);
+            if (editingId === s.id) clearForm();
+            renderList();
+          });
 
-document.getElementById('search').addEventListener('input', renderList);
+          row.append(lvl, nm, rm);
+          row.addEventListener('click', () => loadIntoForm(s));
+          box.appendChild(row);
+        });
+      }
 
-// Every class this tool knows of — the app's own base 8 plus whatever shows up
-// in the loaded file, extended live by "+ Add" or by loading a spell tagged
-// with a class not yet in the set (a homebrew class name, say).
-let knownClasses = new Set(['Wizard', 'Cleric', 'Warlock', 'Bard', 'Druid', 'Paladin', 'Ranger', 'Sorcerer']);
+      document.getElementById('search').addEventListener('input', renderList);
 
-function classCheckboxValues() {
-  return Array.from(document.querySelectorAll('#f-classes-box input:checked')).map(i => i.value);
-}
+      // Every class this tool knows of — the app's own base 8 plus whatever shows up
+      // in the loaded file, extended live by "+ Add" or by loading a spell tagged
+      // with a class not yet in the set (a homebrew class name, say).
+      let knownClasses = new Set(['Wizard', 'Cleric', 'Warlock', 'Bard', 'Druid', 'Paladin', 'Ranger', 'Sorcerer']);
 
-// Rebuilds the grid from `knownClasses`. With no explicit list, it preserves
-// whatever's currently checked (e.g. after "+ Add") rather than clearing it.
-function renderClassCheckboxes(checkedNames) {
-  const checked = new Set(checkedNames ?? classCheckboxValues());
-  const box = document.getElementById('f-classes-box');
-  box.textContent = '';
-  [...knownClasses].sort((a, b) => a.localeCompare(b)).forEach(name => {
-    const label = document.createElement('label');
-    label.className = 'class-check';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.value = name;
-    input.checked = checked.has(name);
-    input.addEventListener('change', updatePreview);
-    label.append(input, document.createTextNode(name));
-    box.appendChild(label);
-  });
-}
+      function classCheckboxValues() {
+        return Array.from(document.querySelectorAll('#f-classes-box input:checked')).map(i => i.value);
+      }
 
-function setCheckedClasses(names) {
-  names.forEach(n => { if (n) knownClasses.add(n); });
-  renderClassCheckboxes(names);
-}
+      // Rebuilds the grid from `knownClasses`. With no explicit list, it preserves
+      // whatever's currently checked (e.g. after "+ Add") rather than clearing it.
+      function renderClassCheckboxes(checkedNames) {
+        const checked = new Set(checkedNames ?? classCheckboxValues());
+        const box = document.getElementById('f-classes-box');
+        box.textContent = '';
+        [...knownClasses]
+          .sort((a, b) => a.localeCompare(b))
+          .forEach(name => {
+            const label = document.createElement('label');
+            label.className = 'class-check';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.value = name;
+            input.checked = checked.has(name);
+            input.addEventListener('change', updatePreview);
+            label.append(input, document.createTextNode(name));
+            box.appendChild(label);
+          });
+      }
 
-function registerLoadedClasses() {
-  workingSpells.forEach(s => s.classes.forEach(c => knownClasses.add(c)));
-  renderClassCheckboxes([]);
-}
+      function setCheckedClasses(names) {
+        names.forEach(n => {
+          if (n) knownClasses.add(n);
+        });
+        renderClassCheckboxes(names);
+      }
 
-document.getElementById('btn-add-class').addEventListener('click', () => {
-  const input = document.getElementById('f-classes-new');
-  const name = input.value.trim();
-  if (!name) return;
-  const checked = classCheckboxValues();
-  knownClasses.add(name);
-  renderClassCheckboxes([...checked, name]);
-  input.value = '';
-  input.focus();
-  updatePreview();
-});
-document.getElementById('f-classes-new').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-add-class').click(); }
-});
+      function registerLoadedClasses() {
+        workingSpells.forEach(s => s.classes.forEach(c => knownClasses.add(c)));
+        renderClassCheckboxes([]);
+      }
 
-// =============================================================================
-// FORM
-// =============================================================================
-function loadIntoForm(s) {
-  editingId = s.id;
-  idFollowsName = false; // an existing id must not silently change under an edited name
-  document.getElementById('f-name').value = s.name;
-  document.getElementById('f-id').value = s.id;
-  document.getElementById('f-level').value = s.level;
-  document.getElementById('f-school').value = s.school;
-  setCheckedClasses(s.classes);
+      document.getElementById('btn-add-class').addEventListener('click', () => {
+        const input = document.getElementById('f-classes-new');
+        const name = input.value.trim();
+        if (!name) return;
+        const checked = classCheckboxValues();
+        knownClasses.add(name);
+        renderClassCheckboxes([...checked, name]);
+        input.value = '';
+        input.focus();
+        updatePreview();
+      });
+      document.getElementById('f-classes-new').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btn-add-class').click();
+        }
+      });
 
-  const rit = stripRitual(s.castingTime);
-  document.getElementById('f-casting-time').value = rit.base;
-  document.getElementById('f-ritual').checked = rit.ritual;
-  document.getElementById('f-range').value = s.range;
+      // =============================================================================
+      // FORM
+      // =============================================================================
+      function loadIntoForm(s) {
+        editingId = s.id;
+        idFollowsName = false; // an existing id must not silently change under an edited name
+        document.getElementById('f-name').value = s.name;
+        document.getElementById('f-id').value = s.id;
+        document.getElementById('f-level').value = s.level;
+        document.getElementById('f-school').value = s.school;
+        setCheckedClasses(s.classes);
 
-  document.getElementById('f-components').value = s.components;
-  const conc = stripConcentration(s.duration);
-  document.getElementById('f-duration').value = conc.base;
-  document.getElementById('f-concentration').checked = conc.concentration;
+        const rit = stripRitual(s.castingTime);
+        document.getElementById('f-casting-time').value = rit.base;
+        document.getElementById('f-ritual').checked = rit.ritual;
+        document.getElementById('f-range').value = s.range;
 
-  document.getElementById('f-description').value = s.description;
-  renderList();
-  updatePreview();
-}
+        document.getElementById('f-components').value = s.components;
+        const conc = stripConcentration(s.duration);
+        document.getElementById('f-duration').value = conc.base;
+        document.getElementById('f-concentration').checked = conc.concentration;
 
-function clearForm() {
-  editingId = null;
-  idFollowsName = true;
-  ['f-name', 'f-id', 'f-school', 'f-casting-time', 'f-range', 'f-components', 'f-duration', 'f-description']
-    .forEach(id => { document.getElementById(id).value = ''; });
-  document.getElementById('f-level').value = 0;
-  document.getElementById('f-ritual').checked = false;
-  document.getElementById('f-concentration').checked = false;
-  setCheckedClasses([]);
-  renderList();
-  updatePreview();
-}
+        document.getElementById('f-description').value = s.description;
+        renderList();
+        updatePreview();
+      }
 
-document.getElementById('btn-new').addEventListener('click', clearForm);
-document.getElementById('btn-clear').addEventListener('click', clearForm);
+      function clearForm() {
+        editingId = null;
+        idFollowsName = true;
+        [
+          'f-name',
+          'f-id',
+          'f-school',
+          'f-casting-time',
+          'f-range',
+          'f-components',
+          'f-duration',
+          'f-description',
+        ].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        document.getElementById('f-level').value = 0;
+        document.getElementById('f-ritual').checked = false;
+        document.getElementById('f-concentration').checked = false;
+        setCheckedClasses([]);
+        renderList();
+        updatePreview();
+      }
 
-document.getElementById('f-name').addEventListener('input', e => {
-  if (idFollowsName) document.getElementById('f-id').value = slugify(e.target.value);
-  updatePreview();
-});
-document.getElementById('f-id').addEventListener('input', () => { idFollowsName = false; updatePreview(); });
-['f-level', 'f-school', 'f-casting-time', 'f-range', 'f-components', 'f-duration', 'f-description']
-  .forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
-['f-ritual', 'f-concentration']
-  .forEach(id => document.getElementById(id).addEventListener('change', updatePreview));
+      document.getElementById('btn-new').addEventListener('click', clearForm);
+      document.getElementById('btn-clear').addEventListener('click', clearForm);
 
-// =============================================================================
-// TABLE TOOL — inserts a hand-written <table>, not `| a | b |` pipe syntax:
-// markdown.js deliberately doesn't parse pipe tables (see CLAUDE.md § The
-// written sections), so raw HTML is the only markup that actually renders.
-// =============================================================================
-function buildTableHTML(rows, cols, header) {
-  const cell = (tag) => `<${tag}></${tag}>`;
-  const lines = [];
-  if (header) lines.push('<tr>' + Array.from({ length: cols }, () => cell('th')).join('') + '</tr>');
-  for (let r = 0; r < rows; r++) {
-    lines.push('<tr>' + Array.from({ length: cols }, () => cell('td')).join('') + '</tr>');
-  }
-  return '<table>\n' + lines.join('\n') + '\n</table>';
-}
+      document.getElementById('f-name').addEventListener('input', e => {
+        if (idFollowsName) document.getElementById('f-id').value = slugify(e.target.value);
+        updatePreview();
+      });
+      document.getElementById('f-id').addEventListener('input', () => {
+        idFollowsName = false;
+        updatePreview();
+      });
+      ['f-level', 'f-school', 'f-casting-time', 'f-range', 'f-components', 'f-duration', 'f-description'].forEach(id =>
+        document.getElementById(id).addEventListener('input', updatePreview),
+      );
+      ['f-ritual', 'f-concentration'].forEach(id =>
+        document.getElementById(id).addEventListener('change', updatePreview),
+      );
 
-// Replaces the current selection (or inserts at the cursor) rather than
-// appending — a table belongs wherever the writer's caret already is.
-function insertAtCursor(textarea, text) {
-  const { selectionStart: start, selectionEnd: end, value } = textarea;
-  textarea.value = value.slice(0, start) + text + value.slice(end);
-  const pos = start + text.length;
-  textarea.focus();
-  textarea.setSelectionRange(pos, pos);
-}
+      // =============================================================================
+      // TABLE TOOL — inserts a hand-written <table>, not `| a | b |` pipe syntax:
+      // markdown.js deliberately doesn't parse pipe tables (see CLAUDE.md § The
+      // written sections), so raw HTML is the only markup that actually renders.
+      // =============================================================================
+      function buildTableHTML(rows, cols, header) {
+        const cell = tag => `<${tag}></${tag}>`;
+        const lines = [];
+        if (header) lines.push('<tr>' + Array.from({ length: cols }, () => cell('th')).join('') + '</tr>');
+        for (let r = 0; r < rows; r++) {
+          lines.push('<tr>' + Array.from({ length: cols }, () => cell('td')).join('') + '</tr>');
+        }
+        return '<table>\n' + lines.join('\n') + '\n</table>';
+      }
 
-document.getElementById('btn-insert-table').addEventListener('click', () => {
-  const rows = Math.max(1, Math.min(20, parseInt(document.getElementById('tt-rows').value, 10) || 1));
-  const cols = Math.max(1, Math.min(10, parseInt(document.getElementById('tt-cols').value, 10) || 1));
-  const header = document.getElementById('tt-header').checked;
-  const textarea = document.getElementById('f-description');
-  const before = textarea.value.slice(0, textarea.selectionStart);
-  const after = textarea.value.slice(textarea.selectionEnd);
-  const needsBlankLineBefore = before.trim().length > 0 && !/\n\n$/.test(before);
-  const needsBlankLineAfter = after.trim().length > 0 && !/^\n\n/.test(after);
-  insertAtCursor(textarea,
-    (needsBlankLineBefore ? '\n\n' : '') + buildTableHTML(rows, cols, header) + (needsBlankLineAfter ? '\n\n' : '\n'));
-  updatePreview();
-});
+      // Replaces the current selection (or inserts at the cursor) rather than
+      // appending — a table belongs wherever the writer's caret already is.
+      function insertAtCursor(textarea, text) {
+        const { selectionStart: start, selectionEnd: end, value } = textarea;
+        textarea.value = value.slice(0, start) + text + value.slice(end);
+        const pos = start + text.length;
+        textarea.focus();
+        textarea.setSelectionRange(pos, pos);
+      }
 
-function formEntry() {
-  return sanitizeEntry({
-    id: document.getElementById('f-id').value,
-    name: document.getElementById('f-name').value,
-    level: document.getElementById('f-level').value,
-    school: document.getElementById('f-school').value,
-    classes: classCheckboxValues(),
-    castingTime: applyRitual(document.getElementById('f-casting-time').value, document.getElementById('f-ritual').checked),
-    range: document.getElementById('f-range').value,
-    components: document.getElementById('f-components').value,
-    duration: applyConcentration(document.getElementById('f-duration').value, document.getElementById('f-concentration').checked),
-    description: document.getElementById('f-description').value,
-  });
-}
+      document.getElementById('btn-insert-table').addEventListener('click', () => {
+        const rows = Math.max(1, Math.min(20, parseInt(document.getElementById('tt-rows').value, 10) || 1));
+        const cols = Math.max(1, Math.min(10, parseInt(document.getElementById('tt-cols').value, 10) || 1));
+        const header = document.getElementById('tt-header').checked;
+        const textarea = document.getElementById('f-description');
+        const before = textarea.value.slice(0, textarea.selectionStart);
+        const after = textarea.value.slice(textarea.selectionEnd);
+        const needsBlankLineBefore = before.trim().length > 0 && !/\n\n$/.test(before);
+        const needsBlankLineAfter = after.trim().length > 0 && !/^\n\n/.test(after);
+        insertAtCursor(
+          textarea,
+          (needsBlankLineBefore ? '\n\n' : '') +
+            buildTableHTML(rows, cols, header) +
+            (needsBlankLineAfter ? '\n\n' : '\n'),
+        );
+        updatePreview();
+      });
 
-document.getElementById('btn-save-entry').addEventListener('click', () => {
-  const entry = formEntry();
-  const errs = entryErrors(entry);
-  if (errs.length) { alert(errs.join('\n')); return; }
+      function formEntry() {
+        return sanitizeEntry({
+          id: document.getElementById('f-id').value,
+          name: document.getElementById('f-name').value,
+          level: document.getElementById('f-level').value,
+          school: document.getElementById('f-school').value,
+          classes: classCheckboxValues(),
+          castingTime: applyRitual(
+            document.getElementById('f-casting-time').value,
+            document.getElementById('f-ritual').checked,
+          ),
+          range: document.getElementById('f-range').value,
+          components: document.getElementById('f-components').value,
+          duration: applyConcentration(
+            document.getElementById('f-duration').value,
+            document.getElementById('f-concentration').checked,
+          ),
+          description: document.getElementById('f-description').value,
+        });
+      }
 
-  const existingAt = workingSpells.findIndex(s => s.id === entry.id);
-  if (existingAt !== -1 && entry.id !== editingId) {
-    if (!confirm(`A spell with id "${entry.id}" already exists ("${workingSpells[existingAt].name}"). Overwrite it?`)) return;
-  }
+      document.getElementById('btn-save-entry').addEventListener('click', () => {
+        const entry = formEntry();
+        const errs = entryErrors(entry);
+        if (errs.length) {
+          alert(errs.join('\n'));
+          return;
+        }
 
-  if (editingId !== null) {
-    const at = workingSpells.findIndex(s => s.id === editingId);
-    if (at !== -1 && editingId !== entry.id) workingSpells.splice(at, 1);
-  }
-  const at = workingSpells.findIndex(s => s.id === entry.id);
-  if (at !== -1) workingSpells[at] = entry; else workingSpells.push(entry);
+        const existingAt = workingSpells.findIndex(s => s.id === entry.id);
+        if (existingAt !== -1 && entry.id !== editingId) {
+          if (
+            !confirm(
+              `A spell with id "${entry.id}" already exists ("${workingSpells[existingAt].name}"). Overwrite it?`,
+            )
+          )
+            return;
+        }
 
-  editingId = entry.id;
-  idFollowsName = false;
-  renderList();
-  setStatus(`"${entry.name}" saved to the working list (${workingSpells.length} total) — click Save to write the file.`, 'ok');
-});
+        if (editingId !== null) {
+          const at = workingSpells.findIndex(s => s.id === editingId);
+          if (at !== -1 && editingId !== entry.id) workingSpells.splice(at, 1);
+        }
+        const at = workingSpells.findIndex(s => s.id === entry.id);
+        if (at !== -1) workingSpells[at] = entry;
+        else workingSpells.push(entry);
 
-// =============================================================================
-// PREVIEW
-// =============================================================================
-function updatePreview() {
-  const e = formEntry();
-  document.getElementById('pv-name').textContent = e.name || 'Spell Name';
-  document.getElementById('pv-school').textContent = e.school;
+        editingId = entry.id;
+        idFollowsName = false;
+        renderList();
+        setStatus(
+          `"${entry.name}" saved to the working list (${workingSpells.length} total) — click Save to write the file.`,
+          'ok',
+        );
+      });
 
-  const meta = document.getElementById('pv-meta');
-  meta.textContent = '';
-  [e.castingTime, e.range, e.components, e.duration].filter(Boolean).forEach(text => {
-    const span = document.createElement('span');
-    span.textContent = text;
-    meta.appendChild(span);
-  });
+      // =============================================================================
+      // PREVIEW
+      // =============================================================================
+      function updatePreview() {
+        const e = formEntry();
+        document.getElementById('pv-name').textContent = e.name || 'Spell Name';
+        document.getElementById('pv-school').textContent = e.school;
 
-  const desc = document.getElementById('pv-desc');
-  desc.textContent = '';
-  renderMarkdownInto(desc, e.description);
+        const meta = document.getElementById('pv-meta');
+        meta.textContent = '';
+        [e.castingTime, e.range, e.components, e.duration].filter(Boolean).forEach(text => {
+          const span = document.createElement('span');
+          span.textContent = text;
+          meta.appendChild(span);
+        });
 
-  document.getElementById('output-entry').textContent = JSON.stringify(e, null, 2);
-}
+        const desc = document.getElementById('pv-desc');
+        desc.textContent = '';
+        renderMarkdownInto(desc, e.description);
 
-// =============================================================================
-// INIT
-// =============================================================================
-clearForm();
-loadViaFetch();
-</script>
-</body>
+        document.getElementById('output-entry').textContent = JSON.stringify(e, null, 2);
+      }
+
+      // =============================================================================
+      // INIT
+      // =============================================================================
+      clearForm();
+      loadViaFetch();
+    </script>
+  </body>
 </html>

@@ -55,7 +55,9 @@
   font-size: 12px;
   line-height: 1.6;
 }
-.chat-empty .modal-note { margin: 0; }
+.chat-empty .modal-note {
+  margin: 0;
+}
 
 /* ─── MESSAGES ───────────────────────────────────────────── */
 /* Which side of the panel a line sits on is who said it — the read every chat
@@ -69,11 +71,15 @@
   gap: 3px;
   max-width: 100%;
 }
-.chat-msg.own { align-items: flex-end; }
+.chat-msg.own {
+  align-items: flex-end;
+}
 
 /* A run of lines from one speaker is one turn in the conversation, so the gap
    between them closes up and only the first carries a name. */
-.chat-msg.run-on { margin-top: -6px; }
+.chat-msg.run-on {
+  margin-top: -6px;
+}
 
 /* Reversed for your own lines so the *name* is the part against the panel edge
    either way, and the timestamp always falls on the inside. */
@@ -84,7 +90,9 @@
   flex-wrap: wrap;
   max-width: 100%;
 }
-.chat-msg.own .chat-msg-head { flex-direction: row-reverse; }
+.chat-msg.own .chat-msg-head {
+  flex-direction: row-reverse;
+}
 
 .chat-msg-name {
   font-family: var(--font-display);
@@ -206,7 +214,10 @@
 
 /* A spell cast (castMessageBody() in chat.js): the roll card's frame, with the
    school's glyph where the die would be. */
-.chat-cast { padding-top: 8px; padding-bottom: 8px; }
+.chat-cast {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
 .chat-cast-icon {
   flex-shrink: 0;
   width: 22px;
@@ -220,18 +231,26 @@
   border-color: color-mix(in srgb, var(--crit) 55%, var(--border));
   border-left-color: var(--crit);
 }
-.chat-msg.own .chat-roll.crit { border-right-color: var(--crit); }
+.chat-msg.own .chat-roll.crit {
+  border-right-color: var(--crit);
+}
 .chat-roll.crit .chat-roll-total,
-.chat-roll.crit .chat-roll-die { color: var(--crit); }
+.chat-roll.crit .chat-roll-die {
+  color: var(--crit);
+}
 
 .chat-roll.fumble {
   background: color-mix(in srgb, var(--fumble) 13%, var(--surface));
   border-color: color-mix(in srgb, var(--fumble) 50%, var(--border));
   border-left-color: var(--fumble);
 }
-.chat-msg.own .chat-roll.fumble { border-right-color: var(--fumble); }
+.chat-msg.own .chat-roll.fumble {
+  border-right-color: var(--fumble);
+}
 .chat-roll.fumble .chat-roll-total,
-.chat-roll.fumble .chat-roll-die { color: var(--fumble); }
+.chat-roll.fumble .chat-roll-die {
+  color: var(--fumble);
+}
 
 /* ─── THE COMPOSER ───────────────────────────────────────── */
 #chat-form {
@@ -256,7 +275,9 @@
   line-height: 1.4;
 }
 
-#chat-send-btn { flex-shrink: 0; }
+#chat-send-btn {
+  flex-shrink: 0;
+}
 
 /* Reading someone else's sheet is read-only, but talking to them is not — the
    composer deliberately survives `party-readonly`, unlike the item controls. */
@@ -273,7 +294,10 @@
   overflow: hidden; /* the log scrolls, not the box */
   padding-bottom: 14px;
 }
-.chat-modal-box h2 { flex-shrink: 0; margin-bottom: 10px; }
+.chat-modal-box h2 {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
 
 .chat-modal-close {
   position: absolute;
@@ -285,7 +309,10 @@
   font-size: 14px;
   color: var(--text-dim);
 }
-.chat-modal-close:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.chat-modal-close:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
 
 #chat-modal-body {
   flex: 1;
@@ -295,9 +322,17 @@
 }
 
 /* A bigger room gets bigger type. */
-#chat-modal .chat-msg-name  { font-size: 12px; }
-#chat-modal .chat-msg-time  { font-size: 10px; }
+#chat-modal .chat-msg-name {
+  font-size: 12px;
+}
+#chat-modal .chat-msg-time {
+  font-size: 10px;
+}
 #chat-modal .chat-msg-text,
 #chat-modal .chat-roll-label,
-#chat-modal #chat-input     { font-size: 14px; }
-#chat-modal .chat-roll-detail { font-size: 11px; }
+#chat-modal #chat-input {
+  font-size: 14px;
+}
+#chat-modal .chat-roll-detail {
+  font-size: 11px;
+}

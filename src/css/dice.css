@@ -47,7 +47,9 @@
 /* The corner is not on screen — the home page is in front of it, or the history
    was cleared mid-flight. Fade where it stands rather than fly at nothing. */
 .roll-flier.gone {
-  transition: opacity 0.26s ease, transform 0.26s ease;
+  transition:
+    opacity 0.26s ease,
+    transform 0.26s ease;
   transform: translate(-50%, -50%) scale(0.84);
   opacity: 0;
 }
@@ -89,38 +91,57 @@
      label and a line of arithmetic under it. `closest-side` on a non-square box
      draws an ellipse, so the shape follows from the two lengths and nothing
      has to describe it twice. */
-  width:  min(78vmin, 680px);
+  width: min(78vmin, 680px);
   height: min(46vmin, 400px);
   z-index: -1;
   /* Three stops rather than two: a near-solid middle for the number to sit on,
      and a long tail so the edge of the wash is nowhere in particular. Two stops
      start falling off immediately and leave the digits reading through the
      busiest part of whatever is behind them. */
-  background: radial-gradient(closest-side,
+  background: radial-gradient(
+    closest-side,
     color-mix(in srgb, var(--panel) 95%, transparent) 0%,
     color-mix(in srgb, var(--panel) 90%, transparent) 45%,
     color-mix(in srgb, var(--panel) 60%, transparent) 72%,
-    transparent 100%);
+    transparent 100%
+  );
   animation: roll-wash-in 420ms ease both;
 }
 
 /* Two numbers need more ground than one. Only the width changes: the row is
    wider, not taller, and stretching the ellipse vertically as well would push
    its soft edge out past the sheet it is supposed to be sitting on. */
-.roll-flier.paired::before { width: min(92vmin, 840px); }
+.roll-flier.paired::before {
+  width: min(92vmin, 840px);
+}
 
 /* The centring translate has to be repeated in both frames: an animated
    `transform` replaces the property outright, so leaving it out of the
    keyframes would drop the wash a quarter-screen down and right. */
 @keyframes roll-wash-in {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
-  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 @keyframes roll-arrive {
-  0%   { transform: scale(0.3) rotate(-16deg); opacity: 0; }
-  55%  { transform: scale(1.14) rotate(4deg);  opacity: 1; }
-  100% { transform: scale(1) rotate(0deg);     opacity: 1; }
+  0% {
+    transform: scale(0.3) rotate(-16deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.14) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
 }
 
 /* One row holding one number, or the two an advantage roll produced. A single
@@ -146,15 +167,19 @@
   font-weight: 700;
   line-height: 1;
   color: var(--accent);
-  text-shadow: 0 0 34px color-mix(in srgb, var(--accent) 55%, transparent),
-               0 6px 20px var(--emboss-lo);
+  text-shadow:
+    0 0 34px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 6px 20px var(--emboss-lo);
   /* Both halves of the judgement move by transform only, so the row never
      reflows: the loser shrinks where it stands and the winner slides to the
      middle, and the flier's box — which the flight is measured against a
      moment later — stays exactly where it was. */
   transform-origin: 50% 60%;
-  transition: transform 0.42s cubic-bezier(0.3, 0.9, 0.3, 1),
-              color 0.34s ease, opacity 0.34s ease, text-shadow 0.34s ease;
+  transition:
+    transform 0.42s cubic-bezier(0.3, 0.9, 0.3, 1),
+    color 0.34s ease,
+    opacity 0.34s ease,
+    text-shadow 0.34s ease;
 }
 
 /* The die that lost. Greyed and shrunk rather than removed: what advantage
@@ -185,9 +210,15 @@
 
    Invisible at the start of the transition, where the scale is still 1 and an
    origin makes no difference to an identity transform. */
-.roll-flier-total.dropped:first-child { transform-origin: 0% 60%; }
-.roll-flier-total.dropped:last-child  { transform-origin: 100% 60%; }
-.roll-flier.flying .roll-flier-total.dropped { opacity: 0; }
+.roll-flier-total.dropped:first-child {
+  transform-origin: 0% 60%;
+}
+.roll-flier-total.dropped:last-child {
+  transform-origin: 100% 60%;
+}
+.roll-flier.flying .roll-flier-total.dropped {
+  opacity: 0;
+}
 
 /* Not uppercased, here or in the chip or the bubble. The label arrives already
    cased by dice.js — "Arcana", "Dexterity Save" — and a tray roll's label is a
@@ -215,7 +246,10 @@
    which was dropped, so it would settle the question while both numbers are
    still standing there undecided. `visibility` rather than `display`, so the
    flier's height does not jump when it arrives. */
-.roll-flier:not(.settled) .roll-flier-detail { opacity: 0; visibility: hidden; }
+.roll-flier:not(.settled) .roll-flier-detail {
+  opacity: 0;
+  visibility: hidden;
+}
 
 /* The beat as the dice stop, which is `locked` rather than `settled`: on an
    advantage roll both numbers land together and only one of them then wins.
@@ -238,8 +272,12 @@
   animation: roll-lock 320ms cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 @keyframes roll-lock {
-  0%   { transform: scale(1.18); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* A natural 20 and a natural 1 are the two results worth recognising before the
@@ -254,13 +292,15 @@
    lost, however good that die was. */
 .roll-flier.settled.crit .roll-flier-total:not(.dropped) {
   color: var(--crit);
-  text-shadow: 0 0 40px color-mix(in srgb, var(--crit) 62%, transparent),
-               0 6px 20px var(--emboss-lo);
+  text-shadow:
+    0 0 40px color-mix(in srgb, var(--crit) 62%, transparent),
+    0 6px 20px var(--emboss-lo);
 }
 .roll-flier.settled.fumble .roll-flier-total:not(.dropped) {
   color: var(--fumble);
-  text-shadow: 0 0 34px color-mix(in srgb, var(--fumble) 50%, transparent),
-               0 6px 20px var(--emboss-lo);
+  text-shadow:
+    0 0 34px color-mix(in srgb, var(--fumble) 50%, transparent),
+    0 6px 20px var(--emboss-lo);
 }
 
 /* ─── THE CORNER ─────────────────────────────────────────── */
@@ -299,7 +339,9 @@
   box-shadow: var(--shadow-soft);
   /* They shrink *toward* the corner as they age, rather than away from it. */
   transform-origin: 100% 100%;
-  transition: opacity 0.32s ease, transform 0.32s ease;
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s ease;
   /* The one part of the stack that takes a pointer: hovering a chip opens the
      working behind it. The container stays `none`, so the only thing between
      the reader and the stash underneath is three small chips in the corner. */
@@ -309,13 +351,24 @@
 /* An older chip is faded to say it is older, which makes it hard to read the
    moment it is the one being asked about. Scoped through the id so it outranks
    the age rules below whatever order they end up in. */
-#dice-history .roll-chip:hover { opacity: 1; }
+#dice-history .roll-chip:hover {
+  opacity: 1;
+}
 
 /* Age, not position: the newest is at full strength and each one behind it
    steps back, so the stack reads as time without needing a timestamp. */
-.roll-chip.age-0 { opacity: 1;    transform: scale(1); }
-.roll-chip.age-1 { opacity: 0.52; transform: scale(0.9); }
-.roll-chip.age-2 { opacity: 0.24; transform: scale(0.82); }
+.roll-chip.age-0 {
+  opacity: 1;
+  transform: scale(1);
+}
+.roll-chip.age-1 {
+  opacity: 0.52;
+  transform: scale(0.9);
+}
+.roll-chip.age-2 {
+  opacity: 0.24;
+  transform: scale(0.82);
+}
 
 /* Drawn, measured, and held invisible until the flier arrives on top of it —
    the number is never in two places at once, and never in neither.
@@ -349,10 +402,18 @@
   white-space: nowrap;
 }
 
-.roll-chip.crit   { border-right-color: var(--crit); }
-.roll-chip.fumble { border-right-color: var(--fumble); }
-.roll-chip.crit   .roll-chip-total { color: var(--crit); }
-.roll-chip.fumble .roll-chip-total { color: var(--fumble); }
+.roll-chip.crit {
+  border-right-color: var(--crit);
+}
+.roll-chip.fumble {
+  border-right-color: var(--fumble);
+}
+.roll-chip.crit .roll-chip-total {
+  color: var(--crit);
+}
+.roll-chip.fumble .roll-chip-total {
+  color: var(--fumble);
+}
 
 /* ─── SPEECH BUBBLES OVER THE TABS ───────────────────────── */
 /* A fixed layer rather than children of the tabs: #character-tabs scrolls
@@ -379,8 +440,9 @@
   /* Pops in, holds, then leaves on its own. The delays are set from JS against
      the bubble's real age, so a roster update redrawing the strip mid-life puts
      it back where it was in its life rather than starting it over. */
-  animation: bubble-in 220ms cubic-bezier(0.2, 1.35, 0.4, 1) both,
-             bubble-out 400ms ease both;
+  animation:
+    bubble-in 220ms cubic-bezier(0.2, 1.35, 0.4, 1) both,
+    bubble-out 400ms ease both;
 }
 
 /* The tail points back at the middle of the tab even when the bubble has been
@@ -400,12 +462,24 @@
 }
 
 @keyframes bubble-in {
-  from { opacity: 0; transform: translateY(-6px) scale(0.88); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes bubble-out {
-  from { opacity: 1; transform: none; }
-  to   { opacity: 0; transform: translateY(-4px) scale(0.96); }
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
 }
 
 .tab-bubble-total {
@@ -438,12 +512,24 @@
   overflow-wrap: anywhere;
 }
 
-.tab-bubble.crit   { border-color: var(--crit); }
-.tab-bubble.fumble { border-color: var(--fumble); }
-.tab-bubble.crit::before   { border-color: var(--crit); }
-.tab-bubble.fumble::before { border-color: var(--fumble); }
-.tab-bubble.crit   .tab-bubble-total { color: var(--crit); }
-.tab-bubble.fumble .tab-bubble-total { color: var(--fumble); }
+.tab-bubble.crit {
+  border-color: var(--crit);
+}
+.tab-bubble.fumble {
+  border-color: var(--fumble);
+}
+.tab-bubble.crit::before {
+  border-color: var(--crit);
+}
+.tab-bubble.fumble::before {
+  border-color: var(--fumble);
+}
+.tab-bubble.crit .tab-bubble-total {
+  color: var(--crit);
+}
+.tab-bubble.fumble .tab-bubble-total {
+  color: var(--fumble);
+}
 
 /* ─── THE ADV / DIS TAG ──────────────────────────────────── */
 /* One pill, four surfaces — the corner chip, the tab bubble, the chat card and
@@ -465,9 +551,16 @@
   color: var(--on-accent);
   background: var(--accent);
 }
-.roll-mode-pill.adv::before { content: '▲ '; }
-.roll-mode-pill.dis::before { content: '▼ '; }
-.roll-mode-pill.dis { background: var(--danger); color: var(--paper); }
+.roll-mode-pill.adv::before {
+  content: '▲ ';
+}
+.roll-mode-pill.dis::before {
+  content: '▼ ';
+}
+.roll-mode-pill.dis {
+  background: var(--danger);
+  color: var(--paper);
+}
 
 /* On the flier it carries the whole word and sits beside the label, so it is
    sized to the label rather than to a chip. */
@@ -494,7 +587,7 @@
      work out how far the wheel reaches and therefore how far it may be nudged
      to stay on screen. Written in the JS as well, the two would drift the first
      time an option's width changed. */
-  --wheel-w: 66px;   /* one option */
+  --wheel-w: 66px; /* one option */
   --wheel-gap: 16px; /* origin to the near edge of each option */
   --wheel-h: 40px;
 }
@@ -522,9 +615,14 @@
   background: var(--panel);
   border: 1.5px solid var(--accent);
   box-shadow: var(--shadow-soft);
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    opacity 0.14s ease;
 }
-#roll-wheel.picked .roll-wheel-hub { transform: scale(0.5); opacity: 0.45; }
+#roll-wheel.picked .roll-wheel-hub {
+  transform: scale(0.5);
+  opacity: 0.45;
+}
 
 .roll-wheel-opt {
   position: absolute;
@@ -546,7 +644,11 @@
   border: 1px solid var(--border2);
   border-radius: 4px;
   box-shadow: var(--shadow-deep);
-  transition: color 0.12s, background 0.12s, border-color 0.12s, transform 0.14s ease;
+  transition:
+    color 0.12s,
+    background 0.12s,
+    border-color 0.12s,
+    transform 0.14s ease;
   animation: wheel-in 150ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
 
@@ -556,7 +658,10 @@
   left: calc(-1 * (var(--wheel-gap) + var(--wheel-w)));
   animation-name: wheel-in-left;
 }
-.roll-wheel-opt.adv { left: var(--wheel-gap); animation-name: wheel-in-right; }
+.roll-wheel-opt.adv {
+  left: var(--wheel-gap);
+  animation-name: wheel-in-right;
+}
 
 /* What the two abbreviations mean, in full, under the hub — and "Straight roll"
    when neither is picked, because letting go in the middle is a choice rather
@@ -580,11 +685,19 @@
   box-shadow: var(--shadow-soft);
   animation: wheel-caption-in 150ms ease both;
 }
-#roll-wheel.picked .roll-wheel-caption { color: var(--text); }
+#roll-wheel.picked .roll-wheel-caption {
+  color: var(--text);
+}
 
 @keyframes wheel-caption-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(-5px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 }
 
 .roll-wheel-opt.active {
@@ -599,18 +712,35 @@
   border-color: var(--danger);
 }
 
-.roll-wheel-glyph { font-size: 9px; opacity: 0.75; }
-.roll-wheel-opt.active .roll-wheel-glyph { opacity: 1; }
+.roll-wheel-glyph {
+  font-size: 9px;
+  opacity: 0.75;
+}
+.roll-wheel-opt.active .roll-wheel-glyph {
+  opacity: 1;
+}
 
 /* They arrive from the middle, so the wheel reads as opening out of the point
    that was pressed rather than as two labels appearing beside it. */
 @keyframes wheel-in-left {
-  from { opacity: 0; transform: translateX(26px) scale(0.9); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateX(26px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes wheel-in-right {
-  from { opacity: 0; transform: translateX(-26px) scale(0.9); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateX(-26px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ─── THE WORKING, ON HOVER ──────────────────────────────── */
@@ -627,7 +757,9 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   border-radius: 5px;
-  box-shadow: var(--shadow-deep), inset 0 0 0 1px var(--emboss-hi);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 0 0 1px var(--emboss-hi);
   /* A readout, never a target: the chip beneath it is what is being hovered,
      and a card that could take the pointer would flicker as the cursor crossed
      onto it. */
@@ -669,7 +801,9 @@
   line-height: 1.7;
   color: var(--text-dim);
 }
-.roll-detail-label { flex-shrink: 0; }
+.roll-detail-label {
+  flex-shrink: 0;
+}
 /* "score 14", "lower" — the aside that makes a row's number mean something.
    It takes the slack so the values stay in a column down the right. */
 .roll-detail-note {
@@ -694,13 +828,23 @@
 
 /* The pool advantage threw away. Struck through and dimmed: it was rolled, it
    is real, and it did not count — all three have to read at once. */
-.roll-detail-row.dropped { opacity: 0.5; }
-.roll-detail-row.dropped .roll-detail-value { text-decoration: line-through; }
+.roll-detail-row.dropped {
+  opacity: 0.5;
+}
+.roll-detail-row.dropped .roll-detail-value {
+  text-decoration: line-through;
+}
 
-.roll-detail-row.crit   .roll-detail-value { color: var(--crit); }
-.roll-detail-row.fumble .roll-detail-value { color: var(--fumble); }
+.roll-detail-row.crit .roll-detail-value {
+  color: var(--crit);
+}
+.roll-detail-row.fumble .roll-detail-value {
+  color: var(--fumble);
+}
 
-.roll-detail-group.total .roll-detail-row { font-size: 12px; }
+.roll-detail-group.total .roll-detail-row {
+  font-size: 12px;
+}
 .roll-detail-group.total .roll-detail-label {
   font-family: var(--font-display);
   font-weight: 700;
@@ -724,7 +868,9 @@
   flex-shrink: 0;
   z-index: 7;
 }
-#inventory-panel.map-view #dice-dock { display: none; }
+#inventory-panel.map-view #dice-dock {
+  display: none;
+}
 
 /* The dock's button; the map and rest buttons hang below it. */
 #dice-dock-btn {
@@ -742,16 +888,28 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   box-shadow: var(--shadow-soft);
-  transition: transform 0.15s, border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 #dice-dock-btn:hover,
 #dice-dock.open #dice-dock-btn {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--panel));
 }
-#dice-dock-btn:hover { transform: translateY(-2px); }
-#dice-dock-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-#dice-dock-btn .ico { width: 1.05em; height: 1.05em; }
+#dice-dock-btn:hover {
+  transform: translateY(-2px);
+}
+#dice-dock-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+#dice-dock-btn .ico {
+  width: 1.05em;
+  height: 1.05em;
+}
 
 /* The column, hung beside the button's left so the rest buttons below stay
    clear. It unrolls downward from the top when opened and rolls back up when
@@ -780,18 +938,26 @@
   transform: translateX(10px) scale(0.96);
   transform-origin: top right;
   clip-path: inset(0 0 100% 0 round 26px);
-  transition: clip-path 0.24s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.18s ease,
-              transform 0.24s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 0.24s;
+  transition:
+    clip-path 0.24s cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.4, 0, 0.6, 1),
+    visibility 0s linear 0.24s;
 }
 #dice-dock.open #dice-dock-panel {
   opacity: 1;
   visibility: visible;
   transform: none;
   clip-path: inset(0 0 0 0 round 26px);
-  transition: clip-path 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.14s ease,
-              transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s;
+  transition:
+    clip-path 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.14s ease,
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
+    visibility 0s;
 }
-#dice-dock-panel::-webkit-scrollbar { display: none; }
+#dice-dock-panel::-webkit-scrollbar {
+  display: none;
+}
 
 #dice-dock-faces {
   display: flex;
@@ -809,7 +975,10 @@
   padding: 0;
   border-radius: 4px;
 }
-.die-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.die-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
 
 .die-face {
   display: flex;
@@ -826,13 +995,18 @@
   /* A flat-sided hexagon: enough of a die to read as one at this size, and one
      shape for all seven rather than seven near-identical polygons. */
   clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
-  transition: background 0.13s, color 0.13s, transform 0.09s;
+  transition:
+    background 0.13s,
+    color 0.13s,
+    transform 0.09s;
 }
 .die-btn:hover .die-face {
   background: color-mix(in srgb, var(--accent) 30%, var(--surface));
   color: var(--text);
 }
-.die-btn:active .die-face { transform: scale(0.94); }
+.die-btn:active .die-face {
+  transform: scale(0.94);
+}
 
 /* In the handful: the face fills in. */
 .die-btn.picked .die-face {
@@ -857,7 +1031,9 @@
   border-radius: 8px;
   pointer-events: none;
 }
-.die-count:empty { display: none; }
+.die-count:empty {
+  display: none;
+}
 
 #dice-dock-roll {
   padding: 6px 2px;
@@ -865,7 +1041,9 @@
   font-weight: 700;
   border-radius: 14px;
 }
-#dice-dock-roll.hidden { display: none; }
+#dice-dock-roll.hidden {
+  display: none;
+}
 
 #dice-dock-mod-input {
   width: 100%;
@@ -878,7 +1056,10 @@
   appearance: textfield;
 }
 #dice-dock-mod-input::-webkit-outer-spin-button,
-#dice-dock-mod-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#dice-dock-mod-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
 #dice-dock-steps {
   display: flex;
@@ -892,26 +1073,62 @@
   font-weight: 700;
   line-height: 1.2;
 }
-#dice-dock-steps .btn-sm:first-child { border-radius: 10px 3px 3px 16px; }
-#dice-dock-steps .btn-sm:last-child  { border-radius: 3px 10px 16px 3px; }
+#dice-dock-steps .btn-sm:first-child {
+  border-radius: 10px 3px 3px 16px;
+}
+#dice-dock-steps .btn-sm:last-child {
+  border-radius: 3px 10px 16px 3px;
+}
 
 /* ─── REDUCED MOTION ─────────────────────────────────────── */
 /* The number still crosses the screen — that is the feature, and where it went
    is information. What goes is the tumble, the overshoot and the fading stack
    moving under it; the flight itself is shortened to a plain, quick move. */
 @media (prefers-reduced-motion: reduce) {
-  .roll-flier-inner { animation: none; }
-  .roll-flier::before { animation-name: roll-wash-fade; }
-  .roll-flier.locked:not(.paired) .roll-flier-total,
-  .roll-flier.locked.paired:not(.settled) .roll-flier-total { animation: none; }
-  .roll-flier.flying { transition-timing-function: ease; }
-  .roll-wheel-opt, .roll-wheel-caption { animation: none; }
-  @keyframes roll-wash-fade {
-    from { opacity: 0; transform: translate(-50%, -50%); }
-    to   { opacity: 1; transform: translate(-50%, -50%); }
+  .roll-flier-inner {
+    animation: none;
   }
-  .roll-chip { transition: opacity 0.15s linear; }
-  .tab-bubble { animation-name: bubble-fade, bubble-out; }
-  #dice-dock-panel, #dice-dock.open #dice-dock-panel { transform: none; clip-path: none; }
-  @keyframes bubble-fade { from { opacity: 0; } to { opacity: 1; } }
+  .roll-flier::before {
+    animation-name: roll-wash-fade;
+  }
+  .roll-flier.locked:not(.paired) .roll-flier-total,
+  .roll-flier.locked.paired:not(.settled) .roll-flier-total {
+    animation: none;
+  }
+  .roll-flier.flying {
+    transition-timing-function: ease;
+  }
+  .roll-wheel-opt,
+  .roll-wheel-caption {
+    animation: none;
+  }
+  @keyframes roll-wash-fade {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+  .roll-chip {
+    transition: opacity 0.15s linear;
+  }
+  .tab-bubble {
+    animation-name: bubble-fade, bubble-out;
+  }
+  #dice-dock-panel,
+  #dice-dock.open #dice-dock-panel {
+    transform: none;
+    clip-path: none;
+  }
+  @keyframes bubble-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }

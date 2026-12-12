@@ -4,14 +4,14 @@
 // =============================================================================
 'use strict';
 
-const viewSearchDockEl  = document.getElementById('view-search-dock');
-const viewSearchBtn     = document.getElementById('view-search-btn');
-const viewSearchTrayEl  = document.getElementById('view-search-tray');
+const viewSearchDockEl = document.getElementById('view-search-dock');
+const viewSearchBtn = document.getElementById('view-search-btn');
+const viewSearchTrayEl = document.getElementById('view-search-tray');
 const viewSearchInputEl = document.getElementById('view-search-input');
 
 // The lists whose children are greyed. Each redraw replaces their children,
 // which the observer below answers by greying the new ones.
-const VIEW_SEARCH_ITEM_LIST_IDS  = ['inventory-grid', 'inventory-list', 'stash-list'];
+const VIEW_SEARCH_ITEM_LIST_IDS = ['inventory-grid', 'inventory-list', 'stash-list'];
 const VIEW_SEARCH_SPELL_LIST_IDS = ['spell-list'];
 
 // Session-only, like Browse's own search box. Kept while the bar is folded, so
@@ -52,19 +52,26 @@ function applyViewSearch() {
   viewSearchDockEl.classList.toggle('filtering', terms.length > 0);
 
   VIEW_SEARCH_ITEM_LIST_IDS.forEach(id => {
-    document.getElementById(id)?.querySelectorAll(':scope > [data-instance-id]').forEach(el => {
-      const isMiss = terms.length > 0 && !_doesTextMatchTerms(_getItemSearchText(el.dataset.instanceId), terms);
-      el.classList.toggle('search-miss', isMiss);
-    });
+    document
+      .getElementById(id)
+      ?.querySelectorAll(':scope > [data-instance-id]')
+      .forEach(el => {
+        const isMiss = terms.length > 0 && !_doesTextMatchTerms(_getItemSearchText(el.dataset.instanceId), terms);
+        el.classList.toggle('search-miss', isMiss);
+      });
   });
 
   // Built only when needed: most redraws happen with no search on.
   const spellById = terms.length ? new Map(getAllSpells().map(s => [s.id, s])) : null;
   VIEW_SEARCH_SPELL_LIST_IDS.forEach(id => {
-    document.getElementById(id)?.querySelectorAll(':scope > [data-spell-id]').forEach(el => {
-      const isMiss = !!spellById && !_doesTextMatchTerms(_getSpellSearchText(spellById.get(el.dataset.spellId)), terms);
-      el.classList.toggle('search-miss', isMiss);
-    });
+    document
+      .getElementById(id)
+      ?.querySelectorAll(':scope > [data-spell-id]')
+      .forEach(el => {
+        const isMiss =
+          !!spellById && !_doesTextMatchTerms(_getSpellSearchText(spellById.get(el.dataset.spellId)), terms);
+        el.classList.toggle('search-miss', isMiss);
+      });
   });
 }
 

@@ -28,7 +28,10 @@ let remoteRetryTimer = null;
 function onAuthUserChanged(user) {
   _stopCloudSync();
   cloudUser = user || null;
-  if (!cloudUser || !firebaseDb) { _setCloudStatus('off'); return; }
+  if (!cloudUser || !firebaseDb) {
+    _setCloudStatus('off');
+    return;
+  }
 
   cloudSaveRef = firebaseDb.ref(`users/${cloudUser.uid}/save`);
   _reconcileWithCloud();
@@ -41,7 +44,10 @@ function _stopCloudSync() {
   cloudWriteTimer = null;
   remoteRetryTimer = null;
   pendingRemoteSave = null;
-  if (cloudSaveRef) { cloudSaveRef.off(); cloudSaveRef = null; }
+  if (cloudSaveRef) {
+    cloudSaveRef.off();
+    cloudSaveRef = null;
+  }
 }
 
 // Stops sync, then deletes the account's cloud save; account deletion calls it.
@@ -72,7 +78,11 @@ async function _reconcileWithCloud() {
   const localJson = JSON.stringify(buildSavePayload());
 
   // Nothing up there yet — this browser's inventory becomes the account's.
-  if (!remote || !remote.json) { _pushCloudSave(); _listenForRemoteSaves(); return; }
+  if (!remote || !remote.json) {
+    _pushCloudSave();
+    _listenForRemoteSaves();
+    return;
+  }
 
   // Same thing on both sides, or nothing of our own worth keeping.
   if (remote.json === localJson || !hasLocalSave()) {
@@ -86,12 +96,19 @@ async function _reconcileWithCloud() {
 
 function _listenForRemoteSaves() {
   if (!cloudSaveRef) return;
-  cloudSaveRef.on('value', snap => {
-    const remote = snap.val();
-    if (!remote || !remote.json) return;
-    if (remote.updatedBy === CLOUD_CLIENT_ID) { _setCloudStatus('synced'); return; } // our own echo
-    _applyCloudSave(remote);
-  }, err => _setCloudStatus('error', _getCloudErrorDetail(err)));
+  cloudSaveRef.on(
+    'value',
+    snap => {
+      const remote = snap.val();
+      if (!remote || !remote.json) return;
+      if (remote.updatedBy === CLOUD_CLIENT_ID) {
+        _setCloudStatus('synced');
+        return;
+      } // our own echo
+      _applyCloudSave(remote);
+    },
+    err => _setCloudStatus('error', _getCloudErrorDetail(err)),
+  );
 }
 
 // ─── WRITING ─────────────────────────────────────────────────────────────────
@@ -111,14 +128,16 @@ function _pushCloudSave() {
   if (!_isCloudSyncActive()) return;
   if (state.party.viewingPlayerId !== null) return;
 
-  cloudSaveRef.set({
-    json: JSON.stringify(buildSavePayload()),
-    updatedAt: Date.now(),
-    updatedBy: CLOUD_CLIENT_ID,
-  }).then(
-    () => _setCloudStatus('synced'),
-    err => _setCloudStatus('error', _getCloudErrorDetail(err)),
-  );
+  cloudSaveRef
+    .set({
+      json: JSON.stringify(buildSavePayload()),
+      updatedAt: Date.now(),
+      updatedBy: CLOUD_CLIENT_ID,
+    })
+    .then(
+      () => _setCloudStatus('synced'),
+      err => _setCloudStatus('error', _getCloudErrorDetail(err)),
+    );
 }
 
 // ─── READING ─────────────────────────────────────────────────────────────────
@@ -149,7 +168,7 @@ function _applyCloudSave(remote, { force = false } = {}) {
   autoSave(); // not scheduleSaveAndSync(), which would push it straight back
   renderLiveCharacter(); // the whole working copy was just replaced
   renderHomeScreen();
-  retryMissingRoute();          // the character a character# URL asked for may be here now
+  retryMissingRoute(); // the character a character# URL asked for may be here now
   syncRoute({ replace: true }); // the save may name another active character — not a navigation
   _setCloudStatus('synced');
 }
@@ -163,16 +182,23 @@ function _describeSave(payload, savedAt) {
 
 function _openCloudConflictModal(remote, localJson) {
   let remotePayload = null;
-  try { remotePayload = JSON.parse(remote.json); } catch { /* shown as unreadable */ }
+  try {
+    remotePayload = JSON.parse(remote.json);
+  } catch {
+    /* shown as unreadable */
+  }
 
-  document.getElementById('cloud-local-summary').textContent =
-    _describeSave(JSON.parse(localJson), null).replace('last saved unknown date', 'in this browser now');
-  document.getElementById('cloud-remote-summary').textContent =
-    remotePayload ? _describeSave(remotePayload, remote.updatedAt) : 'Unreadable save';
+  document.getElementById('cloud-local-summary').textContent = _describeSave(JSON.parse(localJson), null).replace(
+    'last saved unknown date',
+    'in this browser now',
+  );
+  document.getElementById('cloud-remote-summary').textContent = remotePayload
+    ? _describeSave(remotePayload, remote.updatedAt)
+    : 'Unreadable save';
 
   const keepLocal = () => {
     hideModal('cloud-conflict-modal');
-    _pushCloudSave();          // this browser wins; the account is overwritten
+    _pushCloudSave(); // this browser wins; the account is overwritten
     _listenForRemoteSaves();
   };
   const keepRemote = () => {
@@ -183,7 +209,7 @@ function _openCloudConflictModal(remote, localJson) {
 
   // Fresh listeners each time — the modal can be opened again on the next
   // sign-in, and a stale handler would resolve against the wrong save.
-  const localBtn  = _replaceWithClone(document.getElementById('cloud-keep-local'));
+  const localBtn = _replaceWithClone(document.getElementById('cloud-keep-local'));
   const remoteBtn = _replaceWithClone(document.getElementById('cloud-keep-remote'));
   localBtn.addEventListener('click', keepLocal);
   remoteBtn.addEventListener('click', keepRemote);
@@ -217,12 +243,13 @@ function updateCloudStatusUI() {
   const el = document.getElementById('account-sync-status');
   if (!el) return;
 
-  const text = {
-    off:     '',
-    syncing: 'Syncing…',
-    synced:  'Inventory synced to this account',
-    error:   'Sync failed',
-  }[cloudStatus] ?? '';
+  const text =
+    {
+      off: '',
+      syncing: 'Syncing…',
+      synced: 'Inventory synced to this account',
+      error: 'Sync failed',
+    }[cloudStatus] ?? '';
 
   el.textContent = cloudStatusDetail ? `${text} — ${cloudStatusDetail}` : text;
   el.classList.toggle('sync-error', cloudStatus === 'error');

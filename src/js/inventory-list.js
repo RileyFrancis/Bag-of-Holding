@@ -25,7 +25,9 @@ function _loadInventoryLayout() {
 function _saveInventoryLayout() {
   try {
     localStorage.setItem(INVENTORY_LAYOUT_KEY, isInventoryListLayout ? 'list' : 'grid');
-  } catch (e) { /* non-fatal */ }
+  } catch (e) {
+    /* non-fatal */
+  }
 }
 
 // Whether the inventory is showing as a list rather than the spatial grid.
@@ -62,7 +64,9 @@ function _getInstanceValue(inst, template) {
   const unit = parseCostObj(template.cost);
   const count = isStackable(template) ? inst.stackCount : 1;
   const total = {};
-  COIN_DENOMS.forEach(d => { total[d] = Math.round(unit[d] * count * 100) / 100; });
+  COIN_DENOMS.forEach(d => {
+    total[d] = Math.round(unit[d] * count * 100) / 100;
+  });
   return total;
 }
 
@@ -125,10 +129,14 @@ function renderInventoryList() {
 
   const activeContainerId = state.activeContainer;
   const placed = Object.values(state.instances)
-    .filter(inst => (inst.containerId ?? null) === activeContainerId
-      && inst.row !== null && inst.row !== undefined && state.db[inst.templateId])
-    .sort((a, b) => state.db[a.templateId].name.localeCompare(state.db[b.templateId].name)
-      || a.id.localeCompare(b.id));
+    .filter(
+      inst =>
+        (inst.containerId ?? null) === activeContainerId &&
+        inst.row !== null &&
+        inst.row !== undefined &&
+        state.db[inst.templateId],
+    )
+    .sort((a, b) => state.db[a.templateId].name.localeCompare(state.db[b.templateId].name) || a.id.localeCompare(b.id));
 
   if (!placed.length) {
     const empty = document.createElement('div');
@@ -163,8 +171,15 @@ function _addTemplateCopies(template, count) {
   if (!spot) {
     // No room: it goes to the stash, as a shrunken grid would send it.
     const id = createInstanceId();
-    state.instances[id] = { id, templateId: template.id, rotation: 0, row: null, col: null,
-      stackCount: count, containerId: state.activeContainer ?? null };
+    state.instances[id] = {
+      id,
+      templateId: template.id,
+      rotation: 0,
+      row: null,
+      col: null,
+      stackCount: count,
+      containerId: state.activeContainer ?? null,
+    };
     renderStash();
     updateWeightDisplay();
     scheduleSaveAndSync();

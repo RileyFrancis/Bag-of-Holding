@@ -79,7 +79,9 @@
   color: var(--text-dim);
   transition: color 0.15s;
 }
-.init-toggle:hover { color: var(--accent); }
+.init-toggle:hover {
+  color: var(--accent);
+}
 
 #init-actions {
   display: flex;
@@ -96,10 +98,18 @@
   color: var(--text-dim);
   border: 1px solid var(--border2);
   background: var(--panel);
-  transition: color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
 }
-.init-btn:hover { color: var(--accent); border-color: var(--accent); }
-.init-btn.danger:hover { color: var(--danger); border-color: currentColor; }
+.init-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.init-btn.danger:hover {
+  color: var(--danger);
+  border-color: currentColor;
+}
 
 #init-list {
   list-style: none;
@@ -123,7 +133,9 @@
   border-left: 3px solid var(--hc, var(--border2));
   cursor: default;
 }
-.init-row:last-child { border-bottom: none; }
+.init-row:last-child {
+  border-bottom: none;
+}
 
 .init-icon {
   flex: 0 0 auto;
@@ -165,7 +177,10 @@
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 .init-row.active .init-name,
-.init-row.active .init-score { color: var(--text); font-weight: 700; }
+.init-row.active .init-score {
+  color: var(--text);
+  font-weight: 700;
+}
 
 .init-row.active::after {
   content: '';
@@ -177,8 +192,12 @@
 
 /* Hovering either half lights both. White where the turn is gold, because they
    are different answers and land on the same row often. */
-.init-row.hover { background: color-mix(in srgb, var(--text) 12%, transparent); }
-.init-row.active.hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.init-row.hover {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.init-row.active.hover {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
 
 .init-remove {
   flex: 0 0 auto;
@@ -190,8 +209,12 @@
 }
 /* Kept out of the way until the row is under the cursor: it is a rare gesture
    next to a number that is read constantly. */
-.init-row:hover .init-remove { color: var(--text-dim); }
-.init-remove:hover { color: var(--danger); }
+.init-row:hover .init-remove {
+  color: var(--text-dim);
+}
+.init-remove:hover {
+  color: var(--danger);
+}
 
 .init-empty {
   padding: 8px 9px;
@@ -218,11 +241,17 @@
 
 /* Collapsed: only whose turn it is. The head stays, because the round number
    and the way back open are the rest of what a glance wants. */
-#map-initiative.collapsed .init-row:not(.active) { display: none; }
-#map-initiative.collapsed .init-row.active { border-bottom: none; }
+#map-initiative.collapsed .init-row:not(.active) {
+  display: none;
+}
+#map-initiative.collapsed .init-row.active {
+  border-bottom: none;
+}
 /* With no fight running there is nothing to collapse and nothing to step
    through — the GM keeps the panel only as the door to the first roll. */
-#map-initiative.empty { width: 190px; }
+#map-initiative.empty {
+  width: 190px;
+}
 
 /* =============================================================================
    THE TURN BORDER
@@ -242,7 +271,9 @@
   box-shadow: inset 0 0 20px 0 color-mix(in srgb, var(--accent-soft) 70%, transparent);
   transition: opacity 0.25s;
 }
-body.my-turn #turn-border { opacity: 1; }
+body.my-turn #turn-border {
+  opacity: 1;
+}
 
 /* =============================================================================
    THE GROUP ROLL DIALOG
@@ -264,10 +295,18 @@ body.my-turn #turn-border { opacity: 1; }
   cursor: pointer;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
 }
-.init-pick:last-child { border-bottom: none; }
-.init-pick:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.init-pick:last-child {
+  border-bottom: none;
+}
+.init-pick:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
 
-.init-pick input[type=checkbox] { width: 13px; height: 13px; flex: 0 0 auto; }
+.init-pick input[type='checkbox'] {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
 
 .init-pick-dot {
   flex: 0 0 auto;
@@ -277,7 +316,11 @@ body.my-turn #turn-border { opacity: 1; }
   background: var(--hc, var(--border2));
 }
 
-.init-pick-icon { flex: 0 0 auto; font-size: 13px; line-height: 1; }
+.init-pick-icon {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1;
+}
 
 .init-pick-name {
   flex: 1 1 auto;

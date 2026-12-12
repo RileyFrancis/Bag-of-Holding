@@ -30,7 +30,10 @@ const parse = T('parseTagString');
 let failures = 0;
 let passes = 0;
 function check(isOk, label, detail = '') {
-  if (isOk) { passes++; return; }
+  if (isOk) {
+    passes++;
+    return;
+  }
   failures++;
   console.log(`FAIL ${label}${detail ? `\n     ${detail}` : ''}`);
 }
@@ -42,11 +45,19 @@ const strip = effects => effects.map(({ label, cardKey, ...rest }) => rest);
 // ─── PLAIN EFFECTS ───
 
 {
-  const r = collect([source('You gain /stat{op: add, stat: str, value: 1} and /prof{what: @skill:arcana, level: expertise}.')], {});
-  check(json(strip(r.effects)) === json([
-    { key: 'species:hb_t:1', kind: 'stat', stat: 'str', op: 'add', value: 1, max: null },
-    { key: 'species:hb_t:3', kind: 'prof', refKind: 'skill', id: 'arcana', level: 2 },
-  ]), 'stat and prof effects, keyed by child index', json(strip(r.effects)));
+  const r = collect(
+    [source('You gain /stat{op: add, stat: str, value: 1} and /prof{what: @skill:arcana, level: expertise}.')],
+    {},
+  );
+  check(
+    json(strip(r.effects)) ===
+      json([
+        { key: 'species:hb_t:1', kind: 'stat', stat: 'str', op: 'add', value: 1, max: null },
+        { key: 'species:hb_t:3', kind: 'prof', refKind: 'skill', id: 'arcana', level: 2 },
+      ]),
+    'stat and prof effects, keyed by child index',
+    json(strip(r.effects)),
+  );
   check(r.effects[0].label === 'Test Trait', 'an effect carries its source label');
 }
 
@@ -78,27 +89,37 @@ const KEY = 'species:hb_t:0';
 {
   const r = collect([source(CHOICE)], { [KEY]: { picks: [0], fp: fpOf(CHOICE) } });
   check(r.choices[KEY].status === 'made', 'a full pick is made');
-  check(json(strip(r.effects)) === json([{ key: `${KEY}.0`, kind: 'stat', stat: 'str', op: 'add', value: 1, max: null }]),
-    'the picked option takes effect under the option key', json(strip(r.effects)));
+  check(
+    json(strip(r.effects)) === json([{ key: `${KEY}.0`, kind: 'stat', stat: 'str', op: 'add', value: 1, max: null }]),
+    'the picked option takes effect under the option key',
+    json(strip(r.effects)),
+  );
 }
 
 {
   const r = collect([source(CHOICE)], { [KEY]: { picks: [1], fp: fpOf(CHOICE) } });
-  check(r.effects[0]?.kind === 'grant' && r.effects[0].refKind === 'spell' && r.effects[0].id === 'mending',
-    'a bare grantable ref in a choice means grant it');
+  check(
+    r.effects[0]?.kind === 'grant' && r.effects[0].refKind === 'spell' && r.effects[0].id === 'mending',
+    'a bare grantable ref in a choice means grant it',
+  );
 }
 
 {
   const text = '/choice{count: 2, options: [@skill:arcana, @skill:history, @skill:nature]}';
   const r = collect([source(text)], { [KEY]: { picks: [2], fp: fpOf(text) } });
   check(r.choices[KEY].status === 'partial', 'fewer picks than the count is partial');
-  check(r.effects[0]?.kind === 'prof' && r.effects[0].id === 'nature' && r.effects[0].level === 1,
-    'a bare proficiency ref in a choice means proficient');
+  check(
+    r.effects[0]?.kind === 'prof' && r.effects[0].id === 'nature' && r.effects[0].level === 1,
+    'a bare proficiency ref in a choice means proficient',
+  );
 }
 
 {
   const r = collect([source(CHOICE)], { [KEY]: { picks: [0], fp: 'elsewhere' } });
-  check(r.choices[KEY].status === 'stale' && r.effects.length === 0, 'a pick under another fingerprint is stale and does nothing');
+  check(
+    r.choices[KEY].status === 'stale' && r.effects.length === 0,
+    'a pick under another fingerprint is stale and does nothing',
+  );
 }
 
 {
@@ -115,7 +136,8 @@ const KEY = 'species:hb_t:0';
 // ─── NESTING ───
 
 {
-  const text = '/choice{count: 1, options: [/choice{count: 1, options: [@spell:light, @spell:mending]}, /stat{op: add, stat: dex, value: 1}]}';
+  const text =
+    '/choice{count: 1, options: [/choice{count: 1, options: [@spell:light, @spell:mending]}, /stat{op: add, stat: dex, value: 1}]}';
   const nestedText = '/choice{count: 1, options: [@spell:light, @spell:mending]}';
   const saved = { [KEY]: { picks: [0], fp: fpOf(text) } };
   let r = collect([source(text)], saved);
@@ -124,7 +146,11 @@ const KEY = 'species:hb_t:0';
 
   saved[`${KEY}.0`] = { picks: [1], fp: fpOf(nestedText) };
   r = collect([source(text)], saved);
-  check(r.effects[0]?.key === `${KEY}.0.1` && r.effects[0].id === 'mending', 'a nested pick takes effect under its path', json(strip(r.effects)));
+  check(
+    r.effects[0]?.key === `${KEY}.0.1` && r.effects[0].id === 'mending',
+    'a nested pick takes effect under its path',
+    json(strip(r.effects)),
+  );
 
   r = collect([source(text)], { [KEY]: { picks: [1], fp: fpOf(text) }, [`${KEY}.0`]: saved[`${KEY}.0`] });
   check(!r.choices[`${KEY}.0`], 'a nested choice under an unpicked option is not reached');
@@ -134,13 +160,17 @@ const KEY = 'species:hb_t:0';
 
 {
   const feats = { tough: '/stat{op: add, stat: hp-max, value: 2}', loop: '/grant{what: @feat:loop}' };
-  const getGranted = effect => effect.refKind === 'feat' && feats[effect.id]
-    ? { cardKey: `feat:${effect.key}`, label: effect.id, description: feats[effect.id], row: { isFeat: true } }
-    : null;
+  const getGranted = effect =>
+    effect.refKind === 'feat' && feats[effect.id]
+      ? { cardKey: `feat:${effect.key}`, label: effect.id, description: feats[effect.id], row: { isFeat: true } }
+      : null;
 
   let r = collect([source('/grant{what: @feat:tough}')], {}, getGranted);
-  check(r.grantedSources.length === 1 && r.effects.some(e => e.key === 'feat:species:hb_t:0:0' && e.stat === 'hp-max'),
-    'a granted feat is walked as its own source under feat:<grant key>', json(strip(r.effects)));
+  check(
+    r.grantedSources.length === 1 && r.effects.some(e => e.key === 'feat:species:hb_t:0:0' && e.stat === 'hp-max'),
+    'a granted feat is walked as its own source under feat:<grant key>',
+    json(strip(r.effects)),
+  );
 
   r = collect([source('/grant{what: @feat:loop}')], {}, getGranted);
   check(r.grantedSources.length === 1, 'a feat granting itself stops at once', String(r.grantedSources.length));
@@ -157,7 +187,10 @@ const KEY = 'species:hb_t:0';
   check(applyStat(15, [e('set', 19)]).total === 19, 'set raises');
   check(applyStat(20, [e('set', 19)]).total === 20, 'set never lowers');
   check(applyStat(29, [e('add', 5)], { min: 0, max: 30 }).total === 30, 'clamped to the range');
-  check(json(applyStat(15, [e('add', 1), e('set', 19)]).lines) === json(['+1 X', 'Becomes 19 · X']), 'one line per effect');
+  check(
+    json(applyStat(15, [e('add', 1), e('set', 19)]).lines) === json(['+1 X', 'Becomes 19 · X']),
+    'one line per effect',
+  );
 }
 
 // ─── KEY PREFIXES ───
@@ -168,8 +201,8 @@ const KEY = 'species:hb_t:0';
   check(!isUnder('class:x:0.10', 'class:x:0.1'), 'option 10 is not under option 1');
   check(!isUnder('class:x:1', 'class:x:0'), 'a sibling tag is not under another');
   check(isUnder('feat:class:x:0.1', 'class:x:0.1'), 'a feat a pick granted is under it');
-  check(isUnder('feat:class:x:0.1:3.0', 'class:x:0.1'), 'that feat\'s own tag picks are under it too');
-  check(isUnder('feat:class:asi:0', 'feat:class:asi'), 'a feat card\'s tag picks are under its card key');
+  check(isUnder('feat:class:x:0.1:3.0', 'class:x:0.1'), "that feat's own tag picks are under it too");
+  check(isUnder('feat:class:asi:0', 'feat:class:asi'), "a feat card's tag picks are under its card key");
   check(!isUnder('class:asi', 'feat:class:asi'), 'the granting card is not under the feat card');
 }
 

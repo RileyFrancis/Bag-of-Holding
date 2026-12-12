@@ -52,8 +52,8 @@ function renderEquipPanel() {
 
 function _buildEquipSlotCard(slot) {
   const instId = state.equipped[slot.id] ?? null;
-  const inst   = instId ? state.instances[instId] : null;
-  const t      = inst ? state.db[inst.templateId] : null;
+  const inst = instId ? state.instances[instId] : null;
+  const t = inst ? state.db[inst.templateId] : null;
 
   const card = document.createElement('div');
   card.className = 'eq-card' + (t ? ' filled' : '');
@@ -75,7 +75,10 @@ function _buildEquipSlotCard(slot) {
     unequipBtn.className = 'eq-card-unequip';
     unequipBtn.textContent = '×';
     unequipBtn.title = 'Unequip';
-    unequipBtn.addEventListener('click', e => { e.stopPropagation(); _unequipSlot(slot.id); });
+    unequipBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      _unequipSlot(slot.id);
+    });
     card.appendChild(unequipBtn);
   }
 
@@ -150,7 +153,7 @@ function _buildCoinPurse() {
   const counts = getCoinCounts();
   const coinTemplates = getCoinTemplates();
   const coinDefs = ['pp', 'gp', 'ep', 'sp', 'cp'].map(denom => ({
-    templateId: coinTemplates[denom],   // null if the CSV has no coin of this denomination
+    templateId: coinTemplates[denom], // null if the CSV has no coin of this denomination
     label: denom.toUpperCase(),
     count: counts[denom],
     color: getCoinColor(denom),
@@ -176,13 +179,19 @@ function _buildCoinPurse() {
       addBtn.className = 'coin-action-btn';
       addBtn.textContent = '+';
       addBtn.title = `Add ${label}`;
-      addBtn.addEventListener('click', e => { e.stopPropagation(); openAddCoinsModal(templateId); });
+      addBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        openAddCoinsModal(templateId);
+      });
       const remBtn = document.createElement('button');
       remBtn.className = 'coin-action-btn';
       remBtn.textContent = '−';
       remBtn.title = `Remove ${label}`;
       remBtn.disabled = count === 0;
-      remBtn.addEventListener('click', e => { e.stopPropagation(); openRemoveCoinsModal(templateId); });
+      remBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        openRemoveCoinsModal(templateId);
+      });
       actions.appendChild(remBtn);
       actions.appendChild(addBtn);
       item.appendChild(actions);
@@ -229,8 +238,8 @@ function _openEquipSettings() {
 
     draft.forEach((item, idx) => {
       const row = document.createElement('div');
-      row.className = 'es-row' + (item.type === 'header' ? ' es-header-row' : '')
-        + (idx === dragIndex ? ' es-dragging' : '');
+      row.className =
+        'es-row' + (item.type === 'header' ? ' es-header-row' : '') + (idx === dragIndex ? ' es-dragging' : '');
 
       const grip = document.createElement('span');
       grip.className = 'es-grip';
@@ -242,21 +251,53 @@ function _openEquipSettings() {
       labelInput.type = 'text';
       labelInput.className = 'es-label-input';
       labelInput.value = item.label;
-      labelInput.addEventListener('input', e => { draft[idx].label = e.target.value; });
+      labelInput.addEventListener('input', e => {
+        draft[idx].label = e.target.value;
+      });
 
       const delBtn = document.createElement('button');
       delBtn.className = 'btn-icon danger';
       delBtn.title = 'Remove';
       delBtn.textContent = '×';
-      delBtn.addEventListener('click', () => { draft.splice(idx, 1); renderDraft(); });
+      delBtn.addEventListener('click', () => {
+        draft.splice(idx, 1);
+        renderDraft();
+      });
 
       row.appendChild(grip);
       row.appendChild(labelInput);
 
       if (item.type === 'slot') {
-        row.appendChild(_buildSettingsToggle('Show in panel', 'icon:show', () => item.visible !== false, v => { draft[idx].visible = v; }));
-        row.appendChild(_buildSettingsToggle('Side-by-side', '⇔', () => !!item.inRow, v => { draft[idx].inRow = v; }));
-        row.appendChild(_buildSettingsToggle('Attunement only', '✦', () => !!item.attuneOnly, v => { draft[idx].attuneOnly = v; }));
+        row.appendChild(
+          _buildSettingsToggle(
+            'Show in panel',
+            'icon:show',
+            () => item.visible !== false,
+            v => {
+              draft[idx].visible = v;
+            },
+          ),
+        );
+        row.appendChild(
+          _buildSettingsToggle(
+            'Side-by-side',
+            '⇔',
+            () => !!item.inRow,
+            v => {
+              draft[idx].inRow = v;
+            },
+          ),
+        );
+        row.appendChild(
+          _buildSettingsToggle(
+            'Attunement only',
+            '✦',
+            () => !!item.attuneOnly,
+            v => {
+              draft[idx].attuneOnly = v;
+            },
+          ),
+        );
       }
 
       row.appendChild(delBtn);
@@ -284,7 +325,7 @@ function _openEquipSettings() {
 
       // Dragging against either end of a scrolled list pulls it along.
       const box = list.getBoundingClientRect();
-      if (me.clientY < box.top + 24)         list.scrollTop -= 8;
+      if (me.clientY < box.top + 24) list.scrollTop -= 8;
       else if (me.clientY > box.bottom - 24) list.scrollTop += 8;
 
       if (target === dragIndex) return;
@@ -315,13 +356,23 @@ function _openEquipSettings() {
     list.scrollTop = list.scrollHeight;
   }
 
-  document.getElementById('es-add-header-btn').onclick = () =>
-    addRow({ type: 'header', label: 'New Section' });
+  document.getElementById('es-add-header-btn').onclick = () => addRow({ type: 'header', label: 'New Section' });
 
   document.getElementById('es-add-slot-btn').onclick = () =>
-    addRow({ type: 'slot', id: 'slot_' + Math.random().toString(36).slice(2, 6), label: 'New Slot', panelLabel: '', attuneOnly: false, inRow: false, visible: true });
+    addRow({
+      type: 'slot',
+      id: 'slot_' + Math.random().toString(36).slice(2, 6),
+      label: 'New Slot',
+      panelLabel: '',
+      attuneOnly: false,
+      inRow: false,
+      visible: true,
+    });
 
-  document.getElementById('es-reset-btn').onclick = () => { draft = getDefaultEquipLayout(); renderDraft(); };
+  document.getElementById('es-reset-btn').onclick = () => {
+    draft = getDefaultEquipLayout();
+    renderDraft();
+  };
 
   document.getElementById('equip-settings-apply-btn').onclick = () => {
     state.equipLayout = draft;
@@ -356,33 +407,38 @@ function loadSlotConfig() {
         state.equipLayout = layout;
       }
     }
-  } catch {}
+  } catch {
+    // A corrupt saved layout falls through to the default below.
+  }
   if (!state.equipLayout.length) state.equipLayout = getDefaultEquipLayout();
 }
 
 // Opens the slot chooser for an item (the context menu's "Equip…").
 function openEquipModal(instanceId) {
   const inst = state.instances[instanceId];
-  const t    = inst ? state.db[inst.templateId] : null;
+  const t = inst ? state.db[inst.templateId] : null;
 
   document.getElementById('equip-modal').querySelector('h2').textContent = 'Equip to Slot';
 
   const picker = document.getElementById('equip-slot-picker');
   picker.innerHTML = '';
 
-  const eligibleSlots = state.equipLayout.filter(item =>
-    item.type === 'slot' && item.visible !== false && !(item.attuneOnly && !t?.attunement)
+  const eligibleSlots = state.equipLayout.filter(
+    item => item.type === 'slot' && item.visible !== false && !(item.attuneOnly && !t?.attunement),
   );
 
   eligibleSlots.forEach(slot => {
-    const occupantId   = state.equipped[slot.id];
+    const occupantId = state.equipped[slot.id];
     const occupantInst = occupantId ? state.instances[occupantId] : null;
     const occupantName = occupantInst ? state.db[occupantInst.templateId]?.name : null;
 
     const btn = document.createElement('button');
     btn.className = 'btn-sm equip-slot-pick-btn';
     btn.textContent = slot.label + (occupantName ? ` (${occupantName})` : '');
-    btn.addEventListener('click', () => { equipItem(instanceId, slot.id); hideModal('equip-modal'); });
+    btn.addEventListener('click', () => {
+      equipItem(instanceId, slot.id);
+      hideModal('equip-modal');
+    });
     picker.appendChild(btn);
   });
 
@@ -405,7 +461,10 @@ function _openSlotPicker(slotId) {
     const unequipBtn = document.createElement('button');
     unequipBtn.className = 'btn-sm equip-slot-pick-btn danger';
     unequipBtn.textContent = 'Unequip';
-    unequipBtn.addEventListener('click', () => { _unequipSlot(slotId); hideModal('equip-modal'); });
+    unequipBtn.addEventListener('click', () => {
+      _unequipSlot(slotId);
+      hideModal('equip-modal');
+    });
     picker.appendChild(unequipBtn);
   }
 
@@ -425,14 +484,16 @@ function _openSlotPicker(slotId) {
     picker.appendChild(msg);
   } else {
     candidates.forEach(inst => {
-      const tmpl         = state.db[inst.templateId];
-      const alreadyHere  = state.equipped[slotId] === inst.id;
+      const tmpl = state.db[inst.templateId];
+      const alreadyHere = state.equipped[slotId] === inst.id;
       const btn = document.createElement('button');
       btn.className = 'btn-sm equip-slot-pick-btn' + (alreadyHere ? ' active' : '');
-      btn.textContent = tmpl.name
-        + (inst.stackCount > 1 ? ` ×${inst.stackCount}` : '')
-        + (alreadyHere ? ' (equipped)' : '');
-      btn.addEventListener('click', () => { equipItem(inst.id, slotId); hideModal('equip-modal'); });
+      btn.textContent =
+        tmpl.name + (inst.stackCount > 1 ? ` ×${inst.stackCount}` : '') + (alreadyHere ? ' (equipped)' : '');
+      btn.addEventListener('click', () => {
+        equipItem(inst.id, slotId);
+        hideModal('equip-modal');
+      });
       picker.appendChild(btn);
     });
   }

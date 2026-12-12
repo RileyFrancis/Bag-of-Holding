@@ -28,20 +28,75 @@ const charModalBoxEl = document.querySelector('#character-modal .modal-box');
 const charPickerEl = document.getElementById('char-picker');
 const charPickerListEl = document.getElementById('char-picker-list');
 
-const CHAR_PICKER_WIDTH = 200;  // px, matches .char-picker in character-setup.css
-const CHAR_PICKER_GAP = 14;     // px between the picker and the dialog
-const CHAR_PICKER_MARGIN = 8;   // px kept clear of the viewport edge
-const CHAR_PICKER_FADE = 32;    // px of fade at an edge options have scrolled past
+const CHAR_PICKER_WIDTH = 200; // px, matches .char-picker in character-setup.css
+const CHAR_PICKER_GAP = 14; // px between the picker and the dialog
+const CHAR_PICKER_MARGIN = 8; // px kept clear of the viewport edge
+const CHAR_PICKER_FADE = 32; // px of fade at an edge options have scrolled past
 
 // The icon picker's offer. A colour is saved as hex data on the character, so
 // these are presets for a user choice, not palette tokens; '' is the accent.
-const CHAR_ICON_COLORS = ['', '#9e2a2b', '#c2571a', '#b8860b', '#4f7d2a', '#1f7a6d',
-                          '#2b5d9e', '#5b3f9e', '#9e3f7a', '#6b4f36', '#3a3f47'];
+const CHAR_ICON_COLORS = [
+  '',
+  '#9e2a2b',
+  '#c2571a',
+  '#b8860b',
+  '#4f7d2a',
+  '#1f7a6d',
+  '#2b5d9e',
+  '#5b3f9e',
+  '#9e3f7a',
+  '#6b4f36',
+  '#3a3f47',
+];
 const CHAR_ICON_EMOJIS = [
-  '⚔️', '🗡️', '🏹', '🛡️', '🪓', '🔨', '🪄', '🔮', '📜', '📖', '🧪', '🎻',
-  '🧙', '🧝', '🧛', '🧚', '🥷', '🤺', '👑', '💀', '👹', '👻', '🐉', '🦄',
-  '🐺', '🦉', '🦅', '🐻', '🐍', '🦇', '🕷️', '🐈‍⬛', '🔥', '❄️', '⚡', '🌙',
-  '☀️', '⭐', '🌿', '🍄', '🌹', '🌊', '🗝️', '💎', '💰', '🎲', '🍺', '⚖️',
+  '⚔️',
+  '🗡️',
+  '🏹',
+  '🛡️',
+  '🪓',
+  '🔨',
+  '🪄',
+  '🔮',
+  '📜',
+  '📖',
+  '🧪',
+  '🎻',
+  '🧙',
+  '🧝',
+  '🧛',
+  '🧚',
+  '🥷',
+  '🤺',
+  '👑',
+  '💀',
+  '👹',
+  '👻',
+  '🐉',
+  '🦄',
+  '🐺',
+  '🦉',
+  '🦅',
+  '🐻',
+  '🐍',
+  '🦇',
+  '🕷️',
+  '🐈‍⬛',
+  '🔥',
+  '❄️',
+  '⚡',
+  '🌙',
+  '☀️',
+  '⭐',
+  '🌿',
+  '🍄',
+  '🌹',
+  '🌊',
+  '🗝️',
+  '💎',
+  '💰',
+  '🎲',
+  '🍺',
+  '⚖️',
 ];
 
 const charIconBtnEl = document.getElementById('char-icon-btn');
@@ -70,17 +125,16 @@ function openCharModal(targetId = null, { isNew = false } = {}) {
 
   const c = charModalIsNew
     ? createBlankCharacterMeta('')
-    : (charModalTargetId ? state.characters[charModalTargetId]?.character : null) ?? state.character;
+    : ((charModalTargetId ? state.characters[charModalTargetId]?.character : null) ?? state.character);
 
-  document.getElementById('character-modal-title').textContent =
-    charModalIsNew ? 'New Character' : 'Character Setup';
-  document.getElementById('char-name-input').value       = charModalIsNew ? '' : c.name;
-  document.getElementById('char-race-input').value       = c.race ?? '';
+  document.getElementById('character-modal-title').textContent = charModalIsNew ? 'New Character' : 'Character Setup';
+  document.getElementById('char-name-input').value = charModalIsNew ? '' : c.name;
+  document.getElementById('char-race-input').value = c.race ?? '';
   document.getElementById('char-background-input').value = c.background ?? '';
-  document.getElementById('char-alignment-input').value  = c.alignment ?? '';
-  document.getElementById('char-level-input').value      = c.level ?? 1;
-  document.getElementById('char-spells-input').checked   = isSpellSheetEnabled(c);
-  document.getElementById('save-char-btn').textContent   = charModalIsNew ? 'Create' : 'Save';
+  document.getElementById('char-alignment-input').value = c.alignment ?? '';
+  document.getElementById('char-level-input').value = c.level ?? 1;
+  document.getElementById('char-spells-input').checked = isSpellSheetEnabled(c);
+  document.getElementById('save-char-btn').textContent = charModalIsNew ? 'Create' : 'Save';
 
   // A copy, not the character's own array — nothing here may reach the model
   // before Save.
@@ -91,9 +145,18 @@ function openCharModal(targetId = null, { isNew = false } = {}) {
 
   // Hints, refreshed on open rather than once at load: custom classes and
   // species will arrive through the registries, and this is where they show up.
-  fillDatalist(document.getElementById('class-options'), getAllClasses().map(d => d.name));
-  fillDatalist(document.getElementById('species-options'), getAllSpecies().map(d => d.name));
-  fillDatalist(document.getElementById('background-options'), getUsableHomebrewOfKind('background').map(d => d.name));
+  fillDatalist(
+    document.getElementById('class-options'),
+    getAllClasses().map(d => d.name),
+  );
+  fillDatalist(
+    document.getElementById('species-options'),
+    getAllSpecies().map(d => d.name),
+  );
+  fillDatalist(
+    document.getElementById('background-options'),
+    getUsableHomebrewOfKind('background').map(d => d.name),
+  );
   fillDatalist(document.getElementById('alignment-options'), ALIGNMENTS);
 
   renderCharClassRows();
@@ -134,8 +197,12 @@ function _getSetupFilledFields(current, fields) {
   if (newClass && newClass.id !== oldClass?.id) {
     if (newClass.hitDie) out.hitDice = { ...base.hitDice, die: newClass.hitDie };
     const saveProf = { ...base.saveProf };
-    (oldClass?.savingThrows ?? []).forEach(a => { delete saveProf[a]; });
-    newClass.savingThrows.forEach(a => { saveProf[a] = true; });
+    (oldClass?.savingThrows ?? []).forEach(a => {
+      delete saveProf[a];
+    });
+    newClass.savingThrows.forEach(a => {
+      saveProf[a] = true;
+    });
     out.saveProf = saveProf;
   }
 
@@ -155,8 +222,11 @@ function _getSetupFilledFields(current, fields) {
 
 saveCharBtnEl.addEventListener('click', () => {
   if (_hasDuplicateCharClass()) return;
-  const current = charModalIsNew ? null
-    : (charModalTargetId ? state.characters[charModalTargetId]?.character : state.character);
+  const current = charModalIsNew
+    ? null
+    : charModalTargetId
+      ? state.characters[charModalTargetId]?.character
+      : state.character;
   const fields = _readCharModalFields(current);
   Object.assign(fields, _getSetupFilledFields(current, fields));
   _closeCharPicker();
@@ -167,8 +237,14 @@ saveCharBtnEl.addEventListener('click', () => {
     // Straight into the new character, unless you are the GM — they have no
     // character in play, so creating one only adds it to the roster.
     // After activateCharacter(), which moves the working copy off the placeholder.
-    if (canSelectCharacter()) { activateCharacter(id); dropUntouchedSlotsExcept(id); closeHomeScreen(); }
-    else { dropUntouchedSlotsExcept(id); renderHomeScreen(); }
+    if (canSelectCharacter()) {
+      activateCharacter(id);
+      dropUntouchedSlotsExcept(id);
+      closeHomeScreen();
+    } else {
+      dropUntouchedSlotsExcept(id);
+      renderHomeScreen();
+    }
     scheduleSaveAndSync();
   } else if (charModalTargetId) {
     // A card on the home screen — the slot, which may not be the one on screen.
@@ -308,17 +384,26 @@ function _buildCharClassRow(entry, index) {
   row.dataset.index = index;
 
   row.append(
-    _buildCharRowField('Class', _buildCharTextInput(entry.name, 'class-row-name', {
-      options: 'class-options', maxLength: 40, placeholder: 'e.g. Warlock',
-    })),
+    _buildCharRowField(
+      'Class',
+      _buildCharTextInput(entry.name, 'class-row-name', {
+        options: 'class-options',
+        maxLength: 40,
+        placeholder: 'e.g. Warlock',
+      }),
+    ),
     _buildCharRowField('Level', _buildCharLevelInput(entry.level), 'class-row-field-level'),
   );
 
   // The subclass field is the row's own — `_syncCharClassRow()` decides whether
   // to show it (a Warlock 5 has a patron, the Bard 2 beside them does not).
-  const sub = _buildCharRowField('Subclass', _buildCharTextInput(entry.subclass, 'class-row-subclass', {
-    maxLength: 40, placeholder: 'Not yet chosen',
-  }));
+  const sub = _buildCharRowField(
+    'Subclass',
+    _buildCharTextInput(entry.subclass, 'class-row-subclass', {
+      maxLength: 40,
+      placeholder: 'Not yet chosen',
+    }),
+  );
   sub.classList.add('class-row-sub');
   const dl = document.createElement('datalist');
   dl.id = `subclass-options-${index}`;
@@ -352,7 +437,10 @@ function _buildCharTextInput(value, className, { options, maxLength, placeholder
   input.type = 'text';
   input.className = className;
   input.value = value ?? '';
-  if (options) { input.dataset.options = options; input.autocomplete = 'off'; }
+  if (options) {
+    input.dataset.options = options;
+    input.autocomplete = 'off';
+  }
   if (maxLength) input.maxLength = maxLength;
   if (placeholder) input.placeholder = placeholder;
   return input;
@@ -377,8 +465,10 @@ function _syncCharClassRow(row, entry) {
   const sub = row.querySelector('.class-row-sub');
 
   sub.classList.toggle('hidden', !!keys && !keys.has('subclass'));
-  fillDatalist(row.querySelector('.class-row-sub datalist'),
-    (def?.subclasses ?? []).map(sc => sc.name));
+  fillDatalist(
+    row.querySelector('.class-row-sub datalist'),
+    (def?.subclasses ?? []).map(sc => sc.name),
+  );
 }
 
 // The total under the rows is derived (the sum). With no classes there is
@@ -386,9 +476,7 @@ function _syncCharClassRow(row, entry) {
 function _syncCharClassSummary() {
   const none = charModalClasses.length === 0;
   charLevelFieldEl.classList.toggle('hidden', !none);
-  charTotalLevelEl.textContent = none
-    ? ''
-    : `Level ${getTotalLevel(sanitizeClassLevels(charModalClasses), 1)}`;
+  charTotalLevelEl.textContent = none ? '' : `Level ${getTotalLevel(sanitizeClassLevels(charModalClasses), 1)}`;
   _syncCharClassDuplicates();
 }
 
@@ -405,16 +493,20 @@ function _getDuplicateCharClassIndexes() {
   return duplicates;
 }
 
-function _hasDuplicateCharClass() { return _getDuplicateCharClassIndexes().size > 0; }
+function _hasDuplicateCharClass() {
+  return _getDuplicateCharClassIndexes().size > 0;
+}
 
 // The subclass boxes in the open dialog whose class level has reached a subclass
 // that is still blank; empty while the dialog is closed. Read by pending-choices.js.
 function getCharModalPendingSubclassInputs() {
   if (document.getElementById('character-modal').classList.contains('hidden')) return [];
-  return [...charClassRowsEl.querySelectorAll('.class-row')].filter(row => {
-    const entry = charModalClasses[parseInt(row.dataset.index, 10)];
-    return entry && isSubclassChoicePending(entry);
-  }).map(row => row.querySelector('.class-row-subclass'));
+  return [...charClassRowsEl.querySelectorAll('.class-row')]
+    .filter(row => {
+      const entry = charModalClasses[parseInt(row.dataset.index, 10)];
+      return entry && isSubclassChoicePending(entry);
+    })
+    .map(row => row.querySelector('.class-row-subclass'));
 }
 
 // Marks repeated classes and disables Save while any remain.
@@ -456,7 +548,7 @@ charClassRowsEl.addEventListener('click', e => {
   const btn = e.target.closest('.class-row-remove');
   if (!btn) return;
   charModalClasses.splice(parseInt(btn.closest('.class-row').dataset.index, 10), 1);
-  renderCharClassRows();   // every index below the gap has moved
+  renderCharClassRows(); // every index below the gap has moved
 });
 
 document.getElementById('char-add-class-btn').addEventListener('click', () => {
@@ -516,13 +608,18 @@ function _setCharPickerVisible(isVisible) {
   charPickerInput?.setAttribute('aria-expanded', String(isVisible));
 }
 
-function _isCharPickerVisible() { return charPickerEl.classList.contains('open'); }
+function _isCharPickerVisible() {
+  return charPickerEl.classList.contains('open');
+}
 
 function _openCharPicker(input) {
   charPickerInput = input;
   input.setAttribute('role', 'combobox');
   input.setAttribute('aria-controls', charPickerListEl.id);
-  if (!_renderCharPicker(true)) { _setCharPickerVisible(false); return; }
+  if (!_renderCharPicker(true)) {
+    _setCharPickerVisible(false);
+    return;
+  }
   _positionCharPicker();
   _setCharPickerVisible(true);
 }
@@ -556,8 +653,7 @@ function _positionCharPicker() {
   const field = charPickerInput.getBoundingClientRect();
   const height = charPickerEl.offsetHeight;
   const centred = field.top + field.height / 2 - height / 2;
-  const top = Math.max(CHAR_PICKER_MARGIN,
-    Math.min(centred, window.innerHeight - CHAR_PICKER_MARGIN - height));
+  const top = Math.max(CHAR_PICKER_MARGIN, Math.min(centred, window.innerHeight - CHAR_PICKER_MARGIN - height));
   charPickerEl.style.left = `${left}px`;
   charPickerEl.style.top = `${top}px`;
 }
@@ -618,7 +714,10 @@ charModalBoxEl.addEventListener('keydown', e => {
 
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
-    if (!isVisible) { _openCharPicker(charPickerInput); return; }
+    if (!isVisible) {
+      _openCharPicker(charPickerInput);
+      return;
+    }
     _setCharPickerActive(charPickerActiveIndex + (e.key === 'ArrowDown' ? 1 : -1));
   } else if (e.key === 'Enter' && isVisible && charPickerActiveIndex >= 0) {
     e.preventDefault();

@@ -17,10 +17,12 @@
 // `description` is the string `desc` was rendered from; `cardKey` the card's key.
 // The homebrew preview passes `getChoice` and `readOnly` to picker against its
 // own sample character; by default it is the live one.
-function mountTagChoicePickers(desc, description, cardKey, {
-  getChoice = key => getTagChoiceState(state.character, key),
-  readOnly = isReadOnly(),
-} = {}) {
+function mountTagChoicePickers(
+  desc,
+  description,
+  cardKey,
+  { getChoice = key => getTagChoiceState(state.character, key), readOnly = isReadOnly() } = {},
+) {
   const chips = desc.querySelectorAll('.tag-choice[data-tag-path]');
   if (!chips.length) return;
   const doc = getParsedTagDoc(description);
@@ -102,8 +104,8 @@ function _createChoiceSpan(className) {
 // homebrew-preview.js.
 function getNextTagChoicePicks(choice, savedPicks, index) {
   // A stale pick answered a different list, so it all goes before starting over.
-  const undone = choice.status === 'stale' && Array.isArray(savedPicks)
-    ? savedPicks.filter(j => Number.isInteger(j)) : [];
+  const undone =
+    choice.status === 'stale' && Array.isArray(savedPicks) ? savedPicks.filter(j => Number.isInteger(j)) : [];
   let picks = choice.status === 'stale' ? [] : choice.picks.slice();
 
   if (picks.includes(index)) {
@@ -128,7 +130,9 @@ function _toggleTagChoicePick(key, index) {
   const next = getNextTagChoicePicks(choice, state.character.featureChoices?.[key]?.picks, index);
   if (!next) return;
   let touchesStrength = false;
-  next.undone.forEach(j => { touchesStrength = undoTagGrantsUnder(`${key}.${j}`) || touchesStrength; });
+  next.undone.forEach(j => {
+    touchesStrength = undoTagGrantsUnder(`${key}.${j}`) || touchesStrength;
+  });
   const { picks } = next;
 
   const choices = { ...(state.character.featureChoices ?? {}) };

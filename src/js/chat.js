@@ -11,8 +11,8 @@
 
 // Only the tail is subscribed, so an old campaign doesn't load its whole history.
 const CHAT_HISTORY_LIMIT = 200; // messages
-const CHAT_MAX_LEN = 2000;      // characters per message
-const CHAT_INPUT_MAX_H = 120;   // px the composer grows to before it scrolls
+const CHAT_MAX_LEN = 2000; // characters per message
+const CHAT_INPUT_MAX_H = 120; // px the composer grows to before it scrolls
 
 let partyChatRef = null;
 
@@ -24,10 +24,10 @@ let chatMessages = [];
 // stranded above the newest line when they were following along.
 let chatPinnedToBottom = true;
 
-const chatLogEl   = document.getElementById('chat-log');
-const chatBodyEl  = document.getElementById('chat-body');
+const chatLogEl = document.getElementById('chat-log');
+const chatBodyEl = document.getElementById('chat-body');
 const chatEmptyEl = document.getElementById('chat-empty');
-const chatFormEl  = document.getElementById('chat-form');
+const chatFormEl = document.getElementById('chat-form');
 const chatInputEl = document.getElementById('chat-input');
 
 // ─── THE SUBSCRIPTION ───
@@ -41,7 +41,9 @@ function subscribeToChat(code) {
     const val = snap.val() ?? {};
     // Push ids sort lexicographically into chronological order; sorted
     // explicitly rather than trusting object key order.
-    chatMessages = Object.keys(val).sort().map(id => ({ id, ...val[id] }));
+    chatMessages = Object.keys(val)
+      .sort()
+      .map(id => ({ id, ...val[id] }));
     // A line arriving also pops a bubble over the speaker's tab (dice.js).
     noteBubbleFeed(chatMessages);
     renderChat();
@@ -50,7 +52,10 @@ function subscribeToChat(code) {
 
 // Drops the chat subscription and clears the held messages.
 function unsubscribeFromChat() {
-  if (partyChatRef) { partyChatRef.off(); partyChatRef = null; }
+  if (partyChatRef) {
+    partyChatRef.off();
+    partyChatRef = null;
+  }
   chatMessages = [];
   chatPinnedToBottom = true;
   // Or the next campaign's tail would arrive as a burst of live lines, popping
@@ -74,7 +79,9 @@ function getChatAuthorName() {
 
 // Pins the log to the newest line. Saying something is an intent to follow,
 // so dice.js and spells.js call this when they post too.
-function pinChatToNewest() { chatPinnedToBottom = true; }
+function pinChatToNewest() {
+  chatPinnedToBottom = true;
+}
 
 async function _sendChatMessage(text) {
   const body = text.trim().slice(0, CHAT_MAX_LEN);
@@ -150,8 +157,12 @@ function renderChat() {
     const isCast = m.kind === 'cast' && !!m.cast;
 
     const row = document.createElement('div');
-    row.className = 'chat-msg' + (m.uid === me ? ' own' : '') +
-                    (isSameSpeaker ? ' run-on' : '') + (isRoll ? ' roll' : '') + (isCast ? ' cast' : '');
+    row.className =
+      'chat-msg' +
+      (m.uid === me ? ' own' : '') +
+      (isSameSpeaker ? ' run-on' : '') +
+      (isRoll ? ' roll' : '') +
+      (isCast ? ' cast' : '');
 
     if (!isSameSpeaker) {
       const head = document.createElement('div');
@@ -250,7 +261,9 @@ function _buildCastMessageBody(m) {
   detail.textContent = [
     String(c.character ?? '').trim(),
     getCastLevelText(level, Number(c.baseLevel) || level, !!c.pact),
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   text.append(label, detail);
   card.appendChild(text);
@@ -265,9 +278,8 @@ function _formatChatTime(at) {
   const d = new Date(ms);
   const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const today = new Date();
-  const isSameDay = d.getFullYear() === today.getFullYear() &&
-                  d.getMonth() === today.getMonth() &&
-                  d.getDate() === today.getDate();
+  const isSameDay =
+    d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
   return isSameDay ? time : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' + time;
 }
 
@@ -301,8 +313,8 @@ chatInputEl.addEventListener('input', _autoGrowChatInput);
 // Enter opens it; its ✕ or Escape closes it. There is no second log: the tab's
 // empty state, log and composer are *moved* into the modal and back, so
 // renderChat() and every listener above keep working.
-const chatTabEl       = document.getElementById('tab-chat');
-const chatModalEl     = document.getElementById('chat-modal');
+const chatTabEl = document.getElementById('tab-chat');
+const chatModalEl = document.getElementById('chat-modal');
 const chatModalBodyEl = document.getElementById('chat-modal-body');
 
 // Whether the chat modal is showing.

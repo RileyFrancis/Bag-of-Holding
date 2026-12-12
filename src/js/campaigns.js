@@ -132,9 +132,15 @@ async function _enterCampaign(code) {
     return;
   }
   if (state.party.active) {
-    if (state.party.code === code) { closeHomeScreen(); switchTab('party'); return; }
-    if (!confirm('Leave ' + getCampaignDisplayName(state.party.code) + ' and go to ' +
-                 getCampaignDisplayName(code) + '?')) return;
+    if (state.party.code === code) {
+      closeHomeScreen();
+      switchTab('party');
+      return;
+    }
+    if (
+      !confirm('Leave ' + getCampaignDisplayName(state.party.code) + ' and go to ' + getCampaignDisplayName(code) + '?')
+    )
+      return;
     leaveParty();
   }
 
@@ -180,11 +186,15 @@ async function _leaveCampaign(code) {
   const isGM = entry.role === 'gm';
 
   const warning = isGM
-    ? 'Delete ' + getCampaignDisplayName(code) + '?\n\n' +
+    ? 'Delete ' +
+      getCampaignDisplayName(code) +
+      '?\n\n' +
       'It is deleted for everyone: the roster, the shops and the code all go, and ' +
       'the players in it are dropped. Their own characters and inventories are ' +
       'untouched. This cannot be undone.'
-    : 'Leave ' + getCampaignDisplayName(code) + '?\n\n' +
+    : 'Leave ' +
+      getCampaignDisplayName(code) +
+      '?\n\n' +
       'You give up your seat at this table. Your character and everything in your ' +
       'inventory stay yours — rejoining just needs the code again.';
   if (!confirm(warning)) return;
@@ -196,8 +206,9 @@ async function _leaveCampaign(code) {
     try {
       await firebaseDb.ref(path).remove();
     } catch (e) {
-      alert('Could not reach the campaign to leave it cleanly: ' + e.message +
-            '\n\nIt has been taken off your list here.');
+      alert(
+        'Could not reach the campaign to leave it cleanly: ' + e.message + '\n\nIt has been taken off your list here.',
+      );
     }
   }
 
@@ -213,14 +224,16 @@ async function removeAccountFromCampaigns(uid) {
   const unreachable = [];
 
   if (firebaseDb && uid) {
-    await Promise.all(codes.map(async code => {
-      try {
-        await _removeAccountFromCampaign(code, uid);
-      } catch (e) {
-        console.warn('Could not remove the account from campaign ' + code + ':', e);
-        unreachable.push(code);
-      }
-    }));
+    await Promise.all(
+      codes.map(async code => {
+        try {
+          await _removeAccountFromCampaign(code, uid);
+        } catch (e) {
+          console.warn('Could not remove the account from campaign ' + code + ':', e);
+          unreachable.push(code);
+        }
+      }),
+    );
   }
 
   codes.forEach(forgetCampaign);
@@ -230,9 +243,7 @@ async function removeAccountFromCampaigns(uid) {
 // Asks the party who its GM is, never the bookmark's `role` (see _enterCampaign()).
 async function _removeAccountFromCampaign(code, uid) {
   const metaGmSnap = await firebaseDb.ref(`parties/${code}/meta/gmUid`).get();
-  const gmUid = metaGmSnap.exists()
-    ? metaGmSnap.val()
-    : (await firebaseDb.ref(`parties/${code}/gm/uid`).get()).val();
+  const gmUid = metaGmSnap.exists() ? metaGmSnap.val() : (await firebaseDb.ref(`parties/${code}/gm/uid`).get()).val();
 
   if (gmUid === uid) {
     await firebaseDb.ref(`parties/${code}`).remove();
@@ -326,12 +337,12 @@ function _createCampaignCard(c) {
 
   // Every row is drawn whether filled or not — a row that vanished would shuffle
   // the others along (same as the sheet's identity block).
-  const playing = isGM
-    ? '—'
-    : (state.characters[c.characterId]?.character.name ?? 'Not chosen yet');
-  [['Code', c.code, 'campaign-code-row'],
-   ['GM', isGM ? 'You' : (c.gmName || '—'), ''],
-   ['Playing', playing, '']].forEach(([label, value, cls]) => {
+  const playing = isGM ? '—' : (state.characters[c.characterId]?.character.name ?? 'Not chosen yet');
+  [
+    ['Code', c.code, 'campaign-code-row'],
+    ['GM', isGM ? 'You' : c.gmName || '—', ''],
+    ['Playing', playing, ''],
+  ].forEach(([label, value, cls]) => {
     const row = document.createElement('div');
     row.className = 'char-card-row' + (cls ? ' ' + cls : '');
     const keyEl = document.createElement('span');
@@ -347,8 +358,11 @@ function _createCampaignCard(c) {
   const foot = document.createElement('div');
   foot.className = 'char-card-foot';
   const memberCount = c.memberCount;
-  foot.textContent = memberCount + ' player' + (memberCount === 1 ? '' : 's') +
-                     (c.lastPlayed ? ' · ' + _describeLastPlayed(c.lastPlayed) : '');
+  foot.textContent =
+    memberCount +
+    ' player' +
+    (memberCount === 1 ? '' : 's') +
+    (c.lastPlayed ? ' · ' + _describeLastPlayed(c.lastPlayed) : '');
   card.appendChild(foot);
 
   if (isCurrent) {
@@ -374,20 +388,22 @@ function _describeLastPlayed(ms) {
 
 // ─── THE ⋯ MENU ───
 function _toggleCampaignMenu(code, btn) {
-  if (openCampaignMenuCode === code) { _closeCampaignMenu(); return; }
+  if (openCampaignMenuCode === code) {
+    _closeCampaignMenu();
+    return;
+  }
   closeCardMenu(); // the character cards' menu, so only one is ever open
   openCampaignMenuCode = code;
 
   const isGM = state.campaigns[code]?.role === 'gm';
   document.getElementById('campaign-card-rename').classList.toggle('hidden', !isGM);
   document.getElementById('campaign-card-settings').classList.toggle('hidden', !isGM);
-  document.getElementById('campaign-card-leave').textContent =
-    isGM ? 'Delete Campaign' : 'Leave Campaign';
+  document.getElementById('campaign-card-leave').textContent = isGM ? 'Delete Campaign' : 'Leave Campaign';
 
   const btnRect = btn.getBoundingClientRect();
   campaignMenuEl.classList.remove('hidden'); // measurable only once shown
   const width = campaignMenuEl.offsetWidth;
-  campaignMenuEl.style.top  = (btnRect.bottom + 4) + 'px';
+  campaignMenuEl.style.top = btnRect.bottom + 4 + 'px';
   campaignMenuEl.style.left = Math.max(4, Math.min(btnRect.right - width, window.innerWidth - width - 4)) + 'px';
 }
 
@@ -417,8 +433,9 @@ function openCampaignModal(mode = 'create') {
 function _setCampaignModalMode(mode) {
   campaignModalMode = mode === 'join' ? 'join' : 'create';
   const isJoin = campaignModalMode === 'join';
-  document.querySelectorAll('.campaign-mode-btn').forEach(b =>
-    b.classList.toggle('active', (b.dataset.mode === 'join') === isJoin));
+  document
+    .querySelectorAll('.campaign-mode-btn')
+    .forEach(b => b.classList.toggle('active', (b.dataset.mode === 'join') === isJoin));
   document.getElementById('campaign-create-fields').classList.toggle('hidden', isJoin);
   document.getElementById('campaign-join-fields').classList.toggle('hidden', !isJoin);
   document.getElementById('campaign-confirm-btn').textContent = isJoin ? 'Join Campaign' : 'Create Campaign';
@@ -450,16 +467,23 @@ async function _submitCampaignModal() {
 
 async function _submitCampaignCreate() {
   const name = document.getElementById('campaign-name-input').value.trim().slice(0, CAMPAIGN_NAME_MAX);
-  if (!name) { alert('Give the campaign a name — it is what your players will see.'); return; }
+  if (!name) {
+    alert('Give the campaign a name — it is what your players will see.');
+    return;
+  }
 
   if (state.party.active) leaveParty();
   const code = await createCampaign(name);
   if (!code) return;
 
   _rememberCampaign({
-    code, name, role: 'gm', characterId: null,
+    code,
+    name,
+    role: 'gm',
+    characterId: null,
     gmName: getAccountDisplayName() || 'Game Master',
-    memberCount: 0, lastPlayed: Date.now(),
+    memberCount: 0,
+    lastPlayed: Date.now(),
   });
   closeHomeScreen();
   alert(name + ' is ready.\n\nIts code is ' + code + ' — share that with your players.');
@@ -467,13 +491,22 @@ async function _submitCampaignCreate() {
 
 async function _submitCampaignJoin() {
   const code = document.getElementById('campaign-code-input').value.trim().toUpperCase();
-  if (code.length !== 6) { alert('A campaign code is 6 characters.'); return; }
+  if (code.length !== 6) {
+    alert('A campaign code is 6 characters.');
+    return;
+  }
 
   const charId = document.getElementById('campaign-character-select').value;
-  if (!charId || !state.characters[charId]) { alert('Pick the character who plays in this campaign.'); return; }
+  if (!charId || !state.characters[charId]) {
+    alert('Pick the character who plays in this campaign.');
+    return;
+  }
 
   const meta = await fetchCampaignMeta(code);
-  if (!meta) { alert('No campaign with that code. Check it and try again.'); return; }
+  if (!meta) {
+    alert('No campaign with that code. Check it and try again.');
+    return;
+  }
 
   // Bookmark the seat BEFORE entering, so `_enterCampaign()` finds the chosen
   // character where it looks for it.
@@ -492,16 +525,18 @@ async function _submitCampaignJoin() {
 
 // ─── WIRING ───
 function _startNewCampaign() {
-  requireAuth('Creating a campaign needs an account, so your table knows who is running it.',
-              () => openCampaignModal('create'));
+  requireAuth('Creating a campaign needs an account, so your table knows who is running it.', () =>
+    openCampaignModal('create'),
+  );
 }
 document.getElementById('campaign-new-btn').addEventListener('click', _startNewCampaign);
 // The welcome's GM door — the same way in as the Campaigns heading's button.
 document.getElementById('home-welcome-campaign-btn').addEventListener('click', _startNewCampaign);
 
 document.getElementById('campaign-join-btn').addEventListener('click', () => {
-  requireAuth('Joining a campaign needs an account, so your group can tell who is who.',
-              () => openCampaignModal('join'));
+  requireAuth('Joining a campaign needs an account, so your group can tell who is who.', () =>
+    openCampaignModal('join'),
+  );
 });
 
 document.querySelectorAll('.campaign-mode-btn').forEach(btn => {
@@ -512,7 +547,10 @@ document.getElementById('campaign-confirm-btn').addEventListener('click', _submi
 
 document.querySelectorAll('#campaign-modal input').forEach(input => {
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); _submitCampaignModal(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      _submitCampaignModal();
+    }
   });
 });
 

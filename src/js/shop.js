@@ -22,9 +22,13 @@ const CHANGE_DENOMS = ['pp', 'gp', 'sp', 'cp'];
 function _getShopsPath(shopId) {
   return `parties/${state.party.code}/shops` + (shopId ? '/' + shopId : '');
 }
-function _getShopRef(shopId) { return firebaseDb.ref(_getShopsPath(shopId)); }
+function _getShopRef(shopId) {
+  return firebaseDb.ref(_getShopsPath(shopId));
+}
 
-function _isShopGM() { return state.party.active && state.party.role === 'gm'; }
+function _isShopGM() {
+  return state.party.active && state.party.role === 'gm';
+}
 
 // You buy for the character you are actually playing — never while looking at
 // somebody else's inventory, which is not yours to spend from.
@@ -60,7 +64,11 @@ function _getShopStockEntries(shop) {
 // never owned and a later edit to the GM's catalogue cannot change a listing.
 // JSON for cloud-save.js's reason: RTDB drops nulls and empty objects.
 function _getShopEntryTemplate(entry) {
-  try { return JSON.parse(entry.template); } catch { return null; }
+  try {
+    return JSON.parse(entry.template);
+  } catch {
+    return null;
+  }
 }
 
 // Two prices per line: the *base* (what the GM typed) and the scaled price
@@ -81,7 +89,7 @@ function _getShopEntryPriceCp(shop, entry) {
   if (!base) return 0; // free stays free, whatever the markup
   // Scaling happens in copper, so a markup can move a price by less than a coin
   // of its own denomination. Never rounds a real cost away to nothing.
-  return Math.max(1, Math.round(base * _getShopPriceModifier(shop) / 100));
+  return Math.max(1, Math.round((base * _getShopPriceModifier(shop)) / 100));
 }
 
 function _getShopEntryPrice(shop, entry) {
@@ -133,7 +141,10 @@ function subscribeToShops(code) {
 
 // Stops the shop listener and empties the cache.
 function unsubscribeFromShops() {
-  if (partyShopsRef) { partyShopsRef.off(); partyShopsRef = null; }
+  if (partyShopsRef) {
+    partyShopsRef.off();
+    partyShopsRef = null;
+  }
   state.shops = {};
   state.shopOpenId = null;
 }
@@ -149,7 +160,7 @@ function getAvailableLeftTabs() {
   const hasMap = isGm;
   const hasEquip = !isGm || state.party.viewingPlayerId !== null;
   const tabs = [];
-  if (isGm && hasShop) tabs.push('shop');          // the GM's own tools come first
+  if (isGm && hasShop) tabs.push('shop'); // the GM's own tools come first
   if (hasMap) tabs.push('map');
   if (hasEquip) tabs.push('equip');
   if (!isGm && hasShop) tabs.push('shop');
@@ -237,7 +248,10 @@ function _renderShopList(pane) {
     sub.textContent = `${n} item${n === 1 ? '' : 's'}` + (isGm ? ` · ${_getShopAudienceLabel(shop)}` : '');
     row.appendChild(nm);
     row.appendChild(sub);
-    row.addEventListener('click', () => { state.shopOpenId = shop.id; renderShopPanel(); });
+    row.addEventListener('click', () => {
+      state.shopOpenId = shop.id;
+      renderShopPanel();
+    });
     body.appendChild(row);
   });
 
@@ -263,7 +277,10 @@ function _renderShopDetail(pane, shop) {
   const back = document.createElement('button');
   back.className = 'shop-back';
   back.textContent = '‹ Shops';
-  back.addEventListener('click', () => { state.shopOpenId = null; renderShopPanel(); });
+  back.addEventListener('click', () => {
+    state.shopOpenId = null;
+    renderShopPanel();
+  });
   head.appendChild(back);
   if (isGm) {
     const edit = document.createElement('button');
@@ -335,10 +352,14 @@ function _buildShopRevealControls(body, shop) {
   hdr.textContent = 'Visible To';
   body.appendChild(hdr);
 
-  const current = !shop.revealed ? 'hidden' : (shop.audience === 'all' ? 'all' : 'select');
+  const current = !shop.revealed ? 'hidden' : shop.audience === 'all' ? 'all' : 'select';
   const seg = document.createElement('div');
   seg.className = 'segmented shop-seg';
-  [['hidden', 'Hidden'], ['all', 'Everyone'], ['select', 'Choose']].forEach(([key, label]) => {
+  [
+    ['hidden', 'Hidden'],
+    ['all', 'Everyone'],
+    ['select', 'Choose'],
+  ].forEach(([key, label]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'seg-btn' + (key === current ? ' active' : '');
@@ -462,7 +483,10 @@ function _buildStockRow(shop, entry, isGm) {
     buy.textContent = sold ? 'Sold' : 'Buy';
     buy.disabled = sold || !_canBuyFromShop();
     if (!sold && !_canBuyFromShop()) buy.title = 'Return to your own inventory to buy.';
-    buy.addEventListener('click', e => { e.stopPropagation(); _openBuyModal(shop, entry); });
+    buy.addEventListener('click', e => {
+      e.stopPropagation();
+      _openBuyModal(shop, entry);
+    });
     row.appendChild(buy);
   }
 
@@ -490,7 +514,10 @@ function _buildStockCount(entry) {
     const q = entry.qty ?? 0;
     num.textContent = q;
     label.textContent = 'left';
-    if (q <= 0) { wrap.classList.add('out'); wrap.title = 'Sold out'; }
+    if (q <= 0) {
+      wrap.classList.add('out');
+      wrap.title = 'Sold out';
+    }
   }
 
   wrap.appendChild(num);
@@ -537,7 +564,8 @@ function getShopDropTargetAtPoint(x, y) {
 
 // Removes the drop highlight from the Shop pane and its rows.
 function clearShopDropTargets() {
-  document.querySelectorAll('#left-pane-shop.drop-target, #left-pane-shop .drop-target')
+  document
+    .querySelectorAll('#left-pane-shop.drop-target, #left-pane-shop .drop-target')
     .forEach(el => el.classList.remove('drop-target'));
 }
 
@@ -556,7 +584,10 @@ function _openShopModal(shopId) {
 
 document.getElementById('shop-confirm-btn').addEventListener('click', () => {
   const name = document.getElementById('shop-name-input').value.trim();
-  if (!name) { alert('Give the shop a name.'); return; }
+  if (!name) {
+    alert('Give the shop a name.');
+    return;
+  }
   const description = document.getElementById('shop-desc-input').value.trim();
 
   if (shopModalId) {
@@ -585,7 +616,7 @@ function _setShopAudience(shop, mode) {
 
 function _toggleShopPlayer(shop, playerId, name, on) {
   _getShopRef(shop.id).update({
-    [`players/${playerId}`]:     on ? true : null,
+    [`players/${playerId}`]: on ? true : null,
     [`playerNames/${playerId}`]: on ? (name ?? '') : null,
   });
 }
@@ -731,7 +762,9 @@ function _updateShopEntryPriceNote() {
 
 function _setShopPriceFields(cost) {
   const c = parseCostObj(cost);
-  PRICE_DENOMS.forEach(d => { document.getElementById('shop-price-' + d).value = c[d]; });
+  PRICE_DENOMS.forEach(d => {
+    document.getElementById('shop-price-' + d).value = c[d];
+  });
 }
 
 function _readShopPriceFields() {
@@ -763,7 +796,8 @@ document.getElementById('shop-entry-save-btn').addEventListener('click', () => {
   const qty = unlimited
     ? SHOP_UNLIMITED
     : Math.max(0, parseInt(document.getElementById('shop-entry-qty').value, 10) || 0);
-  firebaseDb.ref(`${_getShopsPath(shopEntryTarget.shopId)}/stock/${shopEntryTarget.entryId}`)
+  firebaseDb
+    .ref(`${_getShopsPath(shopEntryTarget.shopId)}/stock/${shopEntryTarget.entryId}`)
     .update({ qty, price: _readShopPriceFields() });
   hideModal('shop-entry-modal');
 });
@@ -791,7 +825,10 @@ function _convertCostToCp(cost) {
 function _convertCpToCoins(cp) {
   const out = { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0 };
   let left = cp;
-  CHANGE_DENOMS.forEach(d => { out[d] = Math.floor(left / COIN_VALUE[d]); left -= out[d] * COIN_VALUE[d]; });
+  CHANGE_DENOMS.forEach(d => {
+    out[d] = Math.floor(left / COIN_VALUE[d]);
+    left -= out[d] * COIN_VALUE[d];
+  });
   return out;
 }
 
@@ -834,7 +871,9 @@ function _planPayment(priceCp) {
 
 function _getPurseAfterPayment(have, spend, change) {
   const out = {};
-  COIN_ASC.forEach(d => { out[d] = have[d] - spend[d] + (change[d] ?? 0); });
+  COIN_ASC.forEach(d => {
+    out[d] = have[d] - spend[d] + (change[d] ?? 0);
+  });
   return out;
 }
 
@@ -922,7 +961,10 @@ function updateBuySummary() {
   document.getElementById('shop-buy-error').classList.add('hidden');
 
   const found = _getCurrentStockEntry(shopBuyTarget);
-  if (!found) { btn.disabled = true; return; }
+  if (!found) {
+    btn.disabled = true;
+    return;
+  }
   const { shop, entry } = found;
 
   const count = _getBuyQuantity();
@@ -974,8 +1016,9 @@ function _showBuyError(plan) {
   if (plan.error === 'short') {
     err.textContent = `Not enough coin — you are ${formatCost(_convertCpToCoins(plan.short))} short.`;
   } else if (plan.error === 'nochange') {
-    err.textContent = `Your purse cannot make exact change for this, and the item list has no ` +
-                      `${plan.denom.toUpperCase()} coin to give it in.`;
+    err.textContent =
+      `Your purse cannot make exact change for this, and the item list has no ` +
+      `${plan.denom.toUpperCase()} coin to give it in.`;
   } else if (plan.error === 'gone') {
     err.textContent = 'Someone else got there first — this one is sold.';
   } else {
@@ -987,13 +1030,19 @@ document.getElementById('shop-buy-confirm-btn').addEventListener('click', _confi
 
 async function _confirmPurchase() {
   const found = _getCurrentStockEntry(shopBuyTarget);
-  if (!found || !_canBuyFromShop()) { hideModal('shop-buy-modal'); return; }
+  if (!found || !_canBuyFromShop()) {
+    hideModal('shop-buy-modal');
+    return;
+  }
   const { shop, entry } = found;
 
   const count = _getBuyQuantity();
   const priceCp = _getShopEntryPriceCp(shop, entry) * count;
   const plan = _planPayment(priceCp);
-  if (plan.error) { _showBuyError(plan); return; }
+  if (plan.error) {
+    _showBuyError(plan);
+    return;
+  }
 
   const btn = document.getElementById('shop-buy-confirm-btn');
   btn.disabled = true;
@@ -1006,9 +1055,9 @@ async function _confirmPurchase() {
     const res = await firebaseDb
       .ref(`${_getShopsPath(shopBuyTarget.shopId)}/stock/${shopBuyTarget.entryId}`)
       .transaction(cur => {
-        if (!cur) return;                            // pulled from the shelf meanwhile
+        if (!cur) return; // pulled from the shelf meanwhile
         if (cur.qty === SHOP_UNLIMITED) return cur;
-        if ((cur.qty ?? 0) < count) return;          // someone got there first
+        if ((cur.qty ?? 0) < count) return; // someone got there first
         cur.qty -= count;
         return cur;
       });
@@ -1022,7 +1071,11 @@ async function _confirmPurchase() {
 
   btn.disabled = false;
   btn.textContent = 'Buy';
-  if (!committed) { _showBuyError({ error: 'gone' }); updateBuySummary(); return; }
+  if (!committed) {
+    _showBuyError({ error: 'gone' });
+    updateBuySummary();
+    return;
+  }
 
   // The purse could have moved under us while the claim was in flight (a cloud
   // save from another device). Re-plan against what is there now; fall back to

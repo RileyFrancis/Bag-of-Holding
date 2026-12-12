@@ -14,29 +14,56 @@
 const HB_LEVELS = 20; // character levels a class progression spans
 
 const HB_PICKER_BLURBS = {
-  class:      'Hit die, proficiencies, and what unlocks at each level',
-  subclass:   'A path within a class, with its own level-by-level features',
-  species:    'Size, speed, and the traits it grants',
+  class: 'Hit die, proficiencies, and what unlocks at each level',
+  subclass: 'A path within a class, with its own level-by-level features',
+  species: 'Size, speed, and the traits it grants',
   background: 'Ability scores, skills, a feat, and starting gear',
-  feat:       'Prerequisites, an ability score increase, and what it does',
-  item:       'Gear, weapons, and wondrous things for the grid',
-  spell:      'Level, school, casting details, and who can learn it',
+  feat: 'Prerequisites, an ability score increase, and what it does',
+  item: 'Gear, weapons, and wondrous things for the grid',
+  spell: 'Level, school, casting details, and who can learn it',
 };
 
 const HB_RARITIES = [
-  ['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ['very_rare', 'Very Rare'],
-  ['legendary', 'Legendary'], ['artifact', 'Artifact'], ['special', 'Special'],
+  ['common', 'Common'],
+  ['uncommon', 'Uncommon'],
+  ['rare', 'Rare'],
+  ['very_rare', 'Very Rare'],
+  ['legendary', 'Legendary'],
+  ['artifact', 'Artifact'],
+  ['special', 'Special'],
 ];
-const HB_DAMAGE_TYPES = ['', 'slashing', 'piercing', 'bludgeoning', 'fire', 'cold', 'lightning', 'acid',
-  'poison', 'psychic', 'radiant', 'necrotic', 'thunder', 'force'];
-const HB_SCHOOLS = ['Abjuration', 'Conjuration', 'Divination', 'Enchantment', 'Evocation',
-  'Illusion', 'Necromancy', 'Transmutation'];
+const HB_DAMAGE_TYPES = [
+  '',
+  'slashing',
+  'piercing',
+  'bludgeoning',
+  'fire',
+  'cold',
+  'lightning',
+  'acid',
+  'poison',
+  'psychic',
+  'radiant',
+  'necrotic',
+  'thunder',
+  'force',
+];
+const HB_SCHOOLS = [
+  'Abjuration',
+  'Conjuration',
+  'Divination',
+  'Enchantment',
+  'Evocation',
+  'Illusion',
+  'Necromancy',
+  'Transmutation',
+];
 const HB_SPELL_LEVELS = [['0', 'Cantrip'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), 'Level ' + (i + 1)])];
 
 // Read at open time, not load time: the ability/skill tables live in
 // character-sheet.js and the class list in class-features.js, both later files.
 const _getHomebrewAbilityOptions = () => ABILITIES.map(a => [a.id, a.label]);
-const _getHomebrewSkillOptions   = () => SKILLS.map(s => [s.id, s.label]);
+const _getHomebrewSkillOptions = () => SKILLS.map(s => [s.id, s.label]);
 
 // ─── THE FORMS ─────────────────────────────────────────────────────────────
 // Field spec: { key, type, label, … }. `half: true` pairs a field with the next
@@ -46,30 +73,83 @@ const HB_FORMS = {
   class: () => [
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Chronomancer' },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
-    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3, placeholder: 'What this class is, in a paragraph. Markdown works.' },
+    {
+      key: 'description',
+      type: 'textarea',
+      tags: true,
+      label: 'Description',
+      rows: 3,
+      placeholder: 'What this class is, in a paragraph. Markdown works.',
+    },
     { key: 'hitDie', type: 'select', label: 'Hit Die', half: true, options: HIT_DIE_SIZES, value: 'd8' },
     // A caster with no slot table of its own borrows the standard one for its type (spells.js).
-    { key: 'spellcasting', type: 'select', label: 'Spellcasting', half: true, value: 'none',
-      options: [['none', 'None'], ['full', 'Full caster'], ['half', 'Half caster'], ['pact', 'Pact Magic']] },
-    { key: 'spellcastingAbility', type: 'select', label: 'Spellcasting Ability', half: true,
-      options: () => _getHomebrewAbilityOptions(), value: 'int', showIf: v => v.spellcasting !== 'none' },
+    {
+      key: 'spellcasting',
+      type: 'select',
+      label: 'Spellcasting',
+      half: true,
+      value: 'none',
+      options: [
+        ['none', 'None'],
+        ['full', 'Full caster'],
+        ['half', 'Half caster'],
+        ['pact', 'Pact Magic'],
+      ],
+    },
+    {
+      key: 'spellcastingAbility',
+      type: 'select',
+      label: 'Spellcasting Ability',
+      half: true,
+      options: () => _getHomebrewAbilityOptions(),
+      value: 'int',
+      showIf: v => v.spellcasting !== 'none',
+    },
     { key: 'primaryAbility', type: 'checks', label: 'Primary Ability', options: () => _getHomebrewAbilityOptions() },
-    { key: 'savingThrows', type: 'checks', label: 'Saving Throw Proficiencies', options: () => _getHomebrewAbilityOptions(), max: 2 },
+    {
+      key: 'savingThrows',
+      type: 'checks',
+      label: 'Saving Throw Proficiencies',
+      options: () => _getHomebrewAbilityOptions(),
+      max: 2,
+    },
     { key: 'armor', type: 'text', label: 'Armor Training', half: true, placeholder: 'Light and Medium armor, Shields' },
     { key: 'weapons', type: 'text', label: 'Weapon Proficiencies', half: true, placeholder: 'Simple weapons' },
     { key: 'tools', type: 'text', label: 'Tool Proficiencies', half: true, placeholder: 'None' },
-    { key: 'skills', type: 'text', label: 'Skill Proficiencies', half: true, placeholder: 'Choose 2: Arcana, History, Insight…' },
+    {
+      key: 'skills',
+      type: 'text',
+      label: 'Skill Proficiencies',
+      half: true,
+      placeholder: 'Choose 2: Arcana, History, Insight…',
+    },
     { key: 'equipment', type: 'textarea', label: 'Starting Equipment', rows: 2 },
     { key: 'features', type: 'levels', label: 'Features by Level', subclassToggle: true },
   ],
 
   subclass: () => [
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Path of the Storm' },
-    { key: 'className', type: 'select', label: 'Class', half: true, options: () => _getHomebrewClassNames(), required: true },
+    {
+      key: 'className',
+      type: 'select',
+      label: 'Class',
+      half: true,
+      options: () => _getHomebrewClassNames(),
+      required: true,
+    },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
     // A third caster adds a third of its class level to the Multiclass Spellcaster table.
-    { key: 'spellcasting', type: 'select', label: 'Spellcasting', half: true, value: 'none',
-      options: [['none', 'None'], ['third', 'Third caster']] },
+    {
+      key: 'spellcasting',
+      type: 'select',
+      label: 'Spellcasting',
+      half: true,
+      value: 'none',
+      options: [
+        ['none', 'None'],
+        ['third', 'Third caster'],
+      ],
+    },
     { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3 },
     { key: 'features', type: 'levels', label: 'Features by Level' },
   ],
@@ -78,8 +158,14 @@ const HB_FORMS = {
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Mothfolk' },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
     { key: 'creatureType', type: 'text', label: 'Creature Type', half: true, value: 'Humanoid' },
-    { key: 'size', type: 'select', label: 'Size', half: true, value: 'Medium',
-      options: () => SIZES.concat('Small or Medium') },
+    {
+      key: 'size',
+      type: 'select',
+      label: 'Size',
+      half: true,
+      value: 'Medium',
+      options: () => SIZES.concat('Small or Medium'),
+    },
     { key: 'speed', type: 'number', label: 'Speed (ft.)', half: true, value: 30, min: 0, step: 5 },
     { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3 },
     { key: 'traits', type: 'traits', label: 'Traits' },
@@ -89,30 +175,83 @@ const HB_FORMS = {
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Lighthouse Keeper' },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
     { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3 },
-    { key: 'abilityScores', type: 'checks', label: 'Ability Scores', options: () => _getHomebrewAbilityOptions(), max: 3 },
+    {
+      key: 'abilityScores',
+      type: 'checks',
+      label: 'Ability Scores',
+      options: () => _getHomebrewAbilityOptions(),
+      max: 3,
+    },
     { key: 'skills', type: 'checks', label: 'Skill Proficiencies', options: () => _getHomebrewSkillOptions(), max: 2 },
     { key: 'feat', type: 'text', label: 'Feat', half: true, placeholder: 'e.g. Alert' },
     { key: 'tools', type: 'text', label: 'Tool Proficiency', half: true, placeholder: "e.g. Navigator's Tools" },
-    { key: 'equipment', type: 'textarea', label: 'Equipment', rows: 2, placeholder: 'Choose A or B: (A) … ; or (B) 50 GP' },
+    {
+      key: 'equipment',
+      type: 'textarea',
+      label: 'Equipment',
+      rows: 2,
+      placeholder: 'Choose A or B: (A) … ; or (B) 50 GP',
+    },
   ],
 
   feat: () => [
     { key: 'name', type: 'text', label: 'Name', required: true, half: true, placeholder: 'e.g. Storm Caller' },
     { key: 'source', type: 'text', label: 'Source', half: true, placeholder: 'HB' },
-    { key: 'category', type: 'select', label: 'Category', half: true, value: 'general',
-      options: () => FEAT_CATEGORIES.map(c => [c.id, c.label]) },
+    {
+      key: 'category',
+      type: 'select',
+      label: 'Category',
+      half: true,
+      value: 'general',
+      options: () => FEAT_CATEGORIES.map(c => [c.id, c.label]),
+    },
     { key: 'reqLevel', type: 'number', label: 'Minimum Level', half: true, min: 0, placeholder: 'None' },
-    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 5, placeholder: 'What the feat does. Markdown works.' },
+    {
+      key: 'description',
+      type: 'textarea',
+      tags: true,
+      label: 'Description',
+      rows: 5,
+      placeholder: 'What the feat does. Markdown works.',
+    },
     { key: 'repeatable', type: 'toggle', label: 'Can be taken more than once' },
     { key: 'hasAbilityIncrease', type: 'toggle', label: 'Increases an ability score by 1' },
-    { key: 'increaseAbilities', type: 'checks', label: 'Which Abilities (none ticked means any)',
-      options: () => _getHomebrewAbilityOptions(), showIf: v => v.hasAbilityIncrease },
-    { key: 'increaseMax', type: 'number', label: 'To a Maximum Of', value: 20, min: 1, showIf: v => v.hasAbilityIncrease },
-    { key: 'reqAbilities', type: 'checks', label: 'Prerequisite: Ability Score (any one of)',
-      options: () => _getHomebrewAbilityOptions() },
-    { key: 'reqAbilityMin', type: 'number', label: 'Minimum Score', value: 13, min: 1, showIf: v => v.reqAbilities.length > 0 },
-    { key: 'reqArmor', type: 'select', label: 'Prerequisite: Armor Training', value: '',
-      options: () => [['', 'None'], ...Object.entries(FEAT_ARMOR_LABELS)] },
+    {
+      key: 'increaseAbilities',
+      type: 'checks',
+      label: 'Which Abilities (none ticked means any)',
+      options: () => _getHomebrewAbilityOptions(),
+      showIf: v => v.hasAbilityIncrease,
+    },
+    {
+      key: 'increaseMax',
+      type: 'number',
+      label: 'To a Maximum Of',
+      value: 20,
+      min: 1,
+      showIf: v => v.hasAbilityIncrease,
+    },
+    {
+      key: 'reqAbilities',
+      type: 'checks',
+      label: 'Prerequisite: Ability Score (any one of)',
+      options: () => _getHomebrewAbilityOptions(),
+    },
+    {
+      key: 'reqAbilityMin',
+      type: 'number',
+      label: 'Minimum Score',
+      value: 13,
+      min: 1,
+      showIf: v => v.reqAbilities.length > 0,
+    },
+    {
+      key: 'reqArmor',
+      type: 'select',
+      label: 'Prerequisite: Armor Training',
+      value: '',
+      options: () => [['', 'None'], ...Object.entries(FEAT_ARMOR_LABELS)],
+    },
     { key: 'reqSpellcasting', type: 'toggle', label: 'Prerequisite: Spellcasting or Pact Magic' },
     { key: 'reqFightingStyle', type: 'toggle', label: 'Prerequisite: the Fighting Style feature' },
   ],
@@ -125,16 +264,37 @@ const HB_FORMS = {
     { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 3 },
     { key: 'cost', type: 'cost', label: 'Cost' },
     { key: 'damage', type: 'text', label: 'Damage', half: true, placeholder: 'e.g. 1d8, 2d6+3' },
-    { key: 'damageType', type: 'select', label: 'Damage Type', half: true,
-      options: HB_DAMAGE_TYPES.map(t => [t, t ? t[0].toUpperCase() + t.slice(1) : '— None —']) },
+    {
+      key: 'damageType',
+      type: 'select',
+      label: 'Damage Type',
+      half: true,
+      options: HB_DAMAGE_TYPES.map(t => [t, t ? t[0].toUpperCase() + t.slice(1) : '— None —']),
+    },
     { key: 'mastery', type: 'text', label: 'Mastery', half: true, placeholder: 'e.g. Sap' },
     { key: 'attunement', type: 'toggle', label: 'Requires attunement' },
     { key: 'stackable', type: 'toggle', label: 'Stackable' },
     { key: 'stackSize', type: 'number', label: 'Units per cell', value: 10, min: 2, showIf: v => v.stackable },
     { key: 'shape', type: 'shape', label: 'Shape', showIf: v => !v.stackable },
     { key: 'container', type: 'toggle', label: 'Container (holds a grid of its own)' },
-    { key: 'containerCols', type: 'number', label: 'Interior columns', half: true, value: 5, min: 1, showIf: v => v.container },
-    { key: 'containerRows', type: 'number', label: 'Interior rows', half: true, value: 5, min: 1, showIf: v => v.container },
+    {
+      key: 'containerCols',
+      type: 'number',
+      label: 'Interior columns',
+      half: true,
+      value: 5,
+      min: 1,
+      showIf: v => v.container,
+    },
+    {
+      key: 'containerRows',
+      type: 'number',
+      label: 'Interior rows',
+      half: true,
+      value: 5,
+      min: 1,
+      showIf: v => v.container,
+    },
   ],
 
   spell: () => [
@@ -144,11 +304,33 @@ const HB_FORMS = {
     { key: 'school', type: 'select', label: 'School', half: true, options: HB_SCHOOLS, value: 'Evocation' },
     { key: 'castingTime', type: 'text', label: 'Casting Time', half: true, value: 'Action' },
     { key: 'range', type: 'text', label: 'Range', half: true, placeholder: 'e.g. 60 feet' },
-    { key: 'componentFlags', type: 'checks', label: 'Components', options: [['V', 'Verbal'], ['S', 'Somatic'], ['M', 'Material']], value: ['V', 'S'] },
-    { key: 'material', type: 'text', label: 'Material', placeholder: 'e.g. a sliver of ice', showIf: v => v.componentFlags.includes('M') },
+    {
+      key: 'componentFlags',
+      type: 'checks',
+      label: 'Components',
+      options: [
+        ['V', 'Verbal'],
+        ['S', 'Somatic'],
+        ['M', 'Material'],
+      ],
+      value: ['V', 'S'],
+    },
+    {
+      key: 'material',
+      type: 'text',
+      label: 'Material',
+      placeholder: 'e.g. a sliver of ice',
+      showIf: v => v.componentFlags.includes('M'),
+    },
     { key: 'duration', type: 'text', label: 'Duration', half: true, value: 'Instantaneous' },
-    { key: 'description', type: 'textarea', tags: true, label: 'Description', rows: 5,
-      placeholder: 'What the spell does. Markdown works — put upcasting under **_Using a Higher-Level Spell Slot._**' },
+    {
+      key: 'description',
+      type: 'textarea',
+      tags: true,
+      label: 'Description',
+      rows: 5,
+      placeholder: 'What the spell does. Markdown works — put upcasting under **_Using a Higher-Level Spell Slot._**',
+    },
     { key: 'classes', type: 'checks', label: 'Spell Lists', options: () => _getHomebrewClassNames() },
   ],
 };
@@ -159,16 +341,25 @@ const HB_FORMS = {
 const HB_TO_ENTRY = {
   item(v) {
     const t = {
-      name: v.name, rarity: v.rarity, source: v.source || 'HB', description: v.description,
-      tags: String(v.tags ?? '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-      cost: v.cost, image: '',
-      damage: v.damage || undefined, damageType: v.damageType || undefined,
-      mastery: v.mastery || undefined, attunement: v.attunement || undefined,
+      name: v.name,
+      rarity: v.rarity,
+      source: v.source || 'HB',
+      description: v.description,
+      tags: String(v.tags ?? '')
+        .split(',')
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean),
+      cost: v.cost,
+      image: '',
+      damage: v.damage || undefined,
+      damageType: v.damageType || undefined,
+      mastery: v.mastery || undefined,
+      attunement: v.attunement || undefined,
       stackSize: v.stackable ? v.stackSize : undefined,
       shape: v.stackable ? [[1]] : v.shape,
       container: v.container || undefined,
-      containerRows: v.container ? (parseInt(v.containerRows, 10) || 5) : undefined,
-      containerCols: v.container ? (parseInt(v.containerCols, 10) || 5) : undefined,
+      containerRows: v.container ? parseInt(v.containerRows, 10) || 5 : undefined,
+      containerCols: v.container ? parseInt(v.containerCols, 10) || 5 : undefined,
     };
     // Undefined keys would survive in the entry object but not a JSON round trip.
     Object.keys(t).forEach(k => t[k] === undefined && delete t[k]);
@@ -213,8 +404,8 @@ function _getHomebrewFeatPrerequisiteText(requires) {
   if (requires.level) parts.push(`Level ${requires.level}+`);
   if (requires.abilities) {
     const names = requires.abilities.map(id => ABILITIES.find(a => a.id === id)?.label ?? id);
-    const joined = names.length < 3 ? names.join(' or ')
-      : `${names.slice(0, -1).join(', ')}, or ${names[names.length - 1]}`;
+    const joined =
+      names.length < 3 ? names.join(' or ') : `${names.slice(0, -1).join(', ')}, or ${names[names.length - 1]}`;
     parts.push(`${joined} ${requires.abilityMin}+`);
   }
   if (requires.armor) parts.push(`${FEAT_ARMOR_LABELS[requires.armor]} Training`);
@@ -259,17 +450,18 @@ const HB_FROM_ENTRY = {
 // Every class a subclass could belong to, or a spell be on the list of: the
 // app's own and this account's homebrew ones, by name.
 function _getHomebrewClassNames() {
-  const names = getAllClasses().map(c => c.name)
+  const names = getAllClasses()
+    .map(c => c.name)
     .concat(getHomebrewEntriesOfKind('class').map(e => e.name));
   return [...new Set(names.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }
 
 // ─── THE PANEL ─────────────────────────────────────────────────────────────
-const hbModalEl   = document.getElementById('homebrew-modal');
-const hbPickerEl  = document.getElementById('homebrew-picker');
-const hbEditorEl  = document.getElementById('homebrew-editor');
-const hbFormEl    = document.getElementById('homebrew-form');
-const hbTitleEl   = document.getElementById('homebrew-editor-title');
+const hbModalEl = document.getElementById('homebrew-modal');
+const hbPickerEl = document.getElementById('homebrew-picker');
+const hbEditorEl = document.getElementById('homebrew-editor');
+const hbFormEl = document.getElementById('homebrew-form');
+const hbTitleEl = document.getElementById('homebrew-editor-title');
 
 // { kind, entryId (null for a new one), fields, values, dirty } while the
 // editor face is showing; null on the picker.
@@ -304,10 +496,14 @@ function _showHomebrewEditor(kind, entry = null) {
   const fromEntry = HB_FROM_ENTRY[kind] ?? (e => e);
   hbEdit = { kind, entryId: entry?.id ?? null, fields, values: {}, dirty: false };
 
-  fields.forEach(f => { hbEdit.values[f.key] = _getHomebrewFieldDefault(f); });
+  fields.forEach(f => {
+    hbEdit.values[f.key] = _getHomebrewFieldDefault(f);
+  });
   if (entry) {
     const saved = fromEntry(entry);
-    fields.forEach(f => { if (saved[f.key] !== undefined) hbEdit.values[f.key] = _cloneHomebrewValue(saved[f.key]); });
+    fields.forEach(f => {
+      if (saved[f.key] !== undefined) hbEdit.values[f.key] = _cloneHomebrewValue(saved[f.key]);
+    });
   }
 
   const label = getHomebrewKindLabel(kind);
@@ -326,22 +522,30 @@ function _showHomebrewEditor(kind, entry = null) {
   hbFormEl.querySelector('input, select, textarea')?.focus();
 }
 
-function _cloneHomebrewValue(v) { return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }
+function _cloneHomebrewValue(v) {
+  return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;
+}
 
 function _getHomebrewFieldDefault(f) {
   if (f.value !== undefined) return _cloneHomebrewValue(f.value);
   switch (f.type) {
-    case 'checks':           return [];
-    case 'toggle':           return false;
-    case 'cost':             return { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0 };
-    case 'shape':            return [[1]];
+    case 'checks':
+      return [];
+    case 'toggle':
+      return false;
+    case 'cost':
+      return { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0 };
+    case 'shape':
+      return [[1]];
     case 'levels':
-    case 'traits':           return [];
+    case 'traits':
+      return [];
     case 'select': {
       const first = _getHomebrewFieldOptions(f)[0];
       return first ? first[0] : '';
     }
-    default:                 return '';
+    default:
+      return '';
   }
 }
 
@@ -417,7 +621,10 @@ function _buildHomebrewFieldEl(f) {
   }
 
   const v = hbEdit.values;
-  const setValue = val => { v[f.key] = val; _markHomebrewFormTouched(); };
+  const setValue = val => {
+    v[f.key] = val;
+    _markHomebrewFormTouched();
+  };
 
   switch (f.type) {
     case 'text':
@@ -430,14 +637,21 @@ function _buildHomebrewFieldEl(f) {
       input.placeholder = f.placeholder ?? '';
       input.value = v[f.key] ?? '';
       input.addEventListener('input', () =>
-        setValue(f.type === 'number' ? (input.value === '' ? '' : Number(input.value)) : input.value));
+        setValue(f.type === 'number' ? (input.value === '' ? '' : Number(input.value)) : input.value),
+      );
       wrap.appendChild(input);
       break;
     }
     case 'textarea': {
       if (f.tags) {
-        wrap.appendChild(createTagEditor({ value: v[f.key] ?? '', placeholder: f.placeholder ?? '',
-          rows: f.rows ?? 3, onChange: setValue }).el);
+        wrap.appendChild(
+          createTagEditor({
+            value: v[f.key] ?? '',
+            placeholder: f.placeholder ?? '',
+            rows: f.rows ?? 3,
+            onChange: setValue,
+          }).el,
+        );
         break;
       }
       const ta = document.createElement('textarea');
@@ -476,11 +690,21 @@ function _buildHomebrewFieldEl(f) {
       wrap.appendChild(label);
       break;
     }
-    case 'checks':  wrap.appendChild(_buildHomebrewChecksEl(f)); break;
-    case 'cost':    wrap.appendChild(_buildHomebrewCostEl(f)); break;
-    case 'shape':   wrap.appendChild(_buildHomebrewShapeEl(f)); break;
-    case 'levels':  wrap.appendChild(_buildHomebrewLevelsEl(f)); break;
-    case 'traits':  wrap.appendChild(_buildHomebrewTraitsEl(f)); break;
+    case 'checks':
+      wrap.appendChild(_buildHomebrewChecksEl(f));
+      break;
+    case 'cost':
+      wrap.appendChild(_buildHomebrewCostEl(f));
+      break;
+    case 'shape':
+      wrap.appendChild(_buildHomebrewShapeEl(f));
+      break;
+    case 'levels':
+      wrap.appendChild(_buildHomebrewLevelsEl(f));
+      break;
+    case 'traits':
+      wrap.appendChild(_buildHomebrewTraitsEl(f));
+      break;
   }
   return wrap;
 }
@@ -493,11 +717,15 @@ function _buildHomebrewChecksEl(f) {
   const picked = () => hbEdit.values[f.key];
   const opts = _getHomebrewFieldOptions(f);
   // Picks the list no longer offers stay visible, so saving never drops them.
-  picked().forEach(val => { if (!opts.some(([o]) => o === val)) opts.push([val, val]); });
+  picked().forEach(val => {
+    if (!opts.some(([o]) => o === val)) opts.push([val, val]);
+  });
 
   const syncDisabledBoxes = () => {
     const isFull = f.max && picked().length >= f.max;
-    box.querySelectorAll('input').forEach(input => { input.disabled = !input.checked && !!isFull; });
+    box.querySelectorAll('input').forEach(input => {
+      input.disabled = !input.checked && !!isFull;
+    });
   };
   opts.forEach(([val, text]) => {
     const label = document.createElement('label');
@@ -506,9 +734,7 @@ function _buildHomebrewChecksEl(f) {
     input.type = 'checkbox';
     input.checked = picked().includes(val);
     input.addEventListener('change', () => {
-      hbEdit.values[f.key] = input.checked
-        ? picked().concat(val)
-        : picked().filter(x => x !== val);
+      hbEdit.values[f.key] = input.checked ? picked().concat(val) : picked().filter(x => x !== val);
       syncDisabledBoxes();
       _markHomebrewFormTouched();
     });
@@ -569,11 +795,12 @@ function _buildHomebrewShapeEl(f) {
     renderShapePreview(preview, hbEdit.values[f.key]);
     weight.textContent = `${getShapeWeight(hbEdit.values[f.key])} lb`;
   };
-  const openPainter = () => openShapePainter(hbEdit.values[f.key], shape => {
-    hbEdit.values[f.key] = shape;
-    draw();
-    _markHomebrewFormTouched();
-  });
+  const openPainter = () =>
+    openShapePainter(hbEdit.values[f.key], shape => {
+      hbEdit.values[f.key] = shape;
+      draw();
+      _markHomebrewFormTouched();
+    });
   preview.addEventListener('click', openPainter);
   edit.addEventListener('click', openPainter);
   box.append(preview, edit, weight);
@@ -599,7 +826,10 @@ function _buildHomebrewPartEl(part, list, { onRemove, levelBox, subclassToggle }
   name.maxLength = 80;
   name.placeholder = 'Name';
   name.value = part.name ?? '';
-  name.addEventListener('input', () => { part.name = name.value; _markHomebrewFormTouched(); });
+  name.addEventListener('input', () => {
+    part.name = name.value;
+    _markHomebrewFormTouched();
+  });
   head.appendChild(name);
 
   if (levelBox) {
@@ -638,7 +868,10 @@ function _buildHomebrewPartEl(part, list, { onRemove, levelBox, subclassToggle }
     value: part.description ?? '',
     placeholder: 'What it does. Markdown works; type / for a tag, @ to link something.',
     rows: 2,
-    onChange: value => { part.description = value; _markHomebrewFormTouched(); },
+    onChange: value => {
+      part.description = value;
+      _markHomebrewFormTouched();
+    },
   });
 
   card.append(head, desc.el);
@@ -702,9 +935,14 @@ function _buildHomebrewLevelsEl(f) {
       band.dataset.level = level;
       band.appendChild(head);
 
-      here.forEach(part => band.appendChild(_buildHomebrewPartEl(part, features, {
-        onRemove: draw, subclassToggle: f.subclassToggle,
-      })));
+      here.forEach(part =>
+        band.appendChild(
+          _buildHomebrewPartEl(part, features, {
+            onRemove: draw,
+            subclassToggle: f.subclassToggle,
+          }),
+        ),
+      );
       box.appendChild(band);
     }
   };
@@ -745,9 +983,15 @@ function _saveHomebrewForm() {
   const { kind, fields, values, entryId } = hbEdit;
 
   const name = String(values.name ?? '').trim();
-  if (!name) { alert('A name is required.'); return; }
+  if (!name) {
+    alert('A name is required.');
+    return;
+  }
   const missing = fields.find(f => f.required && f.key !== 'name' && !values[f.key]);
-  if (missing) { alert(`${missing.label} is required.`); return; }
+  if (missing) {
+    alert(`${missing.label} is required.`);
+    return;
+  }
   if (kind === 'item' && values.stackable && !(values.stackSize >= 2)) {
     alert('Units per cell must be a whole number of 2 or more.');
     return;
@@ -763,7 +1007,9 @@ function _saveHomebrewForm() {
       .sort((a, b) => (a.level ?? 1) - (b.level ?? 1));
   });
   if (Array.isArray(clean.traits)) {
-    clean.traits.forEach(t => { if (!(t.level > 1)) delete t.level; });
+    clean.traits.forEach(t => {
+      if (!(t.level > 1)) delete t.level;
+    });
   }
 
   const data = (HB_TO_ENTRY[kind] ?? (v => v))(clean);
@@ -815,8 +1061,7 @@ document.getElementById('homebrew-delete-btn').addEventListener('click', () => {
   hbEdit = null;
   hideModal('homebrew-modal');
 });
-hbModalEl.querySelectorAll('.homebrew-close-btn').forEach(btn =>
-  btn.addEventListener('click', _closeHomebrewPanel));
+hbModalEl.querySelectorAll('.homebrew-close-btn').forEach(btn => btn.addEventListener('click', _closeHomebrewPanel));
 
 // The shared backdrop closes every modal but this one (`data-backdrop-close`,
 // modals.js); here it goes through the discard check instead.

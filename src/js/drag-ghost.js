@@ -6,12 +6,20 @@
 const FOLDER_HINT_OFFSET = 16; // px between cursor and folder hint, so it never sits under it
 
 const ghostEl = document.getElementById('drag-ghost');
-let lastPointerX = 0, lastPointerY = 0;
+let lastPointerX = 0,
+  lastPointerY = 0;
 let ghostShapeKey = ''; // rarity + shape of the built ghost; '' forces a rebuild
 let highlightedCells = [];
 
 // Track pointer position globally so keyboard handlers can reference it
-document.addEventListener('pointermove', e => { lastPointerX = e.clientX; lastPointerY = e.clientY; }, { passive: true });
+document.addEventListener(
+  'pointermove',
+  e => {
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+  },
+  { passive: true },
+);
 
 // ─── GHOST ───────────────────────────────────────────────────────────────────
 // Build the ghost's cells for a shape and rarity; a no-op when already built.
@@ -21,7 +29,7 @@ function initGhostEl(shape, rarity) {
   ghostShapeKey = key;
   const dims = getShapeDims(shape);
   ghostEl.style.gridTemplateColumns = `repeat(${dims.cols}, ${CELL}px)`;
-  ghostEl.style.width  = dims.cols * CELL + 'px';
+  ghostEl.style.width = dims.cols * CELL + 'px';
   ghostEl.style.height = dims.rows * CELL + 'px';
   ghostEl.className = `rarity-${rarity}`;
   ghostEl.innerHTML = '';
@@ -29,23 +37,25 @@ function initGhostEl(shape, rarity) {
   const outerBorder = 'var(--ghost-outer)';
   const innerBorder = 'var(--ghost-inner)';
 
-  shape.forEach((row, r) => row.forEach((v, c) => {
-    const cell = document.createElement('div');
-    if (v) {
-      cell.className = 'item-cell filled';
-      const hasTop    = r > 0 && shape[r-1][c] === 1;
-      const hasBottom = r < shape.length - 1 && shape[r+1][c] === 1;
-      const hasLeft   = c > 0 && shape[r][c-1] === 1;
-      const hasRight  = c < shape[r].length - 1 && shape[r][c+1] === 1;
-      cell.style.borderTopColor    = hasTop    ? innerBorder : outerBorder;
-      cell.style.borderBottomColor = hasBottom ? innerBorder : outerBorder;
-      cell.style.borderLeftColor   = hasLeft   ? innerBorder : outerBorder;
-      cell.style.borderRightColor  = hasRight  ? innerBorder : outerBorder;
-    } else {
-      cell.className = 'item-cell empty';
-    }
-    ghostEl.appendChild(cell);
-  }));
+  shape.forEach((row, r) =>
+    row.forEach((v, c) => {
+      const cell = document.createElement('div');
+      if (v) {
+        cell.className = 'item-cell filled';
+        const hasTop = r > 0 && shape[r - 1][c] === 1;
+        const hasBottom = r < shape.length - 1 && shape[r + 1][c] === 1;
+        const hasLeft = c > 0 && shape[r][c - 1] === 1;
+        const hasRight = c < shape[r].length - 1 && shape[r][c + 1] === 1;
+        cell.style.borderTopColor = hasTop ? innerBorder : outerBorder;
+        cell.style.borderBottomColor = hasBottom ? innerBorder : outerBorder;
+        cell.style.borderLeftColor = hasLeft ? innerBorder : outerBorder;
+        cell.style.borderRightColor = hasRight ? innerBorder : outerBorder;
+      } else {
+        cell.className = 'item-cell empty';
+      }
+      ghostEl.appendChild(cell);
+    }),
+  );
 }
 
 // Show the ghost for a shape at screen position (x, y).
@@ -53,15 +63,15 @@ function showGhost(shape, rarity, x, y) {
   initGhostEl(shape, rarity);
   ghostEl.style.display = ''; // ensure visible (clears any setGhostVisibility(false))
   ghostEl.style.left = x + 'px';
-  ghostEl.style.top  = y + 'px';
+  ghostEl.style.top = y + 'px';
 }
 
 // Move the ghost; `isValid` true/false tints it, anything else leaves it plain.
 function moveGhost(x, y, isValid) {
   ghostEl.style.left = x + 'px';
-  ghostEl.style.top  = y + 'px';
+  ghostEl.style.top = y + 'px';
   ghostEl.classList.remove('valid', 'invalid');
-  if (isValid === true)  ghostEl.classList.add('valid');
+  if (isValid === true) ghostEl.classList.add('valid');
   if (isValid === false) ghostEl.classList.add('invalid');
 }
 
@@ -77,7 +87,7 @@ function getGhostScreenPos(anchorRow, anchorCol, gridRow, gridCol) {
   const rect = gridEl.getBoundingClientRect();
   return {
     x: rect.left + gridCol * CELL,
-    y: rect.top  + gridRow * CELL,
+    y: rect.top + gridRow * CELL,
   };
 }
 
@@ -127,15 +137,18 @@ function getFolderDropTarget(templateId, x, y) {
 // folder the item would move into) or `drop-current` (the one it is in).
 function _addFolderBandClass(folderId, cls) {
   if (!folderId) return;
-  document.querySelectorAll(
-    `#item-list .folder-header[data-folder-id="${folderId}"], ` +
-    `#item-list .item-card[data-folder-id="${folderId}"]`
-  ).forEach(el => el.classList.add(cls));
+  document
+    .querySelectorAll(
+      `#item-list .folder-header[data-folder-id="${folderId}"], ` +
+        `#item-list .item-card[data-folder-id="${folderId}"]`,
+    )
+    .forEach(el => el.classList.add(cls));
 }
 
 // Clear every folder band highlight and the drop hint.
 function clearFolderDropTargets() {
-  document.querySelectorAll('#item-list .drop-target, #item-list .drop-current')
+  document
+    .querySelectorAll('#item-list .drop-target, #item-list .drop-current')
     .forEach(el => el.classList.remove('drop-target', 'drop-current'));
   _hideFolderDropHint();
 }
@@ -151,13 +164,12 @@ function _showFolderDropHint(text, isBlocked, x, y) {
   folderDropHintEl.classList.toggle('blocked', !!isBlocked);
   // Flip to the other side of the cursor rather than run off the edge; measured
   // after the text is in, since the chip is as wide as the folder's name.
-  const w = folderDropHintEl.offsetWidth, h = folderDropHintEl.offsetHeight;
-  const left = x + FOLDER_HINT_OFFSET + w > window.innerWidth
-    ? x - FOLDER_HINT_OFFSET - w : x + FOLDER_HINT_OFFSET;
-  const top = y + FOLDER_HINT_OFFSET + h > window.innerHeight
-    ? y - FOLDER_HINT_OFFSET - h : y + FOLDER_HINT_OFFSET;
+  const w = folderDropHintEl.offsetWidth,
+    h = folderDropHintEl.offsetHeight;
+  const left = x + FOLDER_HINT_OFFSET + w > window.innerWidth ? x - FOLDER_HINT_OFFSET - w : x + FOLDER_HINT_OFFSET;
+  const top = y + FOLDER_HINT_OFFSET + h > window.innerHeight ? y - FOLDER_HINT_OFFSET - h : y + FOLDER_HINT_OFFSET;
   folderDropHintEl.style.left = left + 'px';
-  folderDropHintEl.style.top  = top + 'px';
+  folderDropHintEl.style.top = top + 'px';
 }
 
 function _hideFolderDropHint() {
@@ -192,7 +204,10 @@ function highlightCells(shape, gridRow, gridCol, isValid) {
   const cls = isValid ? 'highlight-valid' : 'highlight-invalid';
   getShapeCells(shape, gridRow, gridCol).forEach(({ row, col }) => {
     const cell = gridEl.querySelector(`.grid-cell[data-row="${row}"][data-col="${col}"]`);
-    if (cell) { cell.classList.add(cls); highlightedCells.push(cell); }
+    if (cell) {
+      cell.classList.add(cls);
+      highlightedCells.push(cell);
+    }
   });
 }
 

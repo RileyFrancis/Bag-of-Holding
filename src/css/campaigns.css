@@ -19,7 +19,9 @@
 /* The second heading on the page needs air above it that the first does not —
    the first sits under the banner, this one sits under a grid of cards. The
    badge on an in-session card hangs 8px below its box, so this clears that too. */
-.home-header-later { margin-top: 44px; }
+.home-header-later {
+  margin-top: 44px;
+}
 
 /* ─── THE CARDS ──────────────────────────────────────────── */
 /* Enough of a tint to tell the two grids apart at a glance without making a
@@ -38,10 +40,14 @@
   letter-spacing: 0.08em;
   color: var(--text-dim);
 }
-.campaign-card-role.gm { color: var(--accent); }
+.campaign-card-role.gm {
+  color: var(--accent);
+}
 
 /* The GM's seal is struck in gold; a player's is the same seal, uninked. */
-.campaign-card-crest { font-size: 20px; }
+.campaign-card-crest {
+  font-size: 20px;
+}
 .campaign-card-crest.player {
   color: var(--accent);
   background: var(--field);
@@ -75,20 +81,26 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   border-radius: 3px;
-  box-shadow: var(--shadow-deep), inset 0 0 0 1px var(--emboss-hi);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 0 0 1px var(--emboss-hi);
 }
 #campaign-card-menu button {
   padding: 7px 12px;
   text-align: left;
   border-radius: 2px;
   font-size: 12px;
-  transition: background 0.1s, color 0.1s;
+  transition:
+    background 0.1s,
+    color 0.1s;
 }
 #campaign-card-menu button:hover {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
 }
-#campaign-card-menu button.danger { color: var(--danger); }
+#campaign-card-menu button.danger {
+  color: var(--danger);
+}
 #campaign-card-menu button.danger:hover {
   background: color-mix(in srgb, var(--danger) 14%, transparent);
   color: var(--danger);
@@ -117,9 +129,15 @@
   background: var(--field);
   border: 1px solid var(--border);
   border-radius: 3px;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
 }
-.campaign-mode-btn:hover { color: var(--accent); border-color: var(--accent-soft); }
+.campaign-mode-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-soft);
+}
 .campaign-mode-btn.active {
   color: var(--on-accent);
   background: var(--accent);
@@ -151,7 +169,9 @@
   width: 640px;
   padding-bottom: 0; /* the sticky footer carries the bottom edge */
 }
-.cs-box h2 { margin-bottom: 6px; }
+.cs-box h2 {
+  margin-bottom: 6px;
+}
 
 .cs-subtitle {
   margin: 14px 0 18px;
@@ -183,7 +203,9 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, var(--emboss-hi)), var(--panel));
   border: 1px solid var(--border);
   border-radius: 3px;
-  box-shadow: inset 0 1px 0 var(--emboss-hi), 0 1px 2px var(--emboss-lo);
+  box-shadow:
+    inset 0 1px 0 var(--emboss-hi),
+    0 1px 2px var(--emboss-lo);
 }
 
 .cs-card-head {
@@ -210,7 +232,9 @@
   font-weight: 700;
   color: var(--accent);
   background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--panel), inset 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  box-shadow:
+    inset 0 0 0 2px var(--panel),
+    inset 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .cs-card-title {
@@ -241,7 +265,9 @@
   gap: 16px;
   padding: 11px 14px;
 }
-.cs-row + .cs-row { border-top: 1px dashed color-mix(in srgb, var(--border) 70%, transparent); }
+.cs-row + .cs-row {
+  border-top: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+}
 
 /* A follow-up to the row above it: tucked in under a gold rule. */
 .cs-row.cs-sub {
@@ -260,14 +286,28 @@
   flex: 1;
   min-width: 0;
 }
-.cs-row-title { font-size: 13px; font-weight: 600; color: var(--text); }
-.cs-row-hint { font-size: 11px; line-height: 1.45; color: var(--text-dim); }
+.cs-row-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.cs-row-hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
 
 /* A row whose control is too wide to sit beside its label. */
-.cs-row-stack { flex-direction: column; align-items: stretch; gap: 10px; }
+.cs-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
 
 /* ── Controls ── */
-.cs-seg { flex-shrink: 0; }
+.cs-seg {
+  flex-shrink: 0;
+}
 .cs-seg .seg-btn {
   flex: 0 0 auto;
   padding: 6px 12px;
@@ -300,8 +340,13 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.cs-stepper input:focus { outline: none; box-shadow: none; }
-.cs-stepper:focus-within { border-color: var(--accent); }
+.cs-stepper input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.cs-stepper:focus-within {
+  border-color: var(--accent);
+}
 .cs-unit {
   align-self: center;
   margin: 0 6px 0 -6px;
@@ -315,15 +360,33 @@
   font-weight: 700;
   color: var(--text-dim);
   background: var(--panel);
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
-.cs-step:first-child { border-right: 1px solid var(--border); }
-.cs-step:last-child  { border-left: 1px solid var(--border); }
-.cs-step:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.cs-step:first-child {
+  border-right: 1px solid var(--border);
+}
+.cs-step:last-child {
+  border-left: 1px solid var(--border);
+}
+.cs-step:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
 
 /* An on/off switch: the knob slides over and the track takes the accent. */
-.cs-switch { position: relative; flex-shrink: 0; cursor: pointer; }
-.cs-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cs-switch {
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.cs-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
 .cs-switch-track {
   display: block;
   width: 40px;
@@ -332,7 +395,9 @@
   border-radius: 11px;
   background: var(--field);
   box-shadow: inset 0 1px 2px var(--emboss-lo);
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 .cs-switch-track::after {
   content: '';
@@ -343,17 +408,39 @@
   height: 16px;
   border-radius: 50%;
   background: var(--panel);
-  box-shadow: 0 1px 2px var(--emboss-lo), inset 0 1px 0 var(--emboss-hi);
+  box-shadow:
+    0 1px 2px var(--emboss-lo),
+    inset 0 1px 0 var(--emboss-hi);
   transition: transform 0.15s;
 }
-.cs-switch input:checked + .cs-switch-track { background: var(--accent); border-color: var(--accent-soft); }
-.cs-switch input:checked + .cs-switch-track::after { transform: translateX(18px); }
-.cs-switch input:focus-visible + .cs-switch-track { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.cs-switch input:checked + .cs-switch-track {
+  background: var(--accent);
+  border-color: var(--accent-soft);
+}
+.cs-switch input:checked + .cs-switch-track::after {
+  transform: translateX(18px);
+}
+.cs-switch input:focus-visible + .cs-switch-track {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
 
 /* Homebrew types as toggle chips: lit when allowed, struck through when not. */
-.cs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.cs-chip { position: relative; cursor: pointer; }
-.cs-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cs-chip {
+  position: relative;
+  cursor: pointer;
+}
+.cs-chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
 .cs-chip span {
   display: inline-flex;
   align-items: center;
@@ -365,10 +452,18 @@
   color: var(--text-dim);
   text-decoration: line-through;
   background: var(--field);
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
 }
-.cs-chip span::before { content: '✕'; font-size: 9px; }
-.cs-chip:hover span { border-color: var(--accent); }
+.cs-chip span::before {
+  content: '✕';
+  font-size: 9px;
+}
+.cs-chip:hover span {
+  border-color: var(--accent);
+}
 .cs-chip input:checked + span {
   color: var(--on-accent);
   text-decoration: none;
@@ -376,8 +471,13 @@
   border-color: var(--accent-soft);
   box-shadow: inset 0 1px 0 var(--emboss-hi);
 }
-.cs-chip input:checked + span::before { content: '✓'; }
-.cs-chip input:focus-visible + span { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.cs-chip input:checked + span::before {
+  content: '✓';
+}
+.cs-chip input:focus-visible + span {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
 
 /* ── Footer: pinned to the bottom of the scrolling sheet ── */
 .modal-footer.cs-footer {
@@ -390,7 +490,9 @@
   border-top: 1px solid var(--border);
   box-shadow: 0 -6px 12px -8px var(--emboss-lo);
 }
-.cs-reset { margin-right: auto; }
+.cs-reset {
+  margin-right: auto;
+}
 .cs-dirty {
   display: inline-flex;
   align-items: center;
@@ -408,6 +510,12 @@
 }
 
 @media (max-width: 600px) {
-  .cs-row { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .cs-card-summary { display: none; }
+  .cs-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .cs-card-summary {
+    display: none;
+  }
 }

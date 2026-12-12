@@ -9,13 +9,13 @@
 // it and the shadow it casts, all in one picture. The desk colour is the user's
 // to pick, so the picture is painted here from the live palette, not shipped.
 
-const PAPER_TEAR_SRC = 'img/paper-tear.png';     // alpha of the torn sheet
-const PAPER_RIM_SRC = 'img/paper-tear-rim.png';  // alpha of the burn and cast shadow
+const PAPER_TEAR_SRC = 'img/paper-tear.png'; // alpha of the torn sheet
+const PAPER_RIM_SRC = 'img/paper-tear-rim.png'; // alpha of the burn and cast shadow
 const PAPER_OUTSET = 28; // image px (2×) past the box; no paper lies there to hide, only shadow
 const IS_PAPER_COVER_NEEDED = !CSS.supports('-webkit-mask-box-image', 'none');
 
 let paperMasksPromise = null;
-let paperCoverKey = '';     // the colours the current (or in-flight) picture was painted in
+let paperCoverKey = ''; // the colours the current (or in-flight) picture was painted in
 let paperCoverUrl = null;
 let isPaperCoverQueued = false;
 

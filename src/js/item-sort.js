@@ -12,7 +12,7 @@ const ITEM_SORT_KEY = 'dnd_inventory_sort';
 const ITEM_SORT_KEYS = {
   // Descending: an unknown rarity indexes -1 and falls to the bottom.
   rarity: (a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity),
-  name:   (a, b) => a.name.localeCompare(b.name),
+  name: (a, b) => a.name.localeCompare(b.name),
   weight: (a, b) => _getItemSortWeight(a) - _getItemSortWeight(b),
 };
 
@@ -20,12 +20,12 @@ const ITEM_SORT_KEYS = {
 // two directions in that mode's own words ("Worst first", not "reversed").
 const ITEM_SORTS = [
   { id: 'rarity', label: 'Rarity', keys: ['rarity', 'name', 'weight'], dir: ['Best first', 'Worst first'] },
-  { id: 'name',   label: 'Name',   keys: ['name', 'rarity', 'weight'], dir: ['A to Z', 'Z to A'] },
+  { id: 'name', label: 'Name', keys: ['name', 'rarity', 'weight'], dir: ['A to Z', 'Z to A'] },
   { id: 'weight', label: 'Weight', keys: ['weight', 'rarity', 'name'], dir: ['Lightest first', 'Heaviest first'] },
 ];
 
-const sortMenuEl   = document.getElementById('sort-menu');
-const sortBtnEl    = document.getElementById('sort-btn');
+const sortMenuEl = document.getElementById('sort-menu');
+const sortBtnEl = document.getElementById('sort-btn');
 const sortDirBtnEl = document.getElementById('sort-dir-btn');
 
 // What a card claims to weigh, the same figure the Browse card prints, so the
@@ -48,17 +48,24 @@ function loadItemSort() {
       if (ITEM_SORTS.some(s => s.id === data.id)) state.itemSort = data.id;
       state.itemSortReverse = !!data.reverse;
     }
-  } catch (e) { /* storage disabled or corrupt: the defaults stand */ }
+  } catch (e) {
+    /* storage disabled or corrupt: the defaults stand */
+  }
   _updateSortButton();
 }
 
 function _saveItemSort() {
   try {
-    localStorage.setItem(ITEM_SORT_KEY, JSON.stringify({
-      id: state.itemSort,
-      reverse: state.itemSortReverse,
-    }));
-  } catch (e) { /* non-fatal */ }
+    localStorage.setItem(
+      ITEM_SORT_KEY,
+      JSON.stringify({
+        id: state.itemSort,
+        reverse: state.itemSortReverse,
+      }),
+    );
+  } catch (e) {
+    /* non-fatal */
+  }
 }
 
 function _setItemSort(id) {
@@ -125,7 +132,7 @@ function _showSortMenu() {
   const r = sortBtnEl.getBoundingClientRect();
   const w = sortMenuEl.offsetWidth;
   sortMenuEl.style.left = Math.max(4, Math.min(r.left, window.innerWidth - w - 4)) + 'px';
-  sortMenuEl.style.top  = (r.bottom + 4) + 'px';
+  sortMenuEl.style.top = r.bottom + 4 + 'px';
 }
 
 function _hideSortMenu() {

@@ -22,15 +22,25 @@
   background: var(--panel);
   border: 1px solid var(--border2);
   box-shadow: var(--shadow-soft);
-  transition: transform 0.15s, border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 #map-btn:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--panel));
 }
-#map-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-#map-btn .ico { width: 1em; height: 1em; }
+#map-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+#map-btn .ico {
+  width: 1em;
+  height: 1em;
+}
 
 /* A map is up: a slowly blinking dot on the button. */
 #map-btn::after {
@@ -46,16 +56,27 @@
   animation: map-btn-blink 2.4s ease-in-out infinite;
 }
 @keyframes map-btn-blink {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.15; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  #map-btn::after { animation: none; }
+  #map-btn::after {
+    animation: none;
+  }
 }
 
 #dice-dock.has-map-btn #short-rest-btn,
-#dice-dock.has-map-btn #short-rest-tray { top: 102px; }
-#dice-dock.has-map-btn #long-rest-btn   { top: 144px; }
+#dice-dock.has-map-btn #short-rest-tray {
+  top: 102px;
+}
+#dice-dock.has-map-btn #long-rest-btn {
+  top: 144px;
+}
 
 /* ─── THE MAP VIEW ────────────────────────────────────── */
 /* The third view of the middle panel, and one switch drives the swap exactly as
@@ -67,7 +88,9 @@
    the screen over to show one cost the reader the character tabs above it, the
    chat beside it and, for a GM, the Maps pane holding the very grid controls
    they were trying to line the board up with. */
-#battlemap-view { display: none; }
+#battlemap-view {
+  display: none;
+}
 #inventory-panel.map-view #battlemap-view {
   display: flex;
   flex: 1;
@@ -79,12 +102,16 @@
 #inventory-panel.map-view #stash-section,
 #inventory-panel.map-view #container-tabs,
 #inventory-panel.map-view #character-sheet,
-#inventory-panel.map-view #spell-sheet { display: none; }
+#inventory-panel.map-view #spell-sheet {
+  display: none;
+}
 
 /* The map belongs to the table rather than to a character, so a GM with nobody
    selected is allowed to be looking at one — and the placeholder that otherwise
    paints over this whole panel would bury it. */
-#inventory-panel.map-view #gm-placeholder { display: none; }
+#inventory-panel.map-view #gm-placeholder {
+  display: none;
+}
 
 #map-toolbar {
   flex-shrink: 0;
@@ -159,9 +186,13 @@
   font-weight: 600;
   border-radius: 3px;
   color: var(--text-dim);
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
-.map-tool:hover:not(.active) { color: var(--text); }
+.map-tool:hover:not(.active) {
+  color: var(--text);
+}
 .map-tool.active {
   color: var(--on-accent);
   background: var(--accent);
@@ -180,7 +211,10 @@
   border-color: var(--accent);
 }
 
-#map-close-btn { font-size: 15px; line-height: 1; }
+#map-close-btn {
+  font-size: 15px;
+  line-height: 1;
+}
 
 /* The canvas fills whatever is left, and is sized in JS against this box. */
 #map-stage {
@@ -189,8 +223,7 @@
   min-height: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 70%),
-    var(--bg);
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 70%), var(--bg);
 }
 
 #map-canvas {
@@ -212,8 +245,16 @@
   color: var(--on-bg);
   pointer-events: none;
 }
-#map-empty .map-empty-icon { font-size: 34px; opacity: 0.5; }
-#map-empty p { font-size: 13px; opacity: 0.75; max-width: 44ch; line-height: 1.6; }
+#map-empty .map-empty-icon {
+  font-size: 34px;
+  opacity: 0.5;
+}
+#map-empty p {
+  font-size: 13px;
+  opacity: 0.75;
+  max-width: 44ch;
+  line-height: 1.6;
+}
 
 /* What the Grid tool is doing, said where it is being done — the two gestures,
    and the three numbers they are moving. Above the legend rather than beside it:
@@ -296,7 +337,9 @@
   padding: 10px 16px 0 0;
   background: radial-gradient(circle at 32% 32%, var(--accent-soft), var(--accent) 78%);
   border: 3px solid var(--border2);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
   color: var(--on-accent);
   pointer-events: none;
 }
@@ -331,12 +374,16 @@
   overflow: hidden;
   transition: border-color 0.15s;
 }
-.map-row:hover { border-color: var(--accent); }
+.map-row:hover {
+  border-color: var(--accent);
+}
 /* Revealed to the players; in play under the party. Two different facts, so
    two different marks — the left edge for the first, the whole outline (plus a
    tint) for the second, since a row has no other "is this the one" control. */
-.map-row.revealed { border-left-color: var(--accent); }
-.map-row.in-play  {
+.map-row.revealed {
+  border-left-color: var(--accent);
+}
+.map-row.in-play {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--panel));
 }
@@ -360,7 +407,12 @@
   background: var(--field) center / cover no-repeat;
 }
 
-.map-row-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.map-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
 .map-row-name {
   font-size: 12px;
   font-weight: 600;
@@ -369,7 +421,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.map-row-sub { font-size: 10px; color: var(--text-dim); }
+.map-row-sub {
+  font-size: 10px;
+  color: var(--text-dim);
+}
 
 .map-row-btn {
   flex-shrink: 0;
@@ -377,10 +432,18 @@
   font-size: 11px;
   color: var(--text-dim);
   border-left: 1px solid var(--border);
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
-.map-row-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.map-row-btn.on    { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.map-row-btn:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.map-row-btn.on {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
 
 .map-preview {
   display: block;
@@ -392,24 +455,42 @@
   background: var(--field) center / cover no-repeat;
   transition: border-color 0.15s;
 }
-.map-preview:hover { border-color: var(--accent); }
+.map-preview:hover {
+  border-color: var(--accent);
+}
 
-.map-open-btn { width: 100%; }
+.map-open-btn {
+  width: 100%;
+}
 
-.map-grid-controls { display: flex; flex-direction: column; gap: 5px; }
-.map-grid-row { display: flex; align-items: center; gap: 4px; }
+.map-grid-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.map-grid-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .map-grid-label {
   flex: 1;
   font-size: 11px;
   font-weight: 600;
   color: var(--text-dim);
 }
-.map-grid-row .shop-price-input { width: 62px; }
+.map-grid-row .shop-price-input {
+  width: 62px;
+}
 
 /* The Maps pane's list of what is on the board — one section per kind, a bin
    beside each heading. A row's --pc is the colour the piece is drawn in on the
    map (mapPieceColor()), so the swatch matches the halo hovering it draws. */
-.map-piece-hdr { display: flex; align-items: center; gap: 6px; }
+.map-piece-hdr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .map-piece-clear {
   margin-left: auto;
   display: flex;
@@ -420,12 +501,24 @@
   border-radius: 3px;
   font-size: 12px;
   color: var(--text-dim);
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
-.map-piece-clear:hover:not(:disabled) { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
-.map-piece-clear:disabled { opacity: 0.35; cursor: default; }
+.map-piece-clear:hover:not(:disabled) {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.map-piece-clear:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 
-.map-piece-list { display: flex; flex-direction: column; gap: 1px; }
+.map-piece-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
 .map-piece {
   display: flex;
   align-items: center;
@@ -438,7 +531,9 @@
   color: var(--text);
   transition: background 0.15s;
 }
-.map-piece:hover { background: color-mix(in srgb, var(--pc) 16%, transparent); }
+.map-piece:hover {
+  background: color-mix(in srgb, var(--pc) 16%, transparent);
+}
 .map-piece-dot {
   flex-shrink: 0;
   width: 10px;
@@ -455,10 +550,26 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.map-piece-sub { flex-shrink: 0; font-size: 10px; color: var(--text-dim); }
-.map-piece-x { flex-shrink: 0; font-size: 10px; color: var(--danger); opacity: 0; transition: opacity 0.15s; }
-.map-piece:hover .map-piece-x { opacity: 1; }
-.map-piece-empty { font-size: 10px; color: var(--text-dim); padding: 2px 6px; }
+.map-piece-sub {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+.map-piece-x {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--danger);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.map-piece:hover .map-piece-x {
+  opacity: 1;
+}
+.map-piece-empty {
+  font-size: 10px;
+  color: var(--text-dim);
+  padding: 2px 6px;
+}
 
 /* ─── THE IMPORT DIALOG ──────────────────────────────────── */
 #map-modal-preview {
@@ -469,15 +580,24 @@
   background: var(--field) center / contain no-repeat;
 }
 #map-modal-preview.empty {
-  background-image: repeating-linear-gradient(45deg,
-    transparent 0 8px, color-mix(in srgb, var(--border) 55%, transparent) 8px 9px);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 8px,
+    color-mix(in srgb, var(--border) 55%, transparent) 8px 9px
+  );
 }
-#map-modal-status { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
+#map-modal-status {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
 
 /* The one native control in the app, and it arrives with the OS's own button
    inside it. Styled back to a .btn-sm so the dialog does not have a piece of
    Chrome sitting in the middle of it. */
-#map-file-input { padding: 4px; }
+#map-file-input {
+  padding: 4px;
+}
 #map-file-input::file-selector-button {
   margin-right: 8px;
   padding: 4px 10px;
@@ -495,15 +615,25 @@
   border-color: var(--accent);
 }
 
-.map-url-row { display: flex; gap: 5px; }
-.map-url-row input { flex: 1; }
+.map-url-row {
+  display: flex;
+  gap: 5px;
+}
+.map-url-row input {
+  flex: 1;
+}
 
 /* ─── THE CREATURE DIALOG ────────────────────────────────── */
 /* Hostility is the token's whole colour, so the buttons that choose it are
    coloured by what they choose rather than by the accent — the one place in the
    app where the control has to look like its own answer. `--hc` is set in JS
    from HOSTILITY, which is the same map the canvas reads. */
-.hostility-btn { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.hostility-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
 .hostility-dot {
   width: 11px;
   height: 11px;
@@ -533,9 +663,15 @@
   border-radius: 50%;
   border: 2px solid var(--border);
   background: var(--field);
-  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    background 0.15s;
 }
-.creature-icon-btn:hover { transform: translateY(-1px); border-color: var(--hc); }
+.creature-icon-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--hc);
+}
 .creature-icon-btn.active {
   border-color: var(--hc);
   background: color-mix(in srgb, var(--hc) 20%, var(--field));

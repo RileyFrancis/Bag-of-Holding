@@ -14,10 +14,23 @@ const REF_HOVER_DELAY_MS = 300;
 
 // What one thing of each ref kind is called, for a card's subtitle.
 const REF_KIND_SINGULAR = {
-  spell: 'Spell', feat: 'Feat', item: 'Item', class: 'Class', subclass: 'Subclass', species: 'Species',
-  background: 'Background', feature: 'Feature', ability: 'Ability', skill: 'Skill', save: 'Saving Throw',
-  armor: 'Armor Training', weapon: 'Weapon Proficiency', tool: 'Tool', language: 'Language',
-  condition: 'Condition', 'damage-type': 'Damage Type',
+  spell: 'Spell',
+  feat: 'Feat',
+  item: 'Item',
+  class: 'Class',
+  subclass: 'Subclass',
+  species: 'Species',
+  background: 'Background',
+  feature: 'Feature',
+  ability: 'Ability',
+  skill: 'Skill',
+  save: 'Saving Throw',
+  armor: 'Armor Training',
+  weapon: 'Weapon Proficiency',
+  tool: 'Tool',
+  language: 'Language',
+  condition: 'Condition',
+  'damage-type': 'Damage Type',
 };
 
 let refHoverTimer = null;
@@ -67,10 +80,18 @@ function _buildEffectChip(node) {
   chip.dataset.tag = node.name;
   const f = node.fields;
   switch (node.name) {
-    case 'stat':   chip.textContent = _getStatChipText(f); break;
-    case 'grant':  _fillGrantChip(chip, f); break;
-    case 'prof':   chip.append(f.level?.value === 'expertise' ? 'Expertise in ' : 'Proficiency in ', _buildValueChip(f.what)); break;
-    case 'choice': _fillChoiceChip(chip, f); break;
+    case 'stat':
+      chip.textContent = _getStatChipText(f);
+      break;
+    case 'grant':
+      _fillGrantChip(chip, f);
+      break;
+    case 'prof':
+      chip.append(f.level?.value === 'expertise' ? 'Expertise in ' : 'Proficiency in ', _buildValueChip(f.what));
+      break;
+    case 'choice':
+      _fillChoiceChip(chip, f);
+      break;
   }
   const problems = getTagProblems(node);
   if (problems.length) {
@@ -121,7 +142,10 @@ function _fillChoiceChip(chip, f) {
   const label = _createChipSpan('tag-choice-label');
   label.textContent = `Choose ${typeof count === 'number' ? count : '?'}:`;
   chip.append(label, ' ');
-  if (!options.length) { chip.append(_createMissingValue()); return; }
+  if (!options.length) {
+    chip.append(_createMissingValue());
+    return;
+  }
   const separator = count === 1 ? ' or ' : ', ';
   options.forEach((option, i) => {
     if (i) chip.append(separator);
@@ -162,7 +186,10 @@ function _showRefHoverCard(chip, x, y) {
   if (!chip.isConnected) return;
   const { refKind: kind, refId: id } = chip.dataset;
   if (kind === 'spell' && showSpellCardAt(id, x, y)) return;
-  if (kind === 'item' && state.db[id]) { showTemplateTooltip(id, x, y); return; }
+  if (kind === 'item' && state.db[id]) {
+    showTemplateTooltip(id, x, y);
+    return;
+  }
   const info = _getRefCardInfo(kind, id);
   _renderRefInfoCard(info, x, y);
 }
@@ -172,22 +199,32 @@ function _getRefCardInfo(kind, id) {
   const entry = resolveRef(kind, id);
   const what = REF_KIND_SINGULAR[kind] ?? kind;
   if (!entry) {
-    return { title: id, subtitle: `${what} · not found`,
-      description: `This links to a ${what.toLowerCase()} that doesn't exist or isn't enabled here.` };
+    return {
+      title: id,
+      subtitle: `${what} · not found`,
+      description: `This links to a ${what.toLowerCase()} that doesn't exist or isn't enabled here.`,
+    };
   }
   const info = { title: entry.name, subtitle: entry.detail ? `${what} · ${entry.detail}` : what, description: '' };
   switch (kind) {
-    case 'feat':       return { ...info, ..._getFeatCardInfo(id) };
-    case 'feature':    return { ...info, description: findFeatureById(id)?.description ?? '' };
-    case 'condition':  return { ...info, description: getStatusById(id)?.description ?? '' };
-    case 'class':      return { ...info, subtitle: _getClassCardSubtitle(findClassByName(id)) };
-    case 'species':    return { ...info, ..._getSpeciesCardInfo(findSpeciesByName(id)) };
-    case 'background': return { ...info, description: getUsableHomebrewOfKind('background').find(b => b.id === id)?.description ?? '' };
+    case 'feat':
+      return { ...info, ..._getFeatCardInfo(id) };
+    case 'feature':
+      return { ...info, description: findFeatureById(id)?.description ?? '' };
+    case 'condition':
+      return { ...info, description: getStatusById(id)?.description ?? '' };
+    case 'class':
+      return { ...info, subtitle: _getClassCardSubtitle(findClassByName(id)) };
+    case 'species':
+      return { ...info, ..._getSpeciesCardInfo(findSpeciesByName(id)) };
+    case 'background':
+      return { ...info, description: getUsableHomebrewOfKind('background').find(b => b.id === id)?.description ?? '' };
     case 'skill': {
       const ability = ABILITIES.find(a => a.id === SKILLS.find(s => s.id === id)?.ability);
       return ability ? { ...info, subtitle: `Skill · ${ability.label}` } : info;
     }
-    default:           return info;
+    default:
+      return info;
   }
 }
 

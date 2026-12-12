@@ -42,10 +42,10 @@
   inset: -0.5in;
   z-index: -1;
   pointer-events: none; /* the whole app is drag-driven; this must never take a click */
-  background-image:
-    linear-gradient(var(--paper-veil), var(--paper-veil)),
-    var(--paper-tile);
-  background-size: auto, var(--paper-tile-w) auto;
+  background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--paper-tile);
+  background-size:
+    auto,
+    var(--paper-tile-w) auto;
   background-repeat: repeat, repeat;
   box-shadow: inset 0 0 38px 10px var(--paper-edge);
   /* Order matters: the tear happens first, then the shadow is cast from the
@@ -119,9 +119,17 @@ html.paper-cover .paper-sheet::after {
      draws — twice over, and in the wrong place. */
   background: transparent;
 }
-#grid-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-#grid-scroll::-webkit-scrollbar-track { background: transparent; }
-#grid-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+#grid-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+#grid-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+#grid-scroll::-webkit-scrollbar-thumb {
+  background: var(--border2);
+  border-radius: 3px;
+}
 
 /* The pack itself — a leather-bound frame around the carry grid */
 #inventory-grid {
@@ -149,15 +157,29 @@ html.paper-cover .paper-sheet::after {
   position: relative;
   transition: background 0.1s;
 }
-.grid-cell.zone-enc   { border-color: var(--zone-enc-line);   background: var(--zone-enc-bg); }
-.grid-cell.zone-heavy { border-color: var(--zone-heavy-line); background: var(--zone-heavy-bg); }
+.grid-cell.zone-enc {
+  border-color: var(--zone-enc-line);
+  background: var(--zone-enc-bg);
+}
+.grid-cell.zone-heavy {
+  border-color: var(--zone-heavy-line);
+  background: var(--zone-heavy-bg);
+}
 
-.grid-cell.highlight-valid   { background: var(--ghost-valid) !important; }
-.grid-cell.highlight-invalid { background: var(--ghost-invalid) !important; }
+.grid-cell.highlight-valid {
+  background: var(--ghost-valid) !important;
+}
+.grid-cell.highlight-invalid {
+  background: var(--ghost-invalid) !important;
+}
 
 /* Zone boundary lines — extra top border on first row of enc/heavy zones */
-.grid-cell.zone-boundary-enc   { border-top: 2px solid color-mix(in srgb, var(--zone-boundary-enc) 65%, transparent); }
-.grid-cell.zone-boundary-heavy { border-top: 2px solid color-mix(in srgb, var(--zone-boundary-heavy) 65%, transparent); }
+.grid-cell.zone-boundary-enc {
+  border-top: 2px solid color-mix(in srgb, var(--zone-boundary-enc) 65%, transparent);
+}
+.grid-cell.zone-boundary-heavy {
+  border-top: 2px solid color-mix(in srgb, var(--zone-boundary-heavy) 65%, transparent);
+}
 
 /* ─── PLACED ITEMS ───────────────────────────────────────── */
 .placed-item {
@@ -167,7 +189,9 @@ html.paper-cover .paper-sheet::after {
   transition: filter 0.1s;
   pointer-events: none; /* bounding box is invisible to events */
 }
-.placed-item.dragging-source { opacity: 0.2; }
+.placed-item.dragging-source {
+  opacity: 0.2;
+}
 
 .placed-item.selected .item-cell.filled {
   filter: brightness(1.4);
@@ -185,9 +209,15 @@ html.paper-cover .paper-sheet::after {
   pointer-events: auto; /* only filled cells capture events */
   cursor: grab;
 }
-.item-cell.filled:active { cursor: grabbing; }
-.placed-item.dragging-source .item-cell.filled { pointer-events: none; }
-.placed-item:hover .item-cell.filled { filter: brightness(1.25); }
+.item-cell.filled:active {
+  cursor: grabbing;
+}
+.placed-item.dragging-source .item-cell.filled {
+  pointer-events: none;
+}
+.placed-item:hover .item-cell.filled {
+  filter: brightness(1.25);
+}
 .item-cell.empty {
   background: transparent !important;
   border: none !important;
@@ -241,15 +271,31 @@ html.paper-cover .paper-sheet::after {
 }
 
 /* Rarity colors */
-.rarity-common    { --rc: var(--rarity-common);    }
-.rarity-uncommon  { --rc: var(--rarity-uncommon);  }
-.rarity-rare      { --rc: var(--rarity-rare);      }
-.rarity-very_rare { --rc: var(--rarity-very_rare); }
-.rarity-legendary { --rc: var(--rarity-legendary); }
-.rarity-artifact  { --rc: var(--rarity-artifact);  }
-.rarity-special   { --rc: var(--rarity-special);   }
+.rarity-common {
+  --rc: var(--rarity-common);
+}
+.rarity-uncommon {
+  --rc: var(--rarity-uncommon);
+}
+.rarity-rare {
+  --rc: var(--rarity-rare);
+}
+.rarity-very_rare {
+  --rc: var(--rarity-very_rare);
+}
+.rarity-legendary {
+  --rc: var(--rarity-legendary);
+}
+.rarity-artifact {
+  --rc: var(--rarity-artifact);
+}
+.rarity-special {
+  --rc: var(--rarity-special);
+}
 /* Spoiled food trades its rarity edge for the rot tint. */
-.placed-item.spoiled { --rc: var(--spoiled); }
+.placed-item.spoiled {
+  --rc: var(--spoiled);
+}
 
 .item-cell.filled {
   background: color-mix(in srgb, var(--rc) 26%, transparent);
@@ -257,7 +303,7 @@ html.paper-cover .paper-sheet::after {
   box-shadow: inset 0 0 6px color-mix(in srgb, var(--rc) 32%, transparent);
 }
 /* Items need more fill on the dark ground to read as solid objects */
-:root[data-theme="dark"] .item-cell.filled {
+:root[data-theme='dark'] .item-cell.filled {
   background: color-mix(in srgb, var(--rc) 35%, transparent);
   box-shadow: inset 0 0 6px color-mix(in srgb, var(--rc) 40%, transparent);
 }
@@ -273,7 +319,9 @@ html.paper-cover .paper-sheet::after {
 }
 #inventory-panel.sheet-view #inv-layout-dock,
 #inventory-panel.spell-view #inv-layout-dock,
-#inventory-panel.map-view #inv-layout-dock { display: none; }
+#inventory-panel.map-view #inv-layout-dock {
+  display: none;
+}
 
 #inv-layout-btn {
   position: absolute;
@@ -289,14 +337,20 @@ html.paper-cover .paper-sheet::after {
   background: var(--panel);
   border: 1px solid var(--border2);
   box-shadow: var(--shadow-soft);
-  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    background 0.15s;
 }
 #inv-layout-btn:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--panel));
 }
-#inv-layout-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+#inv-layout-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
 #inv-layout-btn svg {
   width: 20px;
   height: 20px;
@@ -308,10 +362,14 @@ html.paper-cover .paper-sheet::after {
 }
 /* The icon shows the layout a click switches to. */
 #inventory-panel.list-layout #inv-layout-btn .inv-layout-ico-list,
-#inventory-panel:not(.list-layout) #inv-layout-btn .inv-layout-ico-grid { display: none; }
+#inventory-panel:not(.list-layout) #inv-layout-btn .inv-layout-ico-grid {
+  display: none;
+}
 
 #inventory-panel.list-layout #inventory-grid,
-#inventory-panel:not(.list-layout) #inventory-list { display: none; }
+#inventory-panel:not(.list-layout) #inventory-list {
+  display: none;
+}
 
 /* As wide as the main grid, so the paper doesn't jump when the layout swaps. */
 #inventory-list {
@@ -346,12 +404,22 @@ html.paper-cover .paper-sheet::after {
   cursor: pointer;
   transition: background 0.12s;
 }
-.inv-list-row:hover { background: color-mix(in srgb, var(--rc) 14%, transparent); }
-.inv-list-row.spoiled { --rc: var(--spoiled); }
-.inv-list-row.just-added { animation: inv-list-flash 1.2s ease-out; }
+.inv-list-row:hover {
+  background: color-mix(in srgb, var(--rc) 14%, transparent);
+}
+.inv-list-row.spoiled {
+  --rc: var(--spoiled);
+}
+.inv-list-row.just-added {
+  animation: inv-list-flash 1.2s ease-out;
+}
 @keyframes inv-list-flash {
-  from { background: color-mix(in srgb, var(--accent) 30%, transparent); }
-  to   { background: transparent; }
+  from {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  to {
+    background: transparent;
+  }
 }
 
 .inv-list-row .inv-list-swatch {
@@ -365,7 +433,9 @@ html.paper-cover .paper-sheet::after {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.inv-list-row .inv-list-name { font-weight: 600; }
+.inv-list-row .inv-list-name {
+  font-weight: 600;
+}
 .inv-list-equipped {
   margin-left: 8px;
   font-size: 12px;
@@ -379,7 +449,9 @@ html.paper-cover .paper-sheet::after {
   white-space: nowrap;
 }
 .inv-list-row .inv-list-weight,
-.inv-list-row .inv-list-value { color: var(--text-dim); }
+.inv-list-row .inv-list-value {
+  color: var(--text-dim);
+}
 
 .inv-list-empty {
   padding: 40px 0;
@@ -397,9 +469,12 @@ html.paper-cover .paper-sheet::after {
   opacity: 0.85;
 }
 #drag-ghost.valid .item-cell.filled {
-  box-shadow: inset 0 0 12px var(--ghost-valid-glow), 0 0 8px var(--ghost-valid);
+  box-shadow:
+    inset 0 0 12px var(--ghost-valid-glow),
+    0 0 8px var(--ghost-valid);
 }
 #drag-ghost.invalid .item-cell.filled {
-  box-shadow: inset 0 0 12px var(--ghost-invalid-glow), 0 0 8px var(--ghost-invalid);
+  box-shadow:
+    inset 0 0 12px var(--ghost-invalid-glow),
+    0 0 8px var(--ghost-invalid);
 }
-

@@ -12,7 +12,9 @@
   border-radius: 6px;
   padding: 10px 12px;
   pointer-events: none;
-  box-shadow: var(--shadow-deep), inset 0 0 0 1px var(--emboss-hi);
+  box-shadow:
+    var(--shadow-deep),
+    inset 0 0 0 1px var(--emboss-hi);
 }
 
 .tip-header {
@@ -43,7 +45,9 @@
   margin-bottom: 3px;
 }
 
-.tip-row span:last-child { color: var(--text); }
+.tip-row span:last-child {
+  color: var(--text);
+}
 
 .tip-desc {
   font-size: 11px;
@@ -56,21 +60,37 @@
    square for a long description (squareUpTooltip() in tooltip.js), and never
    scrolls (pointer-events: none up top), so this stays compact — a table
    just shrinks its own columns rather than growing the box. */
-.tip-desc > :first-child { margin-top: 0; }
-.tip-desc > :last-child { margin-bottom: 0; }
+.tip-desc > :first-child {
+  margin-top: 0;
+}
+.tip-desc > :last-child {
+  margin-bottom: 0;
+}
 
-.tip-desc p { margin: 0 0 0.5em; }
+.tip-desc p {
+  margin: 0 0 0.5em;
+}
 
-.tip-desc h1, .tip-desc h2, .tip-desc h3,
-.tip-desc h4, .tip-desc h5, .tip-desc h6 {
+.tip-desc h1,
+.tip-desc h2,
+.tip-desc h3,
+.tip-desc h4,
+.tip-desc h5,
+.tip-desc h6 {
   margin: 0.6em 0 0.2em;
   font-size: 1em;
   font-weight: 700;
   color: var(--accent);
 }
 
-.tip-desc ul, .tip-desc ol { margin: 0 0 0.5em; padding-left: 1.2em; }
-.tip-desc li { margin-bottom: 0.1em; }
+.tip-desc ul,
+.tip-desc ol {
+  margin: 0 0 0.5em;
+  padding-left: 1.2em;
+}
+.tip-desc li {
+  margin-bottom: 0.1em;
+}
 
 .tip-desc blockquote {
   margin: 0 0 0.5em;
@@ -80,7 +100,7 @@
 
 .tip-desc code {
   padding: 0.05em 0.25em;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 0.92em;
   background: var(--field);
   border: 1px solid var(--border);
@@ -94,10 +114,20 @@
   border-radius: 4px;
   overflow-x: auto;
 }
-.tip-desc pre code { padding: 0; background: none; border: none; }
+.tip-desc pre code {
+  padding: 0;
+  background: none;
+  border: none;
+}
 
-.tip-desc strong, .tip-desc b { font-weight: 700; }
-.tip-desc em, .tip-desc i { font-style: italic; }
+.tip-desc strong,
+.tip-desc b {
+  font-weight: 700;
+}
+.tip-desc em,
+.tip-desc i {
+  font-style: italic;
+}
 
 .tip-desc table {
   width: 100%;
@@ -106,7 +136,8 @@
   border-collapse: collapse;
   font-size: 0.9em;
 }
-.tip-desc th, .tip-desc td {
+.tip-desc th,
+.tip-desc td {
   padding: 2px 4px;
   border: 1px solid var(--border);
   text-align: left;
@@ -130,4 +161,3 @@
   color: var(--accent);
   margin-bottom: 5px;
 }
-

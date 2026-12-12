@@ -32,7 +32,10 @@ const getTagFieldDef = T('getTagFieldDef');
 let failures = 0;
 let passes = 0;
 function check(isOk, label, detail = '') {
-  if (isOk) { passes++; return; }
+  if (isOk) {
+    passes++;
+    return;
+  }
   failures++;
   console.log(`FAIL ${label}${detail ? `\n     ${detail}` : ''}`);
 }
@@ -76,19 +79,42 @@ CANONICAL.forEach(s => {
 });
 
 // Loose spacing and field order canonicalise.
-check(serialize(parse('/stat{ value:1 ,stat : str,op:add }')) === '/stat{op: add, stat: str, value: 1}', 'fields canonicalise to schema order');
-check(serialize(parse('/stat{op: add, stat: str, value: 007}')) === '/stat{op: add, stat: str, value: 7}', 'numbers canonicalise');
+check(
+  serialize(parse('/stat{ value:1 ,stat : str,op:add }')) === '/stat{op: add, stat: str, value: 1}',
+  'fields canonicalise to schema order',
+);
+check(
+  serialize(parse('/stat{op: add, stat: str, value: 007}')) === '/stat{op: add, stat: str, value: 7}',
+  'numbers canonicalise',
+);
 check(serialize(parse('@spell:"mending"')) === '@spell:mending', 'a bare-safe quoted id loses its quotes');
 
 const nested = parse('/choice{count: 1, options: [/stat{op: add, stat: str, value: 1}, @spell:mending]}').children[0];
-check(nested.type === 'tag' && nested.fields.options.items[0].type === 'tag' && nested.fields.options.items[1].kind === 'spell', 'nested tree shape');
+check(
+  nested.type === 'tag' &&
+    nested.fields.options.items[0].type === 'tag' &&
+    nested.fields.options.items[1].kind === 'spell',
+  'nested tree shape',
+);
 
 // ─── PROSE STAYS PROSE ───
 
 [
-  'and/or', 'Pay @ 5 gp each', 'mail me@example.com', '1/2 of your speed', 'https://example.com/a/b',
-  '@spell without a colon', '@unknown:thing', '/unknown{a: 1}', '/Stat{op: add}', 'a / b { c }',
-  'C:\\path\\to', 'back\\slash', 'trailing \\', '\\\\', '{ braces } [ and ] "quotes"',
+  'and/or',
+  'Pay @ 5 gp each',
+  'mail me@example.com',
+  '1/2 of your speed',
+  'https://example.com/a/b',
+  '@spell without a colon',
+  '@unknown:thing',
+  '/unknown{a: 1}',
+  '/Stat{op: add}',
+  'a / b { c }',
+  'C:\\path\\to',
+  'back\\slash',
+  'trailing \\',
+  '\\\\',
+  '{ braces } [ and ] "quotes"',
 ].forEach(s => {
   const tree = parse(s);
   check(json(kinds(tree)) === '["text"]' && serialize(tree) === s, `prose untouched: ${s}`, json(tree));
@@ -115,7 +141,12 @@ check(json(parse(serialize(trailing))) === json(trailing), 'trailing backslash b
 
 function checkInvalid(s, label, expectRaw = null) {
   let tree;
-  try { tree = parse(s); } catch (e) { check(false, `never throws: ${label}`, e.stack); return null; }
+  try {
+    tree = parse(s);
+  } catch (e) {
+    check(false, `never throws: ${label}`, e.stack);
+    return null;
+  }
   const invalid = tree.children.find(n => n.type === 'invalid');
   check(!!invalid, `invalid node: ${label}`, json(tree).slice(0, 300));
   if (invalid && expectRaw !== null) check(invalid.raw === expectRaw, `invalid raw: ${label}`, json(invalid.raw));
@@ -143,8 +174,11 @@ checkInvalid('/grant{what: ' + '['.repeat(40) + ']'.repeat(40) + '}', 'deep plai
 
 const many = Array.from({ length: 300 }, () => '/stat{op: add, stat: str, value: 1}').join(' ');
 const manyTree = parse(many);
-check(countType(manyTree, 'tag') === 200 && countType(manyTree, 'invalid') === 100, '200 tags per string, the rest raw',
-  `${countType(manyTree, 'tag')} tags, ${countType(manyTree, 'invalid')} invalid`);
+check(
+  countType(manyTree, 'tag') === 200 && countType(manyTree, 'invalid') === 100,
+  '200 tags per string, the rest raw',
+  `${countType(manyTree, 'tag')} tags, ${countType(manyTree, 'invalid')} invalid`,
+);
 check(serialize(manyTree) === many, '300 tags round trip');
 
 const js = parse('/grant{what: @item:"javascript:alert(1)"} /stat{op: "javascript:alert(1)", stat: str, value: 1}');
@@ -153,7 +187,7 @@ check(js.children[2].fields.op.value === 'javascript:alert(1)', 'javascript: in 
 check(getTagProblems(js.children[2]).length > 0, 'a nonsense op is a type problem, not a crash');
 
 // Megabyte strings: one of plain prose with tag-like noise, one of an unclosed string.
-const noise = ('lorem /stat{ ipsum @spell: [ "quote { } /choice{count: 1, @ and/or \\ ').repeat(15000);
+const noise = 'lorem /stat{ ipsum @spell: [ "quote { } /choice{count: 1, @ and/or \\ '.repeat(15000);
 let started = Date.now();
 const noiseTree = parse(noise);
 check(Date.now() - started < 3000, 'megabyte noise parses quickly', `${Date.now() - started} ms`);
@@ -167,20 +201,66 @@ check(Date.now() - started < 3000, 'megabyte unclosed string is quick', `${Date.
 // Random strings from tag-ish pieces: parsing never throws, and the canonical
 // form is stable. A string with no tags or refs comes back byte for byte.
 
-const PIECES = ['/', '@', '\\', '{', '}', '[', ']', ':', ',', '"', ' ', '\n', 'a', '1', '-1', 'stat', 'choice',
-  'grant', 'prof', 'spell', 'skill', 'op', 'add', 'str', 'value', 'count', 'options', 'what', '/stat{', '@spell:',
-  '/choice{count: 1, options: [', 'level: expertise', '/prof{what: @skill:arcana, level: proficient}'];
+const PIECES = [
+  '/',
+  '@',
+  '\\',
+  '{',
+  '}',
+  '[',
+  ']',
+  ':',
+  ',',
+  '"',
+  ' ',
+  '\n',
+  'a',
+  '1',
+  '-1',
+  'stat',
+  'choice',
+  'grant',
+  'prof',
+  'spell',
+  'skill',
+  'op',
+  'add',
+  'str',
+  'value',
+  'count',
+  'options',
+  'what',
+  '/stat{',
+  '@spell:',
+  '/choice{count: 1, options: [',
+  'level: expertise',
+  '/prof{what: @skill:arcana, level: proficient}',
+];
 let seed = 12345;
-const random = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+const random = n => {
+  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+  return seed % n;
+};
 for (let c = 0; c < FUZZ_CASES; c++) {
   let s = '';
   const len = 1 + random(40);
   for (let i = 0; i < len; i++) s += PIECES[random(PIECES.length)];
   let tree;
-  try { tree = parse(s); } catch (e) { check(false, 'fuzz never throws', `${json(s)}\n     ${e.stack}`); continue; }
+  try {
+    tree = parse(s);
+  } catch (e) {
+    check(false, 'fuzz never throws', `${json(s)}\n     ${e.stack}`);
+    continue;
+  }
   const out = serialize(tree);
-  if (json(parse(out)) !== json(tree)) { check(false, 'fuzz round trip', json(s)); continue; }
-  if (serialize(parse(out)) !== out) { check(false, 'fuzz idempotent', json(s)); continue; }
+  if (json(parse(out)) !== json(tree)) {
+    check(false, 'fuzz round trip', json(s));
+    continue;
+  }
+  if (serialize(parse(out)) !== out) {
+    check(false, 'fuzz idempotent', json(s));
+    continue;
+  }
   if (!tree.children.some(n => n.type === 'tag' || n.type === 'ref') && out !== s) {
     check(false, 'fuzz prose byte for byte', `${json(s)}\n     → ${json(out)}`);
     continue;
@@ -195,34 +275,64 @@ const choiceNode = tagOf('/choice{count: 1, options: [@spell:a]}');
 check(!canFieldAccept('stat', 'value', choiceNode), 'a /choice is not a /stat value');
 check(!canFieldAccept('prof', 'what', tagOf('@spell:mending')), 'an @spell is not a /prof target');
 check(canFieldAccept('prof', 'what', tagOf('@skill:arcana')), 'an @skill is a /prof target');
-check(canFieldAccept('choice', 'options', parse('/choice{options: [@skill:arcana, @spell:x, /stat{op: add, stat: str, value: 1}]}').children[0].fields.options),
-  'a choice offers refs and effect tags');
-check(!canFieldAccept('choice', 'options', parse('/choice{options: [@class:wizard]}').children[0].fields.options),
-  'a choice cannot offer a class');
+check(
+  canFieldAccept(
+    'choice',
+    'options',
+    parse('/choice{options: [@skill:arcana, @spell:x, /stat{op: add, stat: str, value: 1}]}').children[0].fields
+      .options,
+  ),
+  'a choice offers refs and effect tags',
+);
+check(
+  !canFieldAccept('choice', 'options', parse('/choice{options: [@class:wizard]}').children[0].fields.options),
+  'a choice cannot offer a class',
+);
 check(!canFieldAccept('stat', 'stat', { type: 'word', value: 'luck' }), 'an unknown stat is refused');
 check(!canFieldAccept('choice', 'count', { type: 'number', value: 0 }), 'count must be 1 or more');
 check(canFieldAccept('stat', 'value', { type: 'number', value: -2 }), 'a stat value may be negative');
-check(!canFieldAccept('grant', 'prepared', { type: 'word', value: 'always' }, tagOf('/grant{what: @item:rope}')),
-  'prepared does not apply to an item grant');
-check(json(getTagNamesAcceptedBy(getTagFieldDef('choice', 'options').type)) === '["choice","stat","grant","prof"]',
-  'every starting tag is an option');
-check(json(getRefKindsAcceptedBy(getTagFieldDef('prof', 'what').type)) === '["skill","save","armor","weapon","tool","language"]',
-  'the /prof slot offers only proficiency kinds');
+check(
+  !canFieldAccept('grant', 'prepared', { type: 'word', value: 'always' }, tagOf('/grant{what: @item:rope}')),
+  'prepared does not apply to an item grant',
+);
+check(
+  json(getTagNamesAcceptedBy(getTagFieldDef('choice', 'options').type)) === '["choice","stat","grant","prof"]',
+  'every starting tag is an option',
+);
+check(
+  json(getRefKindsAcceptedBy(getTagFieldDef('prof', 'what').type)) ===
+    '["skill","save","armor","weapon","tool","language"]',
+  'the /prof slot offers only proficiency kinds',
+);
 
 const problemsOf = s => getTagProblems(tagOf(s)).map(p => p.message);
 check(problemsOf('/stat{op: add, stat: str, value: 1}').length === 0, 'a sound /stat has no problems');
 check(problemsOf('/stat{op: add}').length === 2, 'missing stat and value', json(problemsOf('/stat{op: add}')));
-check(problemsOf('/choice{count: 3, options: [@spell:a, @spell:b]}').some(m => m.includes('3 picks')), 'count larger than its options');
-check(problemsOf('/choice{count: 1, options: []}').some(m => m.includes('no options')), 'an empty choice');
-check(problemsOf('/grant{what: @item:rope, prepared: always}').some(m => m.includes('only applies')), 'prepared on an item');
+check(
+  problemsOf('/choice{count: 3, options: [@spell:a, @spell:b]}').some(m => m.includes('3 picks')),
+  'count larger than its options',
+);
+check(
+  problemsOf('/choice{count: 1, options: []}').some(m => m.includes('no options')),
+  'an empty choice',
+);
+check(
+  problemsOf('/grant{what: @item:rope, prepared: always}').some(m => m.includes('only applies')),
+  'prepared on an item',
+);
 const nestedProblems = getTagProblems(tagOf('/choice{count: 1, options: [/stat{op: add}]}'));
-check(nestedProblems.length === 2 && json(nestedProblems[0].path) === '["options",0,"stat"]', 'nested problems carry their path', json(nestedProblems));
+check(
+  nestedProblems.length === 2 && json(nestedProblems[0].path) === '["options",0,"stat"]',
+  'nested problems carry their path',
+  json(nestedProblems),
+);
 
 // ─── EXISTING DATA ───
 // No prose the app ships may be mistaken for a tag, or change on a round trip.
 
 const readJson = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
-const asText = d => (Array.isArray(d) ? d.map(b => (Array.isArray(b) ? b.join('\n') : String(b))).join('\n\n') : String(d ?? ''));
+const asText = d =>
+  Array.isArray(d) ? d.map(b => (Array.isArray(b) ? b.join('\n') : String(b))).join('\n\n') : String(d ?? '');
 const descriptions = [];
 const add = (where, d) => descriptions.push({ where, text: asText(d) });
 
@@ -243,10 +353,15 @@ descriptions.forEach(({ where, text }) => {
   const isPlain = tree.children.every(n => n.type === 'text');
   if (!isPlain || serialize(tree) !== text) {
     dataProblems++;
-    if (dataProblems <= 10) console.log(`     data: ${where} → ${json(tree.children.filter(n => n.type !== 'text')).slice(0, 200)}`);
+    if (dataProblems <= 10)
+      console.log(`     data: ${where} → ${json(tree.children.filter(n => n.type !== 'text')).slice(0, 200)}`);
   }
 });
-check(dataProblems === 0, `${descriptions.length} shipped descriptions parse as plain prose`, `${dataProblems} did not`);
+check(
+  dataProblems === 0,
+  `${descriptions.length} shipped descriptions parse as plain prose`,
+  `${dataProblems} did not`,
+);
 check(descriptions.length > 1000, 'the data scan found the descriptions', `${descriptions.length} found`);
 
 // A minimal RFC 4180 reader: quoted fields, doubled quotes, newlines in quotes.
@@ -259,17 +374,27 @@ function _readCsvRows(file) {
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (isQuoted) {
-      if (c === '"' && src[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') isQuoted = false;
+      if (c === '"' && src[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') isQuoted = false;
       else field += c;
     } else if (c === '"') isQuoted = true;
-    else if (c === ',') { row.push(field); field = ''; }
-    else if (c === '\n' || c === '\r') {
+    else if (c === ',') {
+      row.push(field);
+      field = '';
+    } else if (c === '\n' || c === '\r') {
       if (c === '\r' && src[i + 1] === '\n') i++;
-      row.push(field); rows.push(row); row = []; field = '';
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
     } else field += c;
   }
-  if (field || row.length) { row.push(field); rows.push(row); }
+  if (field || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
   const [header, ...body] = rows;
   return body.filter(r => r.length > 1).map(r => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
 }

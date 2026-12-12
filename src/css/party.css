@@ -22,7 +22,6 @@
   padding: 2px 10px;
 }
 
-
 /* ─── PARTY — SIDEBAR TAB ────────────────────────────────── */
 #tab-party {
   overflow-y: auto;
@@ -39,7 +38,9 @@
   text-align: center;
 }
 
-.party-idle-msg { color: var(--text-dim); }
+.party-idle-msg {
+  color: var(--text-dim);
+}
 
 #party-session {
   display: flex;
@@ -127,13 +128,19 @@
   transition: border-color 0.15s;
 }
 
-.party-player-entry.clickable { cursor: pointer; }
-.party-player-entry.clickable:hover { border-color: var(--accent); }
+.party-player-entry.clickable {
+  cursor: pointer;
+}
+.party-player-entry.clickable:hover {
+  border-color: var(--accent);
+}
 .party-player-entry.viewing {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, var(--panel));
 }
-.party-player-entry.own { border-style: dashed; }
+.party-player-entry.own {
+  border-style: dashed;
+}
 
 .party-entry-top {
   display: flex;
@@ -148,8 +155,14 @@
   flex-shrink: 0;
 }
 
-.party-dot.online  { background: var(--online); box-shadow: 0 0 6px color-mix(in srgb, var(--online) 55%, transparent); }
-.party-dot.offline { background: var(--text-dim); opacity: 0.5; }
+.party-dot.online {
+  background: var(--online);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--online) 55%, transparent);
+}
+.party-dot.offline {
+  background: var(--text-dim);
+  opacity: 0.5;
+}
 
 .party-player-name-text {
   font-size: 12px;
@@ -182,14 +195,18 @@
    different doors. This one class outlived it: the login modal's submit button
    wears it, and a full-width primary button in a narrow dialog is what it always
    described rather than anything about parties. */
-.party-action-btn { width: 100%; margin-bottom: 4px; }
+.party-action-btn {
+  width: 100%;
+  margin-bottom: 4px;
+}
 
 /* ─── PARTY — READ-ONLY MODE ─────────────────────────────── */
 body.party-readonly #new-item-btn,
 body.party-readonly #details-place-btn,
 body.party-readonly #details-edit-btn,
-body.party-readonly #details-delete-btn { display: none !important; }
-
+body.party-readonly #details-delete-btn {
+  display: none !important;
+}
 
 /* ─── PARTY — KICK ───────────────────────────────────────── */
 /* At the far end of the entry's top row, opposite the name. */

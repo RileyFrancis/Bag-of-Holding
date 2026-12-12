@@ -36,16 +36,14 @@ function _handleAuthStateChange(user) {
   // The first answer is Firebase restoring (or not) a session at boot — the
   // boot already opened the home screen, and the reader may have left it since.
   const restoredAtBoot = !state.auth.ready;
-  state.auth.user = user
-    ? { uid: user.uid, email: user.email, displayName: user.displayName }
-    : null;
+  state.auth.user = user ? { uid: user.uid, email: user.email, displayName: user.displayName } : null;
   state.auth.ready = true;
 
   _updateAuthUI();
-  renderHomeScreen();                  // the Campaigns section is gated on an account
-  renderMissingScreen();               // its Sign in button, likewise
-  renderChat();                        // who may speak just changed
-  onAuthUserChanged(state.auth.user);  // cloud-save.js picks it up from here
+  renderHomeScreen(); // the Campaigns section is gated on an account
+  renderMissingScreen(); // its Sign in button, likewise
+  renderChat(); // who may speak just changed
+  onAuthUserChanged(state.auth.user); // cloud-save.js picks it up from here
 
   if (!user) return;
 
@@ -76,13 +74,18 @@ function requireAuth(reason, action) {
   if (!firebaseAuth) {
     // No account is possible here, so say what is actually missing rather than
     // showing a login box that cannot work.
-    alert(firebaseDb
-      ? 'Sign-in is unavailable because the Firebase Auth SDK did not load.\n\n' +
-        'index.html pulls it from gstatic.com, so it needs a working network connection.'
-      : getPartyUnavailableMessage());
+    alert(
+      firebaseDb
+        ? 'Sign-in is unavailable because the Firebase Auth SDK did not load.\n\n' +
+            'index.html pulls it from gstatic.com, so it needs a working network connection.'
+        : getPartyUnavailableMessage(),
+    );
     return;
   }
-  if (isSignedIn()) { action(); return; }
+  if (isSignedIn()) {
+    action();
+    return;
+  }
   _openLoginModal(reason, action);
 }
 
@@ -130,28 +133,49 @@ function _showLoginError(message, kind = 'error') {
 // Firebase's codes are precise but unreadable; these are the ones a user can hit.
 function _getAuthErrorMessage(err) {
   switch (err && err.code) {
-    case 'auth/invalid-email':           return 'That does not look like an email address.';
-    case 'auth/missing-password':        return 'Enter your password.';
-    case 'auth/weak-password':           return 'Password needs to be at least 6 characters.';
-    case 'auth/email-already-in-use':    return 'That email already has an account — sign in instead.';
+    case 'auth/invalid-email':
+      return 'That does not look like an email address.';
+    case 'auth/missing-password':
+      return 'Enter your password.';
+    case 'auth/weak-password':
+      return 'Password needs to be at least 6 characters.';
+    case 'auth/email-already-in-use':
+      return 'That email already has an account — sign in instead.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-    case 'auth/invalid-login-credentials': return 'Wrong email or password.';
-    case 'auth/configuration-not-found':   return 'This Firebase project has no Authentication enabled yet. ' +
-                                                  'Open Firebase Console → Authentication → Get started, ' +
-                                                  'then switch on Email/Password and Google.';
-    case 'auth/too-many-requests':       return 'Too many attempts. Wait a minute and try again.';
-    case 'auth/network-request-failed':  return 'No connection to Firebase. Check your network.';
-    case 'auth/popup-closed-by-user':    return 'Google sign-in was closed before it finished.';
-    case 'auth/popup-blocked':           return 'Your browser blocked the Google popup. Allow popups for this site and try again.';
-    case 'auth/unauthorized-domain':     return 'This site is not an authorised domain for your Firebase project. ' +
-                                                 'Add it under Authentication → Settings → Authorized domains.';
-    case 'auth/user-mismatch':           return 'That is a different account from the one signed in here.';
-    case 'auth/requires-recent-login':   return 'For your security, sign in again and retry.';
-    case 'auth/operation-not-allowed':   return 'That sign-in method is switched off in your Firebase project. ' +
-                                                 'Enable it under Authentication → Sign-in method.';
-    default:                             return (err && err.message) || 'Sign-in failed.';
+    case 'auth/invalid-login-credentials':
+      return 'Wrong email or password.';
+    case 'auth/configuration-not-found':
+      return (
+        'This Firebase project has no Authentication enabled yet. ' +
+        'Open Firebase Console → Authentication → Get started, ' +
+        'then switch on Email/Password and Google.'
+      );
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Wait a minute and try again.';
+    case 'auth/network-request-failed':
+      return 'No connection to Firebase. Check your network.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in was closed before it finished.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google popup. Allow popups for this site and try again.';
+    case 'auth/unauthorized-domain':
+      return (
+        'This site is not an authorised domain for your Firebase project. ' +
+        'Add it under Authentication → Settings → Authorized domains.'
+      );
+    case 'auth/user-mismatch':
+      return 'That is a different account from the one signed in here.';
+    case 'auth/requires-recent-login':
+      return 'For your security, sign in again and retry.';
+    case 'auth/operation-not-allowed':
+      return (
+        'That sign-in method is switched off in your Firebase project. ' +
+        'Enable it under Authentication → Sign-in method.'
+      );
+    default:
+      return (err && err.message) || 'Sign-in failed.';
   }
 }
 
@@ -165,8 +189,14 @@ async function _submitLoginForm() {
   const password = document.getElementById('login-password').value;
   const displayName = document.getElementById('login-name').value.trim();
 
-  if (!email)    { _showLoginError('Enter your email address.'); return; }
-  if (!password) { _showLoginError('Enter your password.'); return; }
+  if (!email) {
+    _showLoginError('Enter your email address.');
+    return;
+  }
+  if (!password) {
+    _showLoginError('Enter your password.');
+    return;
+  }
 
   _setLoginBusy(true);
   _showLoginError('');
@@ -205,7 +235,10 @@ async function _signInWithGoogle() {
 
 async function _sendPasswordReset() {
   const email = document.getElementById('login-email').value.trim();
-  if (!email) { _showLoginError('Enter your email address first, then ask for a reset.'); return; }
+  if (!email) {
+    _showLoginError('Enter your email address first, then ask for a reset.');
+    return;
+  }
   try {
     await firebaseAuth.sendPasswordResetEmail(email);
     _showLoginError('Reset email sent to ' + email + '.', 'notice');
@@ -267,8 +300,11 @@ async function _submitDeleteAccount() {
   const user = firebaseAuth?.currentUser;
   if (!user || document.getElementById('delete-account-confirm-btn').disabled) return;
   const usesPassword = _hasPasswordSignIn(user);
-  const password =document.getElementById('delete-account-password').value;
-  if (usesPassword && !password) { _showDeleteAccountError('Enter your password.'); return; }
+  const password = document.getElementById('delete-account-password').value;
+  if (usesPassword && !password) {
+    _showDeleteAccountError('Enter your password.');
+    return;
+  }
 
   // Nothing awaits before the popup opens, or the browser blocks it as unprompted.
   _setDeleteAccountBusy(true);
@@ -300,8 +336,10 @@ async function _submitDeleteAccount() {
   hideModal('delete-account-modal');
   let message = 'Your account has been deleted.';
   if (unreachableCodes.length) {
-    message += '\n\nThese campaigns could not be reached, so your seat may still be in them: ' +
-      unreachableCodes.join(', ') + '. Their GM can remove you.';
+    message +=
+      '\n\nThese campaigns could not be reached, so your seat may still be in them: ' +
+      unreachableCodes.join(', ') +
+      '. Their GM can remove you.';
   }
   alert(message);
 }
@@ -327,7 +365,7 @@ function _updateAuthUI() {
   document.getElementById('account-signed-in').classList.toggle('hidden', !isUserSignedIn);
 
   if (isUserSignedIn) {
-    document.getElementById('account-name').textContent  = getAccountDisplayName();
+    document.getElementById('account-name').textContent = getAccountDisplayName();
     document.getElementById('account-email').textContent = state.auth.user.email || '';
   }
   updateCloudStatusUI();
@@ -344,14 +382,19 @@ document.getElementById('login-toggle-mode').addEventListener('click', () => {
 // Enter submits from any of the fields, as a login form should.
 document.querySelectorAll('#login-modal input').forEach(input => {
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); _submitLoginForm(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      _submitLoginForm();
+    }
   });
 });
 
 // Cancelling abandons whatever the sign-in was for — otherwise it would fire
 // unannounced the next time the user signed in for something else entirely.
 document.querySelectorAll('#login-modal .cancel-btn').forEach(btn => {
-  btn.addEventListener('click', () => { pendingAuthAction = null; });
+  btn.addEventListener('click', () => {
+    pendingAuthAction = null;
+  });
 });
 
 // The no-op (not null) keeps the reader where they were; with nothing pending,
@@ -368,5 +411,8 @@ document.getElementById('account-signout-btn').addEventListener('click', () => {
 document.getElementById('account-delete-btn').addEventListener('click', _openDeleteAccountModal);
 document.getElementById('delete-account-confirm-btn').addEventListener('click', _submitDeleteAccount);
 document.getElementById('delete-account-password').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); _submitDeleteAccount(); }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    _submitDeleteAccount();
+  }
 });

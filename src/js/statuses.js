@@ -39,17 +39,20 @@ function _loadDefaultStatuses() {
 
 function _sanitizeStatusList(raw) {
   if (!Array.isArray(raw)) return [];
-  return raw.map(s => {
-    const id = String(s?.id ?? '').trim();
-    const name = String(s?.name ?? '').trim();
-    if (!id || !name) return null;
-    return {
-      id, name,
-      derived: s.derived ? String(s.derived) : null,
-      maxLevel: Math.max(1, Math.min(99, parseInt(s.maxLevel, 10) || 1)),
-      description: normalizeDescription(s.description), // class-features.js
-    };
-  }).filter(Boolean);
+  return raw
+    .map(s => {
+      const id = String(s?.id ?? '').trim();
+      const name = String(s?.name ?? '').trim();
+      if (!id || !name) return null;
+      return {
+        id,
+        name,
+        derived: s.derived ? String(s.derived) : null,
+        maxLevel: Math.max(1, Math.min(99, parseInt(s.maxLevel, 10) || 1)),
+        description: normalizeDescription(s.description), // class-features.js
+      };
+    })
+    .filter(Boolean);
 }
 
 _loadDefaultStatuses();
@@ -75,7 +78,10 @@ function _getDerivedStatusIds() {
 // know is kept in the save but not drawn (filtered, not deleted).
 function _getPickedStatusIds(c = state.character) {
   const raw = Array.isArray(c.statuses) ? c.statuses : [];
-  return [...new Set(raw)].filter(id => { const s = getStatusById(id); return s && !s.derived; });
+  return [...new Set(raw)].filter(id => {
+    const s = getStatusById(id);
+    return s && !s.derived;
+  });
 }
 
 function _isLeveledStatus(status) {
@@ -91,8 +97,8 @@ function _getStatusLevel(id, c = state.character) {
 }
 
 // ─── THE SECTION ───
-const statusListEl   = document.getElementById('sheet-statuses');
-const statusAddBtn   = document.getElementById('status-add-btn');
+const statusListEl = document.getElementById('sheet-statuses');
+const statusAddBtn = document.getElementById('status-add-btn');
 const statusPickerEl = document.getElementById('status-picker');
 
 // renderCharacterSheet() runs on every keystroke and roster sync; rebuilding the
@@ -107,7 +113,7 @@ function renderStatuses() {
   if (readOnly) _closeStatusPicker();
 
   const derived = _getDerivedStatusIds();
-  const picked  = _getPickedStatusIds();
+  const picked = _getPickedStatusIds();
   const sig = JSON.stringify([derived, picked.map(id => [id, _getStatusLevel(id)]), readOnly]);
   if (sig === statusSignature) return;
   statusSignature = sig;
@@ -151,9 +157,7 @@ function _createStatusChip(status, { derived = false, removable = false } = {}) 
     const x = document.createElement('button');
     x.type = 'button';
     x.className = 'status-chip-remove';
-    x.title = _isLeveledStatus(status) && level > 1
-      ? `Remove a level of ${status.name}`
-      : `Remove ${status.name}`;
+    x.title = _isLeveledStatus(status) && level > 1 ? `Remove a level of ${status.name}` : `Remove ${status.name}`;
     x.textContent = '×';
     x.addEventListener('click', () => _removeStatusLevel(status.id));
     chip.appendChild(x);
@@ -178,9 +182,11 @@ function _showStatusTooltip(status, x, y, derived) {
     <div class="tip-desc"></div>
   `;
   el.querySelector('.tip-name').textContent = status.name;
-  el.querySelector('.tip-rarity').textContent = derived ? 'From inventory'
-    : _isLeveledStatus(status) ? `Level ${_getStatusLevel(status.id)} of ${status.maxLevel}`
-    : 'Status';
+  el.querySelector('.tip-rarity').textContent = derived
+    ? 'From inventory'
+    : _isLeveledStatus(status)
+      ? `Level ${_getStatusLevel(status.id)} of ${status.maxLevel}`
+      : 'Status';
   renderMarkdownInto(el.querySelector('.tip-desc'), status.description);
   showTooltipAt(el, x, y);
 }
@@ -246,7 +252,7 @@ function _openStatusPicker() {
   let top = r.bottom + 4;
   if (top + h > window.innerHeight - pad) top = Math.max(pad, r.top - h - 4);
   statusPickerEl.style.left = left + 'px';
-  statusPickerEl.style.top  = top + 'px';
+  statusPickerEl.style.top = top + 'px';
 }
 
 function _closeStatusPicker() {
@@ -280,8 +286,13 @@ function _renderStatusPicker() {
     row.className = 'status-option' + (isPicked ? ' active' : '') + (isMaxed ? ' maxed' : '');
     row.setAttribute('role', isLeveled ? 'menuitem' : 'menuitemcheckbox');
     if (!isLeveled) row.setAttribute('aria-checked', String(isPicked));
-    row.title = !isLeveled ? '' : isMaxed ? `At its maximum, level ${s.maxLevel}`
-              : isPicked ? `Add a level (now ${level} of ${s.maxLevel})` : 'Add at level 1';
+    row.title = !isLeveled
+      ? ''
+      : isMaxed
+        ? `At its maximum, level ${s.maxLevel}`
+        : isPicked
+          ? `Add a level (now ${level} of ${s.maxLevel})`
+          : 'Add at level 1';
 
     const head = document.createElement('span');
     head.className = 'status-option-head';
@@ -331,7 +342,11 @@ registerEscapeLayer(ESCAPE_TIER.POPUP, isStatusPickerOpen, _closeStatusPicker);
 
 // Fixed-position, so a scroll of the sheet under it would leave it floating
 // away from its button.
-document.addEventListener('scroll', e => {
-  if (isStatusPickerOpen() && !statusPickerEl.contains(e.target)) _closeStatusPicker();
-}, { capture: true });
+document.addEventListener(
+  'scroll',
+  e => {
+    if (isStatusPickerOpen() && !statusPickerEl.contains(e.target)) _closeStatusPicker();
+  },
+  { capture: true },
+);
 window.addEventListener('resize', _closeStatusPicker);

@@ -32,7 +32,9 @@
 }
 
 /* The name input runs the full width, so it has to be kept clear of the gear. */
-.sheet-head { padding-right: 38px; }
+.sheet-head {
+  padding-right: 38px;
+}
 
 /* ── The character icon ─────────────────────────────────────────────────────
    The crest from the roster card (home.css), live beside the name, opening a
@@ -42,7 +44,9 @@
   align-items: flex-end;
   gap: 12px;
 }
-.char-identity-row .field { flex: 1; }
+.char-identity-row .field {
+  flex: 1;
+}
 
 /* By id: home.css's `.char-card-crest` rules load later and would win a tie. */
 #char-icon-btn {
@@ -50,12 +54,16 @@
   height: 44px;
   margin-bottom: 12px; /* level with the name input, which sits on .field's margin */
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
 }
 #char-icon-btn:hover,
-#char-icon-btn[aria-expanded="true"] {
+#char-icon-btn[aria-expanded='true'] {
   transform: scale(1.06);
-  box-shadow: inset 0 1px 0 var(--emboss-hi), 0 0 0 3px var(--accent-soft);
+  box-shadow:
+    inset 0 1px 0 var(--emboss-hi),
+    0 0 0 3px var(--accent-soft);
 }
 
 .char-icon-panel {
@@ -68,9 +76,17 @@
   border: 1px solid var(--border);
   border-radius: 3px;
 }
-.char-icon-group { display: flex; flex-direction: column; gap: 6px; }
+.char-icon-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
-.char-icon-colors { display: flex; flex-wrap: wrap; gap: 6px; }
+.char-icon-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
 .char-icon-color {
   position: relative;
@@ -85,17 +101,25 @@
 .char-icon-color.default {
   background: linear-gradient(135deg, var(--accent), var(--accent-soft));
 }
-.char-icon-color[aria-pressed="true"],
+.char-icon-color[aria-pressed='true'],
 .char-icon-color-custom.selected {
-  box-shadow: 0 0 0 2px var(--field), 0 0 0 4px var(--accent);
+  box-shadow:
+    0 0 0 2px var(--field),
+    0 0 0 4px var(--accent);
 }
 
 /* The custom well: a rainbow ring around the browser's own colour input, which
    is stretched invisibly over it so the whole swatch opens the picker. */
 .char-icon-color-custom {
-  background: conic-gradient(var(--school-evocation), var(--school-transmutation),
-    var(--school-necromancy), var(--school-abjuration), var(--school-divination),
-    var(--school-enchantment), var(--school-evocation));
+  background: conic-gradient(
+    var(--school-evocation),
+    var(--school-transmutation),
+    var(--school-necromancy),
+    var(--school-abjuration),
+    var(--school-divination),
+    var(--school-enchantment),
+    var(--school-evocation)
+  );
   border-color: var(--border2);
 }
 .char-icon-color-custom input {
@@ -118,10 +142,14 @@
   line-height: 1;
   border: 1px solid transparent;
   border-radius: 3px;
-  transition: background 0.1s, border-color 0.1s;
+  transition:
+    background 0.1s,
+    border-color 0.1s;
 }
-.char-icon-emoji:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.char-icon-emoji[aria-pressed="true"] {
+.char-icon-emoji:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.char-icon-emoji[aria-pressed='true'] {
   background: color-mix(in srgb, var(--accent) 18%, var(--panel));
   border-color: var(--accent);
 }
@@ -132,8 +160,17 @@
   color: var(--accent);
 }
 
-.char-icon-custom { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
-.char-icon-custom input { width: 64px; text-align: center; font-size: 16px; }
+.char-icon-custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.char-icon-custom input {
+  width: 64px;
+  text-align: center;
+  font-size: 16px;
+}
 
 /* ── The class list ─────────────────────────────────────────────────────────── */
 .class-editor {
@@ -176,9 +213,15 @@
   gap: 8px;
   margin-bottom: 8px;
 }
-.class-row:last-child { margin-bottom: 0; }
+.class-row:last-child {
+  margin-bottom: 0;
+}
 
-.class-row-field { flex: 1 1 130px; margin-bottom: 0; gap: 3px; }
+.class-row-field {
+  flex: 1 1 130px;
+  margin-bottom: 0;
+  gap: 3px;
+}
 .class-row-field > span {
   font-size: 9px;
   font-weight: 700;
@@ -186,11 +229,15 @@
   text-transform: uppercase;
   color: var(--text-dim);
 }
-.class-row-field input { width: 100%; }
+.class-row-field input {
+  width: 100%;
+}
 
 /* Two digits, and no more — a level box as wide as a class name reads as
    something you are meant to write a sentence in. */
-.class-row-field-level { flex: 0 0 62px; }
+.class-row-field-level {
+  flex: 0 0 62px;
+}
 
 .class-row-remove {
   flex: 0 0 auto;
@@ -200,27 +247,38 @@
   font-size: 16px;
   line-height: 1;
 }
-.class-row-remove:hover { color: var(--danger); }
+.class-row-remove:hover {
+  color: var(--danger);
+}
 
 /* A class already taken on an earlier row; Save stays disabled until it is fixed. */
-.class-row.duplicate .class-row-name { border-color: var(--danger); }
+.class-row.duplicate .class-row-name {
+  border-color: var(--danger);
+}
 .class-editor-error {
   margin: 6px 0 0;
   font-size: 12px;
   color: var(--danger);
 }
 
-#char-add-class-btn { margin-top: 2px; }
+#char-add-class-btn {
+  margin-top: 2px;
+}
 
 /* The plain Level box, for a character with no class for the total to be the
    sum of. It sits under the (empty) list rather than beside the button. */
-.class-editor-level { max-width: 90px; margin: 8px 0 0; }
+.class-editor-level {
+  max-width: 90px;
+  margin: 8px 0 0;
+}
 
 /* ── The option picker ─────────────────────────────────────────────────────────
    A parchment slip to the left of the dialog, listing the focused field's
    options. It fades in on focus and out on a pick; the dialog slides right only
    when the screen has no room for it on the left. */
-#character-modal .modal-box { transition: transform 0.2s ease; }
+#character-modal .modal-box {
+  transition: transform 0.2s ease;
+}
 
 .char-picker {
   position: fixed;
@@ -232,14 +290,20 @@
   visibility: hidden;
   transform: translateX(8px);
   pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s linear 0.18s;
 }
 .char-picker.open {
   opacity: 1;
   visibility: visible;
   transform: none;
   pointer-events: all;
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s;
 }
 
 /* The paper is a layer of its own so the tear does not displace the text. */
@@ -248,10 +312,10 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image:
-    linear-gradient(var(--paper-veil), var(--paper-veil)),
-    var(--paper-tile);
-  background-size: auto, var(--paper-tile-w) auto;
+  background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--paper-tile);
+  background-size:
+    auto,
+    var(--paper-tile-w) auto;
   box-shadow: inset 0 0 18px 4px var(--paper-edge);
   filter: url(#paper-fray-small) drop-shadow(0 4px 10px var(--paper-cast));
 }
@@ -265,14 +329,24 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   /* A mask reads only alpha, so any opaque ink will do. */
-  -webkit-mask-image: linear-gradient(to bottom,
-    transparent 0, var(--ink) var(--fade-top, 0px),
-    var(--ink) calc(100% - var(--fade-bottom, 0px)), transparent 100%);
-  mask-image: linear-gradient(to bottom,
-    transparent 0, var(--ink) var(--fade-top, 0px),
-    var(--ink) calc(100% - var(--fade-bottom, 0px)), transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--ink) var(--fade-top, 0px),
+    var(--ink) calc(100% - var(--fade-bottom, 0px)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--ink) var(--fade-top, 0px),
+    var(--ink) calc(100% - var(--fade-bottom, 0px)),
+    transparent 100%
+  );
 }
-.char-picker-list::-webkit-scrollbar { display: none; }
+.char-picker-list::-webkit-scrollbar {
+  display: none;
+}
 
 .char-picker-option {
   padding: 5px 18px;
@@ -288,10 +362,14 @@
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
-.char-picker-option.selected { font-weight: 700; }
+.char-picker-option.selected {
+  font-weight: 700;
+}
 
 @media (prefers-reduced-motion: reduce) {
   #character-modal .modal-box,
   .char-picker,
-  .char-picker.open { transition: none; }
+  .char-picker.open {
+    transition: none;
+  }
 }

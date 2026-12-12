@@ -22,9 +22,10 @@ function _getHomebrewAccess(key) {
 // `list` is 'characters' or 'campaigns'.
 function _setHomebrewAccess(key, list, target, isEnabled) {
   const cur = _getHomebrewAccess(key);
-  const next = { ...cur, [list]: isEnabled
-    ? [...new Set(cur[list].concat(target))]
-    : cur[list].filter(x => x !== target) };
+  const next = {
+    ...cur,
+    [list]: isEnabled ? [...new Set(cur[list].concat(target))] : cur[list].filter(x => x !== target),
+  };
   if (next.characters.length || next.campaigns.length) state.homebrew.enabled[key] = next;
   else delete state.homebrew.enabled[key];
   onHomebrewChanged();
@@ -46,8 +47,12 @@ function _getHomebrewEffectiveAccess(key) {
   const out = { characters: new Map(), campaigns: new Map() };
   [key, ..._getHomebrewAncestors(key)].forEach(node => {
     const a = _getHomebrewAccess(node);
-    a.characters.forEach(id => { if (!out.characters.has(id)) out.characters.set(id, node); });
-    a.campaigns.forEach(code => { if (!out.campaigns.has(code)) out.campaigns.set(code, node); });
+    a.characters.forEach(id => {
+      if (!out.characters.has(id)) out.characters.set(id, node);
+    });
+    a.campaigns.forEach(code => {
+      if (!out.campaigns.has(code)) out.campaigns.set(code, node);
+    });
   });
   return out;
 }
@@ -55,18 +60,21 @@ function _getHomebrewEffectiveAccess(key) {
 // This account's own homebrew as { key, entry }: entries as stored, and the
 // roster's custom items as their template with `kind: 'item'`.
 function _getOwnHomebrewEntries() {
-  return collectHomebrewFiles().map(f => ({
-    key: f.key,
-    entry: f.template ? { ...f.template, kind: 'item' } : state.homebrew.entries[f.entryId],
-  })).filter(x => x.entry);
+  return collectHomebrewFiles()
+    .map(f => ({
+      key: f.key,
+      entry: f.template ? { ...f.template, kind: 'item' } : state.homebrew.entries[f.entryId],
+    }))
+    .filter(x => x.entry);
 }
 
 function _getOwnHomebrewEnabledFor({ characterId = null, campaignCodes = [] }) {
-  return _getOwnHomebrewEntries().filter(({ key }) => {
-    const eff = _getHomebrewEffectiveAccess(key);
-    return (characterId && eff.characters.has(characterId)) ||
-           campaignCodes.some(code => eff.campaigns.has(code));
-  }).map(x => x.entry);
+  return _getOwnHomebrewEntries()
+    .filter(({ key }) => {
+      const eff = _getHomebrewEffectiveAccess(key);
+      return (characterId && eff.characters.has(characterId)) || campaignCodes.some(code => eff.campaigns.has(code));
+    })
+    .map(x => x.entry);
 }
 
 // ─── WHAT IS USABLE RIGHT NOW ──────────────────────────────────────────────
@@ -86,8 +94,14 @@ let homebrewUsableMemo = { key: null, list: [] };
 // Signature of everything usable homebrew depends on; include it in any
 // render gate that reads homebrew.
 function getHomebrewUsableKey() {
-  return [homebrewRev, state.activeCharacterId ?? '', state.party.active ? state.party.code : '',
-    state.party.viewingPlayerId ?? '', state.party.role ?? '', isLiveStateOwnCharacter() ? 1 : 0].join('|');
+  return [
+    homebrewRev,
+    state.activeCharacterId ?? '',
+    state.party.active ? state.party.code : '',
+    state.party.viewingPlayerId ?? '',
+    state.party.role ?? '',
+    isLiveStateOwnCharacter() ? 1 : 0,
+  ].join('|');
 }
 
 function _getUsableHomebrew() {
@@ -95,11 +109,12 @@ function _getUsableHomebrew() {
   if (homebrewUsableMemo.key === key) return homebrewUsableMemo.list;
 
   const byId = new Map();
-  const add = (list, settings = null) => (list ?? []).forEach(e => {
-    if (!e?.id || byId.has(e.id)) return;
-    if (settings && !isHomebrewKindAllowed(settings, e.kind)) return;
-    byId.set(e.id, e);
-  });
+  const add = (list, settings = null) =>
+    (list ?? []).forEach(e => {
+      if (!e?.id || byId.has(e.id)) return;
+      if (settings && !isHomebrewKindAllowed(settings, e.kind)) return;
+      byId.set(e.id, e);
+    });
   const ownChar = isLiveStateOwnCharacter() ? state.activeCharacterId : null;
 
   if (state.party.active) {
@@ -117,11 +132,14 @@ function _getUsableHomebrew() {
     // Homebrew enabled for the character alone is theirs; each campaign's is
     // held to that campaign's rules.
     add(_getOwnHomebrewEnabledFor({ characterId: ownChar }));
-    Object.values(state.campaigns).filter(c => c.characterId === ownChar).forEach(c => {
-      const settings = getCampaignSettings(c.code);
-      if (settings.homebrew.allowPlayerHomebrew) add(_getOwnHomebrewEnabledFor({ campaignCodes: [c.code] }), settings);
-      add(c.sharedHomebrew, settings);
-    });
+    Object.values(state.campaigns)
+      .filter(c => c.characterId === ownChar)
+      .forEach(c => {
+        const settings = getCampaignSettings(c.code);
+        if (settings.homebrew.allowPlayerHomebrew)
+          add(_getOwnHomebrewEnabledFor({ campaignCodes: [c.code] }), settings);
+        add(c.sharedHomebrew, settings);
+      });
   }
 
   homebrewUsableMemo = { key, list: [...byId.values()] };
@@ -129,7 +147,9 @@ function _getUsableHomebrew() {
 }
 
 // Forces the usable list and registry memos to rebuild on next read.
-function invalidateUsableHomebrew() { homebrewRev++; }
+function invalidateUsableHomebrew() {
+  homebrewRev++;
+}
 
 // Usable homebrew entries of one kind, for whoever's sheet is on screen.
 function getUsableHomebrewOfKind(kind) {
@@ -141,7 +161,7 @@ function getUsableHomebrewOfKind(kind) {
 // `syncCharacterViewUI()` reaches the gated sections.
 function onHomebrewChanged() {
   homebrewRev++;
-  scheduleSaveAndSync();           // saves, and republishes to the party (party.js)
+  scheduleSaveAndSync(); // saves, and republishes to the party (party.js)
   refreshHomebrewConsumers();
   renderHomebrewSection();
 }
@@ -178,18 +198,26 @@ function _buildHomebrewClasses(defaults) {
   const classes = defaults.map(c => ({ ...c, subclasses: c.subclasses.slice() }));
   getUsableHomebrewOfKind('class').forEach(e => {
     classes.push({
-      id: e.id, name: e.name, source: cleanSource(e.source || 'HB'), homebrew: true,
+      id: e.id,
+      name: e.name,
+      source: cleanSource(e.source || 'HB'),
+      homebrew: true,
       ...normalizeClassBasics(e),
       subclasses: [],
       features: (e.features ?? []).map(f => sanitizeFeature(f)).filter(Boolean),
     });
   });
   getUsableHomebrewOfKind('subclass').forEach(e => {
-    const key = String(e.className ?? '').trim().toLowerCase();
+    const key = String(e.className ?? '')
+      .trim()
+      .toLowerCase();
     const parent = classes.find(c => c.name.toLowerCase() === key);
     if (!parent) return;
     parent.subclasses.push({
-      id: e.id, name: e.name, source: cleanSource(e.source || 'HB'), homebrew: true,
+      id: e.id,
+      name: e.name,
+      source: cleanSource(e.source || 'HB'),
+      homebrew: true,
       spellcasting: normalizeSubclassSpellcasting(e.spellcasting),
       features: (e.features ?? []).map(f => sanitizeFeature(f)).filter(Boolean),
     });
@@ -199,16 +227,24 @@ function _buildHomebrewClasses(defaults) {
 
 // The species registry plus usable homebrew species.
 function getSpeciesWithHomebrew(defaults) {
-  return _getMemoizedHomebrewRegistry('species', () => defaults.concat(getUsableHomebrewOfKind('species').map(e => ({
-    id: e.id, name: e.name, homebrew: true, ...normalizeSpeciesBasics(e),
-    traits: (e.traits ?? []).map(t => sanitizeTrait(t)).filter(Boolean),
-  }))));
+  return _getMemoizedHomebrewRegistry('species', () =>
+    defaults.concat(
+      getUsableHomebrewOfKind('species').map(e => ({
+        id: e.id,
+        name: e.name,
+        homebrew: true,
+        ...normalizeSpeciesBasics(e),
+        traits: (e.traits ?? []).map(t => sanitizeTrait(t)).filter(Boolean),
+      })),
+    ),
+  );
 }
 
 // The feat list plus usable homebrew feats.
 function getFeatsWithHomebrew(defaults) {
-  return _getMemoizedHomebrewRegistry('feats', () => defaults.concat(
-    sanitizeFeatList(getUsableHomebrewOfKind('feat')).map(f => ({ ...f, homebrew: true }))));
+  return _getMemoizedHomebrewRegistry('feats', () =>
+    defaults.concat(sanitizeFeatList(getUsableHomebrewOfKind('feat')).map(f => ({ ...f, homebrew: true }))),
+  );
 }
 
 // The spell list plus usable homebrew spells. A spell on no class's list would be
@@ -216,7 +252,8 @@ function getFeatsWithHomebrew(defaults) {
 function getSpellsWithHomebrew(defaults) {
   return _getMemoizedHomebrewRegistry('spells', () => {
     const raw = getUsableHomebrewOfKind('spell').map(e => ({
-      ...e, classes: (e.classes ?? []).length ? e.classes : ['Homebrew'],
+      ...e,
+      classes: (e.classes ?? []).length ? e.classes : ['Homebrew'],
     }));
     return defaults.concat(sanitizeSpellList(raw));
   });
@@ -263,10 +300,12 @@ function _getPartyHomebrewMembers(settings) {
     try {
       const parsed = JSON.parse(node?.json ?? '{}');
       out[uid] = {
-        campaign:  Array.isArray(parsed.campaign)  ? parsed.campaign  : [],
+        campaign: Array.isArray(parsed.campaign) ? parsed.campaign : [],
         character: Array.isArray(parsed.character) ? parsed.character : [],
       };
-    } catch { /* a malformed node shares nothing */ }
+    } catch {
+      /* a malformed node shares nothing */
+    }
   });
   return out;
 }
@@ -287,7 +326,10 @@ function subscribeToHomebrew(code) {
 
 // Stops listening and forgets the party's homebrew.
 function unsubscribeFromHomebrew() {
-  if (partyHomebrewRef) { partyHomebrewRef.off(); partyHomebrewRef = null; }
+  if (partyHomebrewRef) {
+    partyHomebrewRef.off();
+    partyHomebrewRef = null;
+  }
   lastPublishedHomebrew = null;
   if (state.party.homebrew && Object.keys(state.party.homebrew).length) {
     state.party.homebrew = {};
@@ -302,8 +344,7 @@ function unsubscribeFromHomebrew() {
 function cacheCampaignHomebrew(code) {
   const bookmark = state.campaigns[code];
   if (!bookmark) return;
-  bookmark.sharedHomebrew = Object.values(_getPartyHomebrewMembers(getCampaignSettings(code)))
-    .flatMap(m => m.campaign);
+  bookmark.sharedHomebrew = Object.values(_getPartyHomebrewMembers(getCampaignSettings(code))).flatMap(m => m.campaign);
 }
 
 // Writes our own node: what we share with the table and what our seated
@@ -312,16 +353,20 @@ function cacheCampaignHomebrew(code) {
 function publishHomebrewToParty() {
   if (!state.party.active || !firebaseDb || !getOwnPlayerId()) return;
   const code = state.party.code;
-  const seatedId = state.party.role === 'player'
-    ? (state.campaigns[code]?.characterId ?? state.activeCharacterId) : null;
+  const seatedId =
+    state.party.role === 'player' ? (state.campaigns[code]?.characterId ?? state.activeCharacterId) : null;
   const json = JSON.stringify({
     campaign: _getOwnHomebrewEnabledFor({ campaignCodes: [code] }),
     character: seatedId ? _getOwnHomebrewEnabledFor({ characterId: seatedId }) : [],
   });
   if (json === lastPublishedHomebrew) return;
   lastPublishedHomebrew = json;
-  firebaseDb.ref(`parties/${code}/homebrew/${getOwnPlayerId()}`).set({ json })
-    .catch(() => { lastPublishedHomebrew = null; }); // try again on the next sync
+  firebaseDb
+    .ref(`parties/${code}/homebrew/${getOwnPlayerId()}`)
+    .set({ json })
+    .catch(() => {
+      lastPublishedHomebrew = null;
+    }); // try again on the next sync
 }
 
 // ─── THE "ENABLED FOR" PANEL ───────────────────────────────────────────────
@@ -394,15 +439,20 @@ function _renderHomebrewAccess() {
 function _getHomebrewCampaignTargets() {
   return getCampaignList().map(c => {
     let detail = c.role === 'gm' ? 'Game Master' : (state.characters[c.characterId]?.character.name ?? '');
-    if (c.role !== 'gm' && !getCampaignSettings(c.code).homebrew.allowPlayerHomebrew) detail = 'GM allows no player homebrew';
+    if (c.role !== 'gm' && !getCampaignSettings(c.code).homebrew.allowPlayerHomebrew)
+      detail = 'GM allows no player homebrew';
     return { id: c.code, name: getCampaignDisplayName(c.code), detail };
   });
 }
 
 function _getHomebrewCharacterTargets() {
-  return getCharacterSlots().filter(slot => !isUntouchedSlot(slot)).map(slot => ({
-    id: slot.character.id, name: slot.character.name, detail: '',
-  }));
+  return getCharacterSlots()
+    .filter(slot => !isUntouchedSlot(slot))
+    .map(slot => ({
+      id: slot.character.id,
+      name: slot.character.name,
+      detail: '',
+    }));
 }
 
 // Who a tree row is enabled for, own and inherited, as [{ text, campaign, inherited }].
@@ -410,10 +460,12 @@ function getHomebrewAccessSummary(key) {
   const eff = _getHomebrewEffectiveAccess(key);
   const names = [];
   eff.campaigns.forEach((via, code) => {
-    if (state.campaigns[code]) names.push({ text: getCampaignDisplayName(code), campaign: true, inherited: via !== key });
+    if (state.campaigns[code])
+      names.push({ text: getCampaignDisplayName(code), campaign: true, inherited: via !== key });
   });
   eff.characters.forEach((via, id) => {
-    if (state.characters[id]) names.push({ text: state.characters[id].character.name, campaign: false, inherited: via !== key });
+    if (state.characters[id])
+      names.push({ text: state.characters[id].character.name, campaign: false, inherited: via !== key });
   });
   return names;
 }

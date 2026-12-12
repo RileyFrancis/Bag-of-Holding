@@ -14,7 +14,7 @@
 // Escape closes it (registerEscapeLayer) and leaves any typed text as prose.
 
 const TAG_MENU_REFS_PER_GROUP = 5;
-const TAG_MENU_GAP = 4;          // px between the anchor and the menu
+const TAG_MENU_GAP = 4; // px between the anchor and the menu
 const TAG_MENU_MAX_HEIGHT = 300; // px, matches tag-editor.css
 
 const tagMenuEl = document.createElement('div');
@@ -62,7 +62,9 @@ function closeTagMenu(wasPicked = false) {
 }
 
 // Whether the menu is showing.
-function isTagMenuOpen() { return !!tagMenu; }
+function isTagMenuOpen() {
+  return !!tagMenu;
+}
 
 // Re-filters the list for a new query; in prose the editor calls this as you type.
 // Returns how many entries match, so the editor can give up on a dead query.
@@ -79,9 +81,10 @@ function _positionTagMenu(anchorRect) {
   const height = Math.min(TAG_MENU_MAX_HEIGHT, tagMenuEl.scrollHeight);
   const below = window.innerHeight - anchorRect.bottom;
   // Flips above the caret when there is not room for it below.
-  const top = below < height + TAG_MENU_GAP && anchorRect.top > below
-    ? anchorRect.top - height - TAG_MENU_GAP
-    : anchorRect.bottom + TAG_MENU_GAP;
+  const top =
+    below < height + TAG_MENU_GAP && anchorRect.top > below
+      ? anchorRect.top - height - TAG_MENU_GAP
+      : anchorRect.bottom + TAG_MENU_GAP;
   const left = Math.max(TAG_MENU_GAP, Math.min(anchorRect.left, window.innerWidth - width - TAG_MENU_GAP));
   tagMenuEl.style.top = `${Math.max(TAG_MENU_GAP, top)}px`;
   tagMenuEl.style.left = `${left}px`;
@@ -95,25 +98,46 @@ function _getTagMenuItems(rawQuery, accepts) {
   let query = String(rawQuery ?? '');
   let wantsTags = accepts.tagType !== false;
   let wantsRefs = accepts.refKinds.length > 0;
-  if (query.startsWith('/')) { wantsRefs = false; query = query.slice(1); }
-  else if (query.startsWith('@')) { wantsTags = false; query = query.slice(1); }
+  if (query.startsWith('/')) {
+    wantsRefs = false;
+    query = query.slice(1);
+  } else if (query.startsWith('@')) {
+    wantsTags = false;
+    query = query.slice(1);
+  }
   const q = query.trim().toLowerCase();
 
   const items = [];
   if (wantsTags) {
-    searchTags(q, accepts.tagType).forEach(t => items.push({
-      isTag: true, name: t.name, label: t.label, detail: t.description,
-      matchIndex: t.matchIndex, matchLength: q.length, group: 'Tags',
-    }));
+    searchTags(q, accepts.tagType).forEach(t =>
+      items.push({
+        isTag: true,
+        name: t.name,
+        label: t.label,
+        detail: t.description,
+        matchIndex: t.matchIndex,
+        matchLength: q.length,
+        group: 'Tags',
+      }),
+    );
   }
   if (wantsRefs) {
     searchRefs(query, { kinds: accepts.refKinds, perGroup: TAG_MENU_REFS_PER_GROUP }).forEach(group => {
       // "spell:mend" narrows the kind; the highlight is for the part after the colon.
       const shown = query.includes(':') ? query.slice(query.indexOf(':') + 1).trim() : q;
-      group.entries.forEach(e => items.push({
-        isTag: false, kind: e.kind, id: e.id, label: e.name, detail: e.detail ?? '',
-        isHomebrew: !!e.isHomebrew, matchIndex: e.matchIndex, matchLength: shown.length, group: group.label,
-      }));
+      group.entries.forEach(e =>
+        items.push({
+          isTag: false,
+          kind: e.kind,
+          id: e.id,
+          label: e.name,
+          detail: e.detail ?? '',
+          isHomebrew: !!e.isHomebrew,
+          matchIndex: e.matchIndex,
+          matchLength: shown.length,
+          group: group.label,
+        }),
+      );
     });
   }
   return items;
@@ -206,14 +230,19 @@ function _pickTagMenuItem(i) {
 function handleTagMenuKey(e) {
   if (!tagMenu) return false;
   switch (e.key) {
-    case 'ArrowDown': _setTagMenuActive(tagMenu.active + 1); return true;
-    case 'ArrowUp':   _setTagMenuActive(tagMenu.active - 1); return true;
+    case 'ArrowDown':
+      _setTagMenuActive(tagMenu.active + 1);
+      return true;
+    case 'ArrowUp':
+      _setTagMenuActive(tagMenu.active - 1);
+      return true;
     case 'Enter':
     case 'Tab':
       if (!tagMenu.items.length) return false;
       _pickTagMenuItem(tagMenu.active);
       return true;
-    default: return false;
+    default:
+      return false;
   }
 }
 
@@ -224,9 +253,9 @@ function createDefaultTagNode(name) {
   const word = value => ({ type: 'word', value });
   const defaults = {
     choice: { count: number(1), options: { type: 'list', items: [] } },
-    stat:   { op: word('add'), value: number(1) },
-    grant:  {},
-    prof:   { level: word('proficient') },
+    stat: { op: word('add'), value: number(1) },
+    grant: {},
+    prof: { level: word('proficient') },
   };
   return { type: 'tag', name, fields: { ...(defaults[name] ?? {}) } };
 }
@@ -235,7 +264,10 @@ function createDefaultTagNode(name) {
 
 tagMenuSearchEl.addEventListener('input', () => setTagMenuQuery(tagMenuSearchEl.value));
 tagMenuSearchEl.addEventListener('keydown', e => {
-  if (e.key === 'Tab' && !tagMenu?.items.length) { closeTagMenu(); return; }
+  if (e.key === 'Tab' && !tagMenu?.items.length) {
+    closeTagMenu();
+    return;
+  }
   if (handleTagMenuKey(e)) e.preventDefault();
 });
 // mousedown, not click: the editor's caret must not move before the pick lands.
@@ -250,8 +282,12 @@ tagMenuListEl.addEventListener('mousemove', e => {
   if (row && Number(row.dataset.index) !== tagMenu?.active) _setTagMenuActive(Number(row.dataset.index));
 });
 // A press anywhere else closes it; capture, so a handler that stops it can't keep it open.
-document.addEventListener('pointerdown', e => {
-  if (tagMenu && !tagMenuEl.contains(e.target)) closeTagMenu();
-}, { capture: true });
+document.addEventListener(
+  'pointerdown',
+  e => {
+    if (tagMenu && !tagMenuEl.contains(e.target)) closeTagMenu();
+  },
+  { capture: true },
+);
 
 registerEscapeLayer(ESCAPE_TIER.POPUP, isTagMenuOpen, () => closeTagMenu());

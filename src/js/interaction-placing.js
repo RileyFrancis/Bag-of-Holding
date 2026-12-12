@@ -11,7 +11,10 @@ function startPlacing(templateId) {
   if (state.db[templateId]?.abstract) return; // a magic family's header — see items.js
   cancelPlacing();
   // The list layout has no grid to aim a ghost at, so the item drops straight in.
-  if (isInventoryListView()) { addTemplateToFirstFreeSpot(templateId); return; }
+  if (isInventoryListView()) {
+    addTemplateToFirstFreeSpot(templateId);
+    return;
+  }
   state.mode = 'placing';
   state.placing = { templateId, rotation: 0 };
   document.body.style.cursor = 'crosshair';
@@ -47,7 +50,15 @@ function addToStash(templateId) {
   const t = state.db[templateId];
   if (!t) return;
   const id = createInstanceId();
-  state.instances[id] = { id, templateId, rotation: 0, row: null, col: null, stackCount: 1, containerId: state.activeContainer ?? null };
+  state.instances[id] = {
+    id,
+    templateId,
+    rotation: 0,
+    row: null,
+    col: null,
+    stackCount: 1,
+    containerId: state.activeContainer ?? null,
+  };
   renderStash();
   updateWeightDisplay();
   scheduleSaveAndSync();
@@ -56,8 +67,8 @@ function addToStash(templateId) {
 // Move every item placed in the active grid into the stash.
 function stashAllItems() {
   const activeContainerId = state.activeContainer;
-  const placed = Object.values(state.instances).filter(i =>
-    (i.containerId ?? null) === activeContainerId && i.row !== null && i.row !== undefined
+  const placed = Object.values(state.instances).filter(
+    i => (i.containerId ?? null) === activeContainerId && i.row !== null && i.row !== undefined,
   );
   if (!placed.length) return;
   placed.forEach(inst => {
@@ -73,15 +84,15 @@ function stashAllItems() {
 // Draw the stash: the unplaced items of the active grid, with their controls.
 function renderStash() {
   const section = document.getElementById('stash-section');
-  const list    = document.getElementById('stash-list');
+  const list = document.getElementById('stash-list');
   if (!section || !list) return;
 
   const activeContainerId = state.activeContainer;
-  const unplaced = Object.values(state.instances).filter(i =>
-    (i.containerId ?? null) === activeContainerId && (i.row === null || i.row === undefined)
+  const unplaced = Object.values(state.instances).filter(
+    i => (i.containerId ?? null) === activeContainerId && (i.row === null || i.row === undefined),
   );
-  const hasPlaced = Object.values(state.instances).some(i =>
-    (i.containerId ?? null) === activeContainerId && i.row !== null && i.row !== undefined
+  const hasPlaced = Object.values(state.instances).some(
+    i => (i.containerId ?? null) === activeContainerId && i.row !== null && i.row !== undefined,
   );
 
   // Shown while anything is unplaced, or placed (for the Stash All button)
@@ -110,13 +121,15 @@ function renderStash() {
     const preview = document.createElement('div');
     preview.className = 'stash-shape';
     preview.style.gridTemplateColumns = `repeat(${cols}, 10px)`;
-    preview.style.gridTemplateRows    = `repeat(${rows}, 10px)`;
-    shape.forEach(row => row.forEach(v => {
-      const c = document.createElement('div');
-      c.className = 'stash-cell' + (v ? ' filled' : '');
-      if (v) c.style.background = color;
-      preview.appendChild(c);
-    }));
+    preview.style.gridTemplateRows = `repeat(${rows}, 10px)`;
+    shape.forEach(row =>
+      row.forEach(v => {
+        const c = document.createElement('div');
+        c.className = 'stash-cell' + (v ? ' filled' : '');
+        if (v) c.style.background = color;
+        preview.appendChild(c);
+      }),
+    );
 
     const nameEl = document.createElement('span');
     nameEl.className = 'stash-name';
@@ -157,7 +170,6 @@ function _onPlacingMouseMove(e) {
   if (!t) return;
 
   const shape = getRotatedShape(t.shape, rotation);
-  const dims  = getShapeDims(shape);
   initGhostEl(shape, t.rarity); // no-op if shape and rarity are unchanged
 
   const pos = getGridPosAtCursor(e.clientX, e.clientY, 0, 0);
@@ -179,10 +191,16 @@ function _onPlacingClick(e) {
   if (state.mode !== 'placing') return;
   const { templateId, rotation } = state.placing;
   const t = state.db[templateId];
-  if (!t) { cancelPlacing(); return; }
+  if (!t) {
+    cancelPlacing();
+    return;
+  }
 
   const pos = getGridPosAtCursor(e.clientX, e.clientY, 0, 0);
-  if (!pos) { cancelPlacing(); return; }
+  if (!pos) {
+    cancelPlacing();
+    return;
+  }
 
   const shape = getRotatedShape(t.shape, rotation);
   if (!canPlace(shape, pos.row, pos.col)) return; // invalid: stay in placing mode
@@ -207,7 +225,15 @@ function _onPlacingRightClick(e) {
 // Create an instance of `template` at (row, col) on the active grid and redraw.
 function finalizePlacement(template, shape, rotation, row, col, stackCount) {
   const id = createInstanceId();
-  state.instances[id] = { id, templateId: template.id, rotation, row, col, stackCount, containerId: state.activeContainer ?? null };
+  state.instances[id] = {
+    id,
+    templateId: template.id,
+    rotation,
+    row,
+    col,
+    stackCount,
+    containerId: state.activeContainer ?? null,
+  };
   placeOnGrid(id, shape, row, col);
   // A newly placed container needs its own grid
   if (template.container && !state.containerGrids[id]) initContainerGrid(id);

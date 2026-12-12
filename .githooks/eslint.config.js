@@ -55,7 +55,7 @@ module.exports = [
   {
     rules: {
       // Top-level names are shared between scripts, so only locals can be judged unused.
-      'no-unused-vars': ['error', { vars: 'local', args: 'none', caughtErrors: 'none' }],
+      'no-unused-vars': ['error', { vars: 'local', args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
       // The shared globals are declared on purpose in their own files.
       'no-redeclare': ['error', { builtinGlobals: false }],
     },

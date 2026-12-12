@@ -20,7 +20,7 @@
 
 const TE_TYPING_COALESCE_MS = 1000; // keystrokes closer than this are one undo step
 const TE_HISTORY_LIMIT = 200;
-const TE_LINE_HEIGHT_EM = 1.5;      // matches tag-editor.css, for the `rows` height
+const TE_LINE_HEIGHT_EM = 1.5; // matches tag-editor.css, for the `rows` height
 
 // ─── CREATING ONE ───
 
@@ -54,10 +54,20 @@ function createTagEditor({ value = '', placeholder = '', rows = 3, onChange = ()
   wrap.append(surface, source, toggle);
 
   const ed = {
-    wrap, surface, source, toggle, onChange,
-    value: '', nodes: new Map(), nextChipId: 1,
-    history: [], historyAt: -1, lastKind: null, lastAt: 0,
-    trigger: null, isSource: false,
+    wrap,
+    surface,
+    source,
+    toggle,
+    onChange,
+    value: '',
+    nodes: new Map(),
+    nextChipId: 1,
+    history: [],
+    historyAt: -1,
+    lastKind: null,
+    lastAt: 0,
+    trigger: null,
+    isSource: false,
   };
   _wireTagEditor(ed);
   _setTagEditorValue(ed, value);
@@ -112,13 +122,26 @@ function _ensureTagEditorEnd(ed) {
 function _readTagEditorDoc(ed, container) {
   const children = [];
   let text = '';
-  const flush = () => { if (text) children.push({ type: 'text', text }); text = ''; };
+  const flush = () => {
+    if (text) children.push({ type: 'text', text });
+    text = '';
+  };
   const visit = node => {
-    if (node.nodeType === Node.TEXT_NODE) { text += node.nodeValue; return; }
+    if (node.nodeType === Node.TEXT_NODE) {
+      text += node.nodeValue;
+      return;
+    }
     if (node.nodeType !== Node.ELEMENT_NODE) return;
     const chipNode = node.dataset?.chipId ? ed.nodes.get(Number(node.dataset.chipId)) : null;
-    if (chipNode) { flush(); children.push(chipNode); return; }
-    if (node.nodeName === 'BR') { if (!node.classList.contains('te-end')) text += '\n'; return; }
+    if (chipNode) {
+      flush();
+      children.push(chipNode);
+      return;
+    }
+    if (node.nodeName === 'BR') {
+      if (!node.classList.contains('te-end')) text += '\n';
+      return;
+    }
     const isBlock = node.nodeName === 'DIV' || node.nodeName === 'P';
     if (isBlock && text && !text.endsWith('\n')) text += '\n';
     node.childNodes.forEach(visit);
@@ -130,8 +153,9 @@ function _readTagEditorDoc(ed, container) {
 
 // Whether the surface holds only text, top-level chips and the end marker.
 function _isTagEditorSurfaceClean(ed) {
-  return [...ed.surface.childNodes].every(n => n.nodeType === Node.TEXT_NODE ||
-    n.classList?.contains('te-top') || n.classList?.contains('te-end'));
+  return [...ed.surface.childNodes].every(
+    n => n.nodeType === Node.TEXT_NODE || n.classList?.contains('te-top') || n.classList?.contains('te-end'),
+  );
 }
 
 // Re-reads the surface after an edit: saves, records an undo step of `kind`
@@ -180,16 +204,19 @@ function _createTopChip(ed, node) {
       ed.surface.focus();
       _setTagEditorCaret(ed, _getTagEditorOffsetOf(ed, holder.el) + 1);
     },
-    openSlotMenu: (btn, type, set) => openTagMenu({
-      mode: 'slot',
-      anchorRect: btn.getBoundingClientRect(),
-      accepts: {
-        tagType: getTagNamesAcceptedBy(type).length ? type : false,
-        refKinds: getRefKindsAcceptedBy(type),
-      },
-      onPick: set,
-      onClose: wasPicked => { if (!wasPicked && btn.isConnected) btn.focus(); },
-    }),
+    openSlotMenu: (btn, type, set) =>
+      openTagMenu({
+        mode: 'slot',
+        anchorRect: btn.getBoundingClientRect(),
+        accepts: {
+          tagType: getTagNamesAcceptedBy(type).length ? type : false,
+          refKinds: getRefKindsAcceptedBy(type),
+        },
+        onPick: set,
+        onClose: wasPicked => {
+          if (!wasPicked && btn.isConnected) btn.focus();
+        },
+      }),
   };
   holder.el = buildEditorChip(node, ctx);
   holder.el.dataset.chipId = id;
@@ -332,8 +359,13 @@ function _insertTagEditorParsed(ed, text) {
   const fragment = document.createDocumentFragment();
   let length = 0;
   parseTagString(text.replace(/\r\n?/g, '\n')).children.forEach(node => {
-    if (node.type === 'text') { fragment.appendChild(document.createTextNode(node.text)); length += node.text.length; }
-    else { fragment.appendChild(_createTopChip(ed, node)); length += 1; }
+    if (node.type === 'text') {
+      fragment.appendChild(document.createTextNode(node.text));
+      length += node.text.length;
+    } else {
+      fragment.appendChild(_createTopChip(ed, node));
+      length += 1;
+    }
   });
   const caret = _getTagEditorCaret(ed) + length;
   range.insertNode(fragment);
@@ -360,7 +392,10 @@ function _syncTagEditorTrigger(ed, e) {
   }
   if (!ed.trigger) return;
   const { node: tNode, offset: tOffset, char } = ed.trigger;
-  if (node !== tNode || offset <= tOffset || tNode.nodeValue[tOffset] !== char) { closeTagMenu(); return; }
+  if (node !== tNode || offset <= tOffset || tNode.nodeValue[tOffset] !== char) {
+    closeTagMenu();
+    return;
+  }
   const query = tNode.nodeValue.slice(tOffset, offset);
   const matches = setTagMenuQuery(query);
   if (!matches && /\s$/.test(query)) closeTagMenu();
@@ -375,9 +410,12 @@ function _openTagEditorMenu(ed, node, offset, char) {
     mode: 'prose',
     anchorRect: _getTagEditorCaretRect(ed),
     query: char,
-    accepts: char === '/' ? { tagType: null, refKinds: [] } : { tagType: false, refKinds: TAG_REF_KINDS.map(k => k.id) },
+    accepts:
+      char === '/' ? { tagType: null, refKinds: [] } : { tagType: false, refKinds: TAG_REF_KINDS.map(k => k.id) },
     onPick: picked => _replaceTagEditorTrigger(ed, trigger, picked),
-    onClose: () => { ed.trigger = null; },
+    onClose: () => {
+      ed.trigger = null;
+    },
   });
 }
 
@@ -447,7 +485,10 @@ function _wireTagEditor(ed) {
 
   surface.addEventListener('keydown', e => {
     if (!isOwn(e) || e.isComposing) return;
-    if (ed.trigger && handleTagMenuKey(e)) { e.preventDefault(); return; }
+    if (ed.trigger && handleTagMenuKey(e)) {
+      e.preventDefault();
+      return;
+    }
     const mod = e.ctrlKey || e.metaKey;
     if (mod && !e.altKey && (e.key === 'z' || e.key === 'Z' || e.key === 'y')) {
       e.preventDefault();
@@ -501,17 +542,19 @@ function _wireTagEditor(ed) {
     _insertTagEditorParsed(ed, e.clipboardData.getData('text/plain'));
   });
   // Copy and cut carry the tag syntax, not the chips' display text.
-  ['copy', 'cut'].forEach(type => surface.addEventListener(type, e => {
-    const sel = window.getSelection();
-    if (!isOwn(e) || sel.isCollapsed || !sel.rangeCount) return;
-    e.preventDefault();
-    const range = sel.getRangeAt(0);
-    e.clipboardData.setData('text/plain', serializeTagTree(_readTagEditorDoc(ed, range.cloneContents())));
-    if (type === 'cut') {
-      range.deleteContents();
-      _commitTagEditor(ed, 'structure');
-    }
-  }));
+  ['copy', 'cut'].forEach(type =>
+    surface.addEventListener(type, e => {
+      const sel = window.getSelection();
+      if (!isOwn(e) || sel.isCollapsed || !sel.rangeCount) return;
+      e.preventDefault();
+      const range = sel.getRangeAt(0);
+      e.clipboardData.setData('text/plain', serializeTagTree(_readTagEditorDoc(ed, range.cloneContents())));
+      if (type === 'cut') {
+        range.deleteContents();
+        _commitTagEditor(ed, 'structure');
+      }
+    }),
+  );
   surface.addEventListener('drop', e => e.preventDefault()); // dragged markup would bypass the parser
   surface.addEventListener('mousedown', () => _clearTagEditorChipSelection(ed));
 

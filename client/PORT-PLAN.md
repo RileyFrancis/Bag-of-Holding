@@ -25,7 +25,8 @@ Port the pure logic into `src/core/` as typed modules, with Node tests:
 - [x] legacy template id migration
 - [x] save normalization: character meta and classLevels, abilities, campaign bookmarks and
       settings, homebrew store, the cloud record (fuzz-tested against the root code)
-- grid occupancy, shapes and rotation, `rebuildGrid` unplacing
+- [x] grid occupancy, `rebuildGrid` unplacing, carried weight and encumbrance (fuzz-tested
+      against the root code; Strength is passed in until effects are ported)
 - abilities, proficiency, multiclass spell slots, Pact Magic
 - tags parser, effects, feature choices
 - the markdown parser, producing a node tree, not an HTML string

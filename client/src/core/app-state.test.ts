@@ -21,6 +21,18 @@ import {
 import type { HomebrewEntry } from './homebrew.ts';
 import { buildItemCatalogue, type MagicItemRecord } from './item-catalogue.ts';
 import type { ItemInstance, ItemTemplate } from './item-types.ts';
+import {
+  addCharacter,
+  applyMetaToLiveCharacter,
+  canSelectCharacter,
+  deleteCharacter,
+  describeCharacterClasses,
+  dropUntouchedSlotsExcept,
+  isUntouchedSlot,
+  isWelcomeVisit,
+  updateCharacterMeta,
+} from './roster.ts';
+import { createCharacterSlot } from './save-payload.ts';
 import { createRandomPayload } from './test-support/random-saves.ts';
 import { createRandom, pick, pickInt, type Random } from './test-support/random.ts';
 import { evaluateInRootScope, loadRootScripts, readSharedDataFile, toPlainData } from './test-support/root-app.ts';
@@ -96,8 +108,9 @@ function createRandomUsableItems(random: Random): HomebrewEntry[] {
 // loads both (tested below).
 function removeRootCrashes(payload: unknown): unknown {
   const characters = (payload as { characters?: unknown } | null)?.characters;
-  if (!characters || typeof characters !== 'object') return payload;
-  Object.values(characters).forEach(slot => {
+  // A version-1 save keeps its one character's fields at the top level.
+  const slots = characters && typeof characters === 'object' ? Object.values(characters) : [payload];
+  slots.forEach(slot => {
     const fields = slot as Record<string, unknown> | null;
     if (!fields || typeof fields !== 'object') return;
     if (fields.equipLayout && !Array.isArray(fields.equipLayout)) fields.equipLayout = [];
@@ -276,6 +289,131 @@ describe('app state parity with the root app (seeded random saves)', () => {
       port = activateCharacter(port, otherId, DEFAULT_IDS, usable);
       compare('switched character');
     }
+  });
+});
+
+// ─── THE ROSTER ───
+
+type RosterOp =
+  | { kind: 'update'; id: string; meta: Record<string, unknown> }
+  | { kind: 'applyLive'; meta: Record<string, unknown> }
+  | { kind: 'create'; meta: Record<string, unknown> }
+  | { kind: 'delete'; id: string };
+
+function createRandomMeta(random: Random): Record<string, unknown> {
+  return {
+    name: pick(random, ['Ada', 'Unnamed Hero', 'Bo']),
+    race: pick(random, ['', 'Elf', 'Dwarf']),
+    classLevels: random() < 0.5 ? [] : [{ name: pick(random, ['Wizard', 'Fighter']), level: pickInt(random, 1, 9) }],
+    ...(random() < 0.3 ? { abilities: { str: pickInt(random, 3, 20) } } : {}),
+  };
+}
+
+function createRandomRosterOp(random: Random, ids: string[]): RosterOp {
+  const id = pick(random, [...ids, 'c_missing']);
+  const meta = createRandomMeta(random);
+  return pick(random, [
+    { kind: 'update', id, meta },
+    { kind: 'applyLive', meta },
+    // The id is fixed so both sides name the new character alike.
+    { kind: 'create', meta: { ...meta, id: 'c_new' } },
+    { kind: 'delete', id },
+  ] as RosterOp[]);
+}
+
+function applyRosterOpToPort(state: AppState, op: RosterOp, usable: HomebrewEntry[]): AppState {
+  switch (op.kind) {
+    case 'update':
+      return updateCharacterMeta(state, op.id, op.meta);
+    case 'applyLive':
+      return applyMetaToLiveCharacter(state, op.meta);
+    case 'create': {
+      const added = addCharacter(state, op.meta);
+      return dropUntouchedSlotsExcept(added.state, added.id, DEFAULT_IDS);
+    }
+    case 'delete':
+      return deleteCharacter(state, op.id, usable);
+  }
+}
+
+const ROOT_ROSTER_OP = `(op => {
+  if (op.kind === 'update') updateCharacterMeta(op.id, op.meta);
+  else if (op.kind === 'applyLive') applyMetaToLiveCharacter(op.meta);
+  else if (op.kind === 'create') dropUntouchedSlotsExcept(createCharacter(op.meta));
+  else _deleteCharacter(op.id);
+})`;
+
+describe('roster parity with the root app (seeded random saves)', () => {
+  const CASES = 400;
+  // Redraws and saves do nothing here; the snapshot reads the state directly.
+  [
+    'renderLiveCharacter',
+    'scheduleSaveAndSync',
+    'renderHomeScreen',
+    'rebuildGrid',
+    'updateWeightDisplay',
+    'syncCharacterViewUI',
+  ].forEach(name => {
+    rootContext[name] = () => {};
+  });
+
+  it(`judges placeholders and edits the roster the same way on ${CASES} saves`, () => {
+    let placeholders = 0;
+    for (let seed = 1; seed <= CASES; seed++) {
+      const random = createRandom(seed + 10000);
+      const payload = toPlainData(addRandomItems(random, createRandomPayload(random)) ?? null);
+      const usable = createRandomUsableItems(random);
+      const party = createRandomParty(random);
+      if (!payload) continue;
+
+      resetRoot(party, usable);
+      rootContext.__payload = removeRootCrashes(structuredClone(payload));
+      runInRoot('applySavePayload(__payload)');
+      let port = applySavePayload(createInitialAppState(), removeRootCrashes(structuredClone(payload)), usable);
+      setRootParty(party);
+      port = { ...port, party };
+      if (random() < 0.4) {
+        // A blank roster entry next to the others: the placeholder a delete mints.
+        runInRoot(
+          "state.characters.c_blank = { character: { ...createBlankCharacterMeta(), id: 'c_blank' }, instances: {}, equipped: {}, equipLayout: [], db: {} }",
+        );
+        port = { ...port, characters: { ...port.characters, c_blank: createCharacterSlot({ id: 'c_blank' }) } };
+      }
+
+      const at = (what: string) => `${what}, seed ${seed}`;
+      // Paired by position: a placeholder minted on each side has its own random id.
+      Object.values(port.characters).forEach((slot, i) => {
+        rootContext.__index = i;
+        const theirs = runInRoot<boolean>('isUntouchedSlot(Object.values(state.characters)[__index])');
+        assert.equal(isUntouchedSlot(port, slot, DEFAULT_IDS), theirs, at(`untouched ${slot.character.id}`));
+        if (theirs) placeholders++;
+        assert.equal(
+          describeCharacterClasses(slot.character),
+          runInRoot<string>('describeCharacterClasses(Object.values(state.characters)[__index].character)'),
+          at('classes'),
+        );
+      });
+      assert.equal(isWelcomeVisit(port, DEFAULT_IDS), runInRoot<boolean>('isWelcomeVisit()'), at('welcome'));
+      assert.equal(canSelectCharacter(port), runInRoot<boolean>('canSelectCharacter()'), at('selectable'));
+
+      const op = createRandomRosterOp(random, Object.keys(port.characters));
+      // The root's id for the same slot, by position, since minted ids differ.
+      const rootIds = runInRoot<string[]>('Object.keys(state.characters)');
+      const index = 'id' in op ? Object.keys(port.characters).indexOf(op.id) : -1;
+      rootContext.__op = toPlainData(index >= 0 ? { ...op, id: rootIds[index] } : op);
+      runInRoot(`${ROOT_ROSTER_OP}(__op)`);
+      port = applyRosterOpToPort(port, op, usable);
+      // A delete may mint a placeholder, with a different random id on each side.
+      const payloadText = JSON.stringify(payload) + 'c_new c_blank';
+      const readMinted = (id: string | null) => (id && !payloadText.includes(id) ? id : null);
+      assertSameAsRoot(
+        `after ${op.kind}`,
+        seed,
+        replaceId(readPortSnapshot(port), readMinted(port.activeCharacterId)),
+        replaceId(readRootSnapshot(), readMinted(runInRoot<string | null>('state.activeCharacterId'))),
+      );
+    }
+    assert.ok(placeholders > 20, `${placeholders} placeholders judged`);
   });
 });
 

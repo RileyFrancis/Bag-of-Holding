@@ -79,6 +79,13 @@ export function isLiveStateOwnCharacter(state: AppState): boolean {
   return true;
 }
 
+// Whether the sheet on screen is another member's, which a player may look at but
+// not edit. A GM edits whoever they are viewing.
+export function isSheetReadOnly(state: AppState): boolean {
+  if (!state.party.active || state.party.role === 'gm') return false;
+  return state.party.viewingPlayerId !== null;
+}
+
 // Whether any placed or carried instance uses this template.
 function isTemplateInUse(instances: Record<string, ItemInstance>, templateId: string): boolean {
   return Object.values(instances ?? {}).some(instance => instance?.templateId === templateId);

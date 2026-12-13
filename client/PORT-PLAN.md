@@ -76,8 +76,32 @@ would let it take the account's save quietly instead.
 
 ## 3. Roster and character sheet
 
-Home roster, character setup, character sheet, statuses, rest. These are mostly forms, so they're
-the quickest stage to get usable on a phone.
+- [x] Home roster: crest, name, level, class, species and item count per card, an Active badge,
+      Edit and Delete behind each card's menu, and the welcome in place of a placeholder-only
+      roster. A GM's roster stays editable but can't be put in play.
+- [x] Character Setup as a modal route (`/character-setup?id=`, no id for a new character): name,
+      crest, species, background and alignment with suggestions, class rows with subclass when
+      reached, the Level box when classless, the spellbook toggle.
+- [x] Character sheet (`/character/<id>`): identity and XP, abilities with saves and skills,
+      combat and HP, death saves, statuses, rest, class features, species traits, feats with
+      their picks (options, ASI, feat grants, ability increases, homebrew tag choices), the feat
+      picker, proficiencies, backstory and appearance in Markdown. An id not in the roster shows
+      the not-found page; a pulled save that adds it shows the sheet.
+- [x] Solo short and long rests: Pact Magic and healing, Hit Dice, camp food and supplies.
+- [x] Every sheet edit commits the working copy to its slot (granting due items) and saves after
+      300 ms; going to the background writes a pending save at once.
+
+The rules behind the sheet (`statuses.ts`, `rest.ts`, `roster.ts`, `character-setup.ts`,
+`sheet-edit.ts`, `tag-chips.ts`) are checked against the root scripts on random characters, and
+roster edits on random saves.
+
+Deliberate differences from the root:
+- A phone sheet is one column in a fixed order; the desktop drag-to-rearrange layout is not ported.
+- The pending-choices glow is an outline on the cards that ask, plus a banner atop the sheet.
+- Hit Dice roll locally; ability, skill and save buttons roll nothing until dice come in stage 6.
+
+Left for later stages: the party's shared rest (vote, GM call) and read-only sheets of other
+members (stage 6); usable homebrew in the sheet's registries (stages 6 and 7); spells (stage 4).
 
 ## 4. Spells
 

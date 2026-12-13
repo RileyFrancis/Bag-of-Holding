@@ -6,7 +6,6 @@ import { create } from 'zustand';
 
 import type { AuthState } from '@/core/account.ts';
 import {
-  activateCharacter,
   applySavePayload,
   commitActiveCharacter,
   createInitialAppState,
@@ -31,6 +30,8 @@ export type SessionState = {
   cloudStatus: CloudStatus;
   cloudDetail: string;
   cloudConflict: CloudConflict | null;
+  // Short rests taken alone since the last long rest; not saved, as in the root app.
+  shortRestsSpent: number;
 };
 
 export type AppStore = AppState & SessionState;
@@ -48,6 +49,7 @@ export const useAppStore = create<AppStore>()(() => ({
   cloudStatus: 'off',
   cloudDetail: '',
   cloudConflict: null,
+  shortRestsSpent: 0,
 }));
 
 // ─── THE SAVE ───
@@ -93,11 +95,4 @@ export async function saveOnDevice(): Promise<boolean> {
 export async function applyPulledSave(payload: unknown): Promise<void> {
   useAppStore.setState(state => applySavePayload(state, payload, USABLE_HOMEBREW_ITEMS));
   await writeDeviceSave();
-}
-
-// ─── THE ROSTER ───
-
-// Makes another roster character the live one, committing the current one first.
-export function switchActiveCharacter(id: string): void {
-  useAppStore.setState(state => activateCharacter(state, id, DEFAULT_ITEM_CATALOGUE.ids, USABLE_HOMEBREW_ITEMS));
 }

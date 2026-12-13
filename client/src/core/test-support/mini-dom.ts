@@ -94,6 +94,20 @@ class MiniElement extends MiniParent {
   chipNode: unknown = null;
   readonly dataset: Record<string, string>;
   localName: string;
+  className = '';
+  title = '';
+  // Enough of classList for the chip builders: it reads and writes `className`.
+  readonly classList = {
+    contains: (name: string) => this.className.split(/\s+/).includes(name),
+    add: (name: string) => this.classList.toggle(name, true),
+    remove: (name: string) => this.classList.toggle(name, false),
+    toggle: (name: string, force?: boolean) => {
+      const names = this.className.split(/\s+/).filter(Boolean);
+      const isOn = force ?? !names.includes(name);
+      this.className = (isOn ? [...new Set([...names, name])] : names.filter(n => n !== name)).join(' ');
+      return isOn;
+    },
+  };
 
   constructor(localName: string) {
     super();
@@ -113,6 +127,14 @@ class MiniElement extends MiniParent {
 
   get parentElement(): MiniElement | null {
     return this.parentNode instanceof MiniElement ? this.parentNode : null;
+  }
+
+  get textContent(): string {
+    return this.childNodes
+      .map(child =>
+        child instanceof MiniText ? child.nodeValue : child instanceof MiniElement ? child.textContent : '',
+      )
+      .join('');
   }
 
   set textContent(text: string) {

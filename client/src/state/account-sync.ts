@@ -45,6 +45,10 @@ const cloudSync = createCloudSync(
   CLOUD_CLIENT_ID,
 );
 
+const DEVICE_SAVE_DEBOUNCE_MS = 300; // ms of quiet after a sheet edit before it is saved
+
+let pendingSaveTimer: ReturnType<typeof setTimeout> | undefined;
+
 // What to run once the user gets through sign-in, if anything.
 let pendingAuthAction: (() => void) | null = null;
 
@@ -76,7 +80,21 @@ export async function startAccountSync(): Promise<() => void> {
 
 // Call after any saved change: saves on this device, then queues the cloud push.
 export async function saveAndSync(): Promise<void> {
+  clearTimeout(pendingSaveTimer);
+  pendingSaveTimer = undefined;
   if (await saveOnDevice()) cloudSync.schedulePush();
+}
+
+// Saves and syncs once edits pause, so typing into the sheet writes the device
+// save once a word rather than once a keystroke.
+export function scheduleSaveAndSync(): void {
+  clearTimeout(pendingSaveTimer);
+  pendingSaveTimer = setTimeout(() => void saveAndSync(), DEVICE_SAVE_DEBOUNCE_MS);
+}
+
+// Saves now if an edit is waiting; call when the app goes to the background.
+export function flushPendingSave(): void {
+  if (pendingSaveTimer !== undefined) void saveAndSync();
 }
 
 // ─── THE CONFLICT ───

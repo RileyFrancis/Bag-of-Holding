@@ -22,6 +22,7 @@ import { getCastSentence, normalizeSpellbookPrefs, type SpellbookPrefs } from '@
 import { useAppStore, type CharacterView } from './app-store';
 import { updateLiveCharacter } from './character-edits';
 import { getGameData } from './game-data';
+import { postCastToChat } from './table-talk';
 
 const SPELLBOOK_PREFS_KEY = 'dnd_inventory_spellbook'; // the root spells.js key
 
@@ -67,12 +68,15 @@ export type CastResult = { isCast: true; text: string } | { isCast: false; text:
 
 // Casts a spell: a levelled one spends a slot of the chosen pool and level, read
 // fresh off the character (a sync may have spent it meanwhile). Says what happened,
-// or why nothing did. Posting the cast to the party chat arrives with stage 6.
+// or why nothing did. At a table the cast is also said in the chat.
 export function castSpell(spell: SpellDef, chosen: Pick<CastOption, 'pool' | 'level'> | null): CastResult {
   const state = useAppStore.getState();
   if (isSheetReadOnly(state)) return { isCast: false, text: 'This sheet is read-only.' };
   const name = state.character.name.trim() || 'Unnamed Hero';
-  if (spell.level === 0) return { isCast: true, text: getCastSentence(name, spell, null) };
+  if (spell.level === 0) {
+    postCastToChat(spell, null);
+    return { isCast: true, text: getCastSentence(name, spell, null) };
+  }
 
   const option = chosen
     ? getCastOptions(state.character, getGameData(), spell).find(
@@ -89,6 +93,7 @@ export function castSpell(spell: SpellDef, chosen: Pick<CastOption, 'pool' | 'le
       getSpellSlotsUsed(c, option.pool, option.level) + 1,
     ),
   }));
+  postCastToChat(spell, { level: option.level, isPact: option.pool === 'pact' });
   const levelText = getCastLevelText(option.level, spell.level, option.pool === 'pact');
   return { isCast: true, text: getCastSentence(name, spell, levelText) };
 }

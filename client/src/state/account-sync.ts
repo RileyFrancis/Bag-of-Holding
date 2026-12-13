@@ -52,6 +52,10 @@ let pendingSaveTimer: ReturnType<typeof setTimeout> | undefined;
 // What to run once the user gets through sign-in, if anything.
 let pendingAuthAction: (() => void) | null = null;
 
+// Told of every saved change, even one this device doesn't save (a GM editing a
+// player's sheet), so the party can be sent it.
+const savedChangeListeners = new Set<() => void>();
+
 // ─── BOOT ───
 
 function startCloudSyncFor(uid: string): void {
@@ -90,6 +94,13 @@ export async function saveAndSync(): Promise<void> {
 export function scheduleSaveAndSync(): void {
   clearTimeout(pendingSaveTimer);
   pendingSaveTimer = setTimeout(() => void saveAndSync(), DEVICE_SAVE_DEBOUNCE_MS);
+  savedChangeListeners.forEach(listener => listener());
+}
+
+// Calls `listener` after every saved change; returns the unsubscribe.
+export function addSavedChangeListener(listener: () => void): () => void {
+  savedChangeListeners.add(listener);
+  return () => savedChangeListeners.delete(listener);
 }
 
 // Saves now if an edit is waiting; call when the app goes to the background.

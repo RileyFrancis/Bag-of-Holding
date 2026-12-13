@@ -8,7 +8,6 @@
 // commit rebuilds the slot; it is never drawn as a card, and any new character
 // replaces it.
 import { ensureCharacter, getCustomItemTemplates, isLiveStateOwnCharacter, type AppState } from './app-state.ts';
-import { normalizeCampaignSettings, type CampaignSettings } from './campaigns.ts';
 import { createBlankCharacterMeta, getClassEntries, normalizeCharacterMeta, type CharacterMeta } from './character.ts';
 import type { HomebrewEntry } from './homebrew.ts';
 import { createCharacterSlot, type CharacterSlot } from './save-payload.ts';
@@ -130,17 +129,4 @@ export function getDeleteCharacterMessage(slot: CharacterSlot): string {
     `Delete ${slot.character.name}?\n\n` +
     `Their ${count} item${count === 1 ? '' : 's'} and equipment go with them. This cannot be undone.`
   );
-}
-
-// ─── CAMPAIGN RULES ───
-
-// The rules the active character plays by: the table they sit at, else the most
-// recently played campaign they are seated in, else the defaults. A live party's
-// own settings arrive in stage 6.
-export function getActiveCampaignSettings(state: AppState): CampaignSettings {
-  if (state.party.active) return normalizeCampaignSettings(null);
-  const bookmark = Object.values(state.campaigns)
-    .sort((a, b) => b.lastPlayed - a.lastPlayed)
-    .find(c => c.role === 'player' && c.characterId === state.activeCharacterId);
-  return normalizeCampaignSettings(bookmark?.settings);
 }

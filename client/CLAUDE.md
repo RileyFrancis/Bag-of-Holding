@@ -29,6 +29,11 @@ stages. The root CLAUDE.md invariants still describe the behavior to reproduce.
   renders every route statically in Node. Platform differences go in `.native.ts` files.
 - `npm test` runs `src/**/*.test.ts`; also run `npm run typecheck` and `npx expo lint`.
 - Every colour comes from `src/theme/palette.ts`; never write a colour literal in a component.
+- Anything that changes whose sheet is on screen or which homebrew is usable must pass the new
+  state through `withUsableHomebrewItems()` (`app-store.ts`), or homebrew items vanish from `db`.
+- Party writes go through `state/party-session.ts` and friends; saved edits reach the party via
+  `addSavedChangeListener()`, so `account-sync.ts` never imports the party. Online dots read
+  `presenceClock` from the store, never `Date.now()` in a render.
 - A scroll view around a `HoldWheel` or an `InventoryBoard` must be gesture handler's
   `ScrollView`, or a held drag both aims the wheel (or moves the item) and scrolls. The ring
   draws in `SelectionWheelHost` at the root, so it sits under native modal routes.

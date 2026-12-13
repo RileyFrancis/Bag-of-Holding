@@ -6,7 +6,7 @@
 // The working copy (`character`, `instances`, `equipped`, `equipLayout`, `db`) is
 // one roster slot being edited. commitActiveCharacter() writes it back and
 // loadActiveCharacterIntoLive() reads it out; nothing else crosses between them.
-import { normalizeCampaigns, type CampaignBookmark } from './campaigns.ts';
+import { normalizeCampaigns, type CampaignBookmark, type CampaignSettings } from './campaigns.ts';
 import { createBlankCharacterMeta, type CharacterMeta } from './character.ts';
 import { createBlankHomebrew, normalizeHomebrew, type Homebrew, type HomebrewEntry } from './homebrew.ts';
 import type { ItemInstance, ItemTemplate } from './item-types.ts';
@@ -21,12 +21,39 @@ import { asRecord } from './untyped.ts';
 
 export type AppMode = 'idle' | 'placing' | 'dragging';
 
-// Only what deciding whose sheet is on screen needs; party sync fills the rest in stage 6.
+// One roster entry under `parties/<code>/players/<uid>`, as another client wrote it:
+// every field may be missing, and the character is in whatever shape that client saves.
+export type PartyMember = {
+  uid?: string;
+  name?: string;
+  connected?: boolean;
+  lastSeen?: number;
+  characterId?: string | null;
+  character?: unknown;
+  instances?: unknown;
+  customDb?: unknown;
+  equipped?: unknown;
+  _writtenBy?: string;
+};
+
+// Whose sheet is on screen, and the live campaign around it (Firebase read-through
+// caches; nothing here is saved).
 export type PartyView = {
   active: boolean;
   role: 'gm' | 'player' | null;
   // Which member's sheet is on screen: null is your own (a GM's null is nobody).
   viewingPlayerId: string | null;
+  code: string | null;
+  // The account uid, or 'gm' for the Game Master's seat.
+  playerId: string | null;
+  playerName: string | null;
+  campaignName: string | null;
+  players: Record<string, PartyMember>;
+  // From `meta`: whose homebrew node counts as the GM's.
+  gmUid: string | null;
+  // `parties/<code>/homebrew`: each member's shared homebrew, one JSON string each.
+  homebrew: Record<string, unknown>;
+  settings: CampaignSettings | null;
 };
 
 export type AppState = {
@@ -50,6 +77,23 @@ export type AppState = {
 
 // ─── BLANKS ───
 
+// The party view with no campaign open.
+export function createSoloPartyView(): PartyView {
+  return {
+    active: false,
+    role: null,
+    viewingPlayerId: null,
+    code: null,
+    playerId: null,
+    playerName: null,
+    campaignName: null,
+    players: {},
+    gmUid: null,
+    homebrew: {},
+    settings: null,
+  };
+}
+
 // The state before any save is read: an empty roster and a blank working copy.
 export function createInitialAppState(): AppState {
   return {
@@ -63,7 +107,7 @@ export function createInitialAppState(): AppState {
     equipped: {},
     equipLayout: [],
     db: {},
-    party: { active: false, role: null, viewingPlayerId: null },
+    party: createSoloPartyView(),
     mode: 'idle',
   };
 }
@@ -121,7 +165,7 @@ export function commitActiveCharacter(state: AppState, defaultItemIds: ReadonlyS
 
 // The working copy's templates with the usable homebrew items laid over: a homebrew
 // template nothing uses and nobody enables is dropped, and a hand-made one is never replaced.
-function syncHomebrewItems(
+export function syncHomebrewItems(
   db: Record<string, ItemTemplate>,
   instances: Record<string, ItemInstance>,
   usableHomebrewItems: readonly HomebrewEntry[],

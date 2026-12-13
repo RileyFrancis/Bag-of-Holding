@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CharacterMeta } from '@/core/character.ts';
 import { ABILITIES, HIT_DIE_SIZES, SIZES, SKILLS, type AbilityId } from '@/core/constants.ts';
+import type { SheetRollKey } from '@/core/dice.ts';
 import type { GameData } from '@/core/game-data.ts';
 import {
   ARMOR_TRAININGS,
@@ -43,6 +44,7 @@ import type { RefNameLookup } from '@/core/tag-chips.ts';
 import { setSheetValue } from '@/state/character-edits';
 import { usePalette } from '@/theme/palette';
 
+import { RollTarget } from './dice-roller';
 import { MarkdownView } from './markdown-view';
 import {
   CheckRow,
@@ -176,7 +178,14 @@ export function AbilitiesSection({ character, data, isReadOnly }: SectionProps) 
     <SheetSection title="Abilities">
       <View style={styles.row}>
         <StatTile label="Proficiency" value={formatModifier(getProficiencyBonus(character))} />
-        <StatTile label="Initiative" value={formatModifier(getInitiativeBonus(character, data))} />
+        <RollTarget
+          rollKey={{ kind: 'initiative' }}
+          character={character}
+          data={data}
+          label={`Initiative ${formatModifier(getInitiativeBonus(character, data))}`}
+        >
+          <StatTile label="Initiative" value={formatModifier(getInitiativeBonus(character, data))} />
+        </RollTarget>
         <StatTile label="Passive Perception" value={String(getPassivePerception(character, data))} />
       </View>
       <View style={styles.row}>
@@ -203,9 +212,14 @@ function AbilityTile({ id, label, character, data, isReadOnly }: SectionProps & 
         onChangeValue={text => setSheetNumber(`abilities.${id}`, text)}
         style={styles.abilityBox}
       />
-      <Text style={[styles.abilityMod, { color: palette.text }]} accessibilityLabel={`${label} modifier ${modifier}`}>
-        {modifier}
-      </Text>
+      <RollTarget
+        rollKey={{ kind: 'ability', id }}
+        character={character}
+        data={data}
+        label={`${label} check ${modifier}`}
+      >
+        <Text style={[styles.abilityMod, { color: palette.text }]}>{modifier}</Text>
+      </RollTarget>
       <ProfDotRow
         kind="save"
         id={id}
@@ -242,26 +256,32 @@ function SkillList({ character, data, isReadOnly }: SectionProps) {
 
 type ProfDotRowProps = SectionProps & { kind: ProfDotKind; id: string; label: string; value: string };
 
-// A proficiency dot, its label and the bonus. Tapping cycles the typed value; a
-// granted dot shows the higher of the two and names its source.
+// A proficiency dot and its label, then the bonus. Tapping the dot cycles the typed
+// value (a granted dot shows the higher of the two and names its source); tapping
+// the bonus rolls it.
 function ProfDotRow({ kind, id, label, value, character, data, isReadOnly }: ProfDotRowProps) {
   const palette = usePalette();
   const dot = getProfDotView(character, data, kind, id);
   const path = `${kind === 'save' ? 'saveProf' : 'skillProf'}.${id}`;
   const mark = ['○', '●', '◆'][dot.level] ?? '○';
+  const rollKey: SheetRollKey = kind === 'save' ? { kind: 'save', id: id as AbilityId } : { kind: 'skill', id };
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label} ${value}, ${dot.title}`}
-      accessibilityHint={isReadOnly ? undefined : 'Changes proficiency'}
-      disabled={isReadOnly}
-      onPress={() => setSheetValue(path, getNextProfValue(kind, readSheetPath(character, path)))}
-      style={({ pressed }) => [styles.dotRow, pressed && styles.pressed]}
-    >
-      <Text style={[styles.dot, { color: dot.isGranted ? palette.accent : palette.text }]}>{mark}</Text>
-      <Text style={[styles.dotLabel, { color: palette.text }]}>{label}</Text>
-      <Text style={[styles.dotValue, { color: palette.text }]}>{value}</Text>
-    </Pressable>
+    <View style={styles.dotRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}, ${dot.title}`}
+        accessibilityHint={isReadOnly ? undefined : 'Changes proficiency'}
+        disabled={isReadOnly}
+        onPress={() => setSheetValue(path, getNextProfValue(kind, readSheetPath(character, path)))}
+        style={({ pressed }) => [styles.dotPress, pressed && styles.pressed]}
+      >
+        <Text style={[styles.dot, { color: dot.isGranted ? palette.accent : palette.text }]}>{mark}</Text>
+        <Text style={[styles.dotLabel, { color: palette.text }]}>{label}</Text>
+      </Pressable>
+      <RollTarget rollKey={rollKey} character={character} data={data} label={`${label} ${value}`}>
+        <Text style={[styles.dotValue, { color: palette.text, borderColor: palette.border }]}>{value}</Text>
+      </RollTarget>
+    </View>
   );
 }
 
@@ -464,10 +484,19 @@ const styles = StyleSheet.create({
   abilityBox: { borderWidth: 0 },
   abilityMod: { fontSize: 22, fontWeight: '700', textAlign: 'center' },
   skills: { borderTopWidth: 1, paddingTop: 8, gap: 2 },
-  dotRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
+  dotRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dotPress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   dot: { fontSize: 16, width: 18, textAlign: 'center' },
   dotLabel: { fontSize: 14, flex: 1 },
-  dotValue: { fontSize: 14, fontWeight: '700', minWidth: 32, textAlign: 'right' },
+  dotValue: {
+    fontSize: 14,
+    fontWeight: '700',
+    minWidth: 40,
+    textAlign: 'center',
+    borderWidth: 1,
+    borderRadius: 4,
+    paddingVertical: 3,
+  },
   subhead: { fontSize: 13, fontWeight: '700' },
   pipRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   pipLabel: { fontSize: 14, width: 90 },

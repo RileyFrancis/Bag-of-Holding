@@ -13,6 +13,9 @@ import {
 import type { CharacterMeta } from '@/core/character.ts';
 import type { GrantableSlot } from '@/core/effects.ts';
 import type { ChoiceEdit } from '@/core/feature-choices.ts';
+import { getActiveCampaignSettings } from '@/core/homebrew-access.ts';
+import { claimShortRest, getPartyShortRestsLeft } from '@/core/party-rest.ts';
+import { noteActiveCharacterForCampaign } from '@/core/party.ts';
 import {
   applyHitDiceRoll,
   applyLongRestRecovery,
@@ -30,20 +33,19 @@ import {
   canSelectCharacter,
   deleteCharacter,
   dropUntouchedSlotsExcept,
-  getActiveCampaignSettings,
   updateCharacterMeta,
 } from '@/core/roster.ts';
 import { commitSheetSlot, setSheetPath } from '@/core/sheet-edit.ts';
 import { DEFAULT_ITEM_CATALOGUE } from '@/data/shared-data';
+import { getFirebase } from '@/firebase/firebase-app';
+import { transactPath } from '@/firebase/party-database';
+import { showNotice } from '@/ui/confirm';
 
 import { scheduleSaveAndSync } from './account-sync';
-import { useAppStore } from './app-store';
+import { useAppStore, withUsableHomebrewItems, type AppStore } from './app-store';
 import { getGameData, getItemTemplates } from './game-data';
 
-// Homebrew items enabled for the active character; filled once homebrew access is ported.
-const USABLE_HOMEBREW_ITEMS = [] as const;
-
-function getState(): AppState {
+function getState(): AppStore {
   return useAppStore.getState();
 }
 
@@ -123,28 +125,56 @@ export function applyChoiceEdit(edit: (slot: GrantableSlot) => ChoiceEdit | Gran
 
 // ─── RESTS ───
 
-// The short rests left before the next long rest. Solo play counts them for the
-// session; the party's shared count arrives with stage 6.
-export function getShortRestsLeftNow(state: AppState & { shortRestsSpent: number }): number {
-  return getShortRestsLeft(getActiveCampaignSettings(state).shortRest.perLongRest, state.shortRestsSpent);
+// Whether rests are the party's, kept at `parties/<code>/rest`, rather than this device's.
+export function isPartyRest(state: AppStore): boolean {
+  return state.party.active && !!state.party.code && !!getFirebase();
+}
+
+// The short rests left before the next long rest: the party's shared count, or
+// solo play's count for the session.
+export function getShortRestsLeftNow(state: AppStore): number {
+  const perLongRest = getActiveCampaignSettings(state).shortRest.perLongRest;
+  if (isPartyRest(state)) return getPartyShortRestsLeft(state.partyRest, perLongRest);
+  return getShortRestsLeft(perLongRest, state.shortRestsSpent);
+}
+
+// Spends one of the party's short rests. A transaction, so two players resting at
+// once can't both take the last one. Resolves whether it was taken.
+async function claimPartyShortRest(state: AppStore): Promise<boolean> {
+  const firebase = getFirebase();
+  if (!firebase || !state.party.code) return false;
+  const perLongRest = getActiveCampaignSettings(state).shortRest.perLongRest;
+  try {
+    const { committed } = await transactPath(firebase.db, `parties/${state.party.code}/rest/shortRestsLeft`, current =>
+      claimShortRest(current, perLongRest),
+    );
+    return committed;
+  } catch (error) {
+    showNotice('Could not take a short rest: ' + String((error as Error)?.message ?? error));
+    return false;
+  }
 }
 
 export type ShortRestOutcome = 'hitDice' | { title: string; text: string };
 
-// Takes a short rest: Pact Magic back and any fixed healing. Returns 'hitDice'
+// Takes a short rest: Pact Magic back and any fixed healing. Resolves 'hitDice'
 // when the campaign heals by Hit Dice and some are left to spend, otherwise the
 // notice to show. Null when no short rest is left or the sheet isn't yours.
-export function takeShortRest(): ShortRestOutcome | null {
-  const state = useAppStore.getState();
+export async function takeShortRest(): Promise<ShortRestOutcome | null> {
+  const state = getState();
   if (!canSelectCharacter(state) || isSheetReadOnly(state) || getShortRestsLeftNow(state) <= 0) return null;
-  const shortRest = getActiveCampaignSettings(state).shortRest;
+  if (isPartyRest(state)) {
+    if (!(await claimPartyShortRest(state))) return null;
+  } else {
+    useAppStore.setState({ shortRestsSpent: state.shortRestsSpent + 1 });
+  }
+  const shortRest = getActiveCampaignSettings(getState()).shortRest;
   let healed = 0;
   updateLiveCharacter(character => {
     const result = applyShortRestRecovery(character, getGameData(), shortRest);
     healed = result.healed;
     return result.character;
   });
-  useAppStore.setState({ shortRestsSpent: state.shortRestsSpent + 1 });
 
   if (shortRest.healing === 'percent') {
     return {
@@ -169,9 +199,9 @@ export function spendHitDice(count: number): number | null {
   return result.healed;
 }
 
-// Takes a long rest alone: the picked food is eaten, the short rests come back,
-// and the character recovers.
-export function takeSoloLongRest(food: FoodPick[]): void {
+// The character wakes from a long rest: the food is eaten and they recover by the
+// table's rules. Your own character only.
+export function applyLongRest(food: FoodPick[]): void {
   const state = getState();
   if (!canSelectCharacter(state) || isSheetReadOnly(state)) return;
   const templates = getItemTemplates(state.db);
@@ -181,6 +211,12 @@ export function takeSoloLongRest(food: FoodPick[]): void {
     instances: consumeFood(slot.instances, slot.equipped, templates, food) ?? slot.instances,
     character: applyLongRestRecovery(slot.character, getGameData(), longRest),
   }));
+}
+
+// Takes a long rest alone: the picked food is eaten, the short rests come back,
+// and the character recovers.
+export function takeSoloLongRest(food: FoodPick[]): void {
+  applyLongRest(food);
   useAppStore.setState({ shortRestsSpent: 0 });
 }
 
@@ -191,7 +227,10 @@ export function switchActiveCharacter(id: string): void {
   const state = getState();
   if (!canSelectCharacter(state) || state.activeCharacterId === id) return;
   useAppStore.setState({ inventoryGridId: null, heldItem: null });
-  setCommitted(activateCharacter(state, id, DEFAULT_ITEM_CATALOGUE.ids, USABLE_HOMEBREW_ITEMS));
+  const activated = withUsableHomebrewItems({ ...state, ...activateCharacter(state, id, DEFAULT_ITEM_CATALOGUE.ids) });
+  // A seated player switching characters changes who sits in that seat.
+  useAppStore.setState({ campaigns: noteActiveCharacterForCampaign(activated) });
+  setCommitted(activated);
 }
 
 // Adds a character from Character Setup. Anyone but a GM goes straight to it;
@@ -201,7 +240,10 @@ export function createCharacterFromSetup(fields: Partial<CharacterMeta>): string
   let state = added.state;
   // Activated first, which moves the working copy off the placeholder it replaces.
   if (canSelectCharacter(state)) {
-    state = activateCharacter(state, added.id, DEFAULT_ITEM_CATALOGUE.ids, USABLE_HOMEBREW_ITEMS);
+    state = withUsableHomebrewItems({
+      ...getState(),
+      ...activateCharacter(state, added.id, DEFAULT_ITEM_CATALOGUE.ids),
+    });
   }
   setCommitted(dropUntouchedSlotsExcept(state, added.id, DEFAULT_ITEM_CATALOGUE.ids));
   return added.id;
@@ -220,5 +262,6 @@ export function saveCharacterSetup(id: string | null, fields: Partial<CharacterM
 
 // Deletes a character; deleting the active one falls back to another, or a placeholder.
 export function deleteRosterCharacter(id: string): void {
-  setCommitted(deleteCharacter(getState(), id, USABLE_HOMEBREW_ITEMS));
+  const state = getState();
+  setCommitted(withUsableHomebrewItems({ ...state, ...deleteCharacter(state, id) }));
 }

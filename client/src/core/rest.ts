@@ -1,7 +1,7 @@
 // ─── rest.ts ───
 // What a short or long rest restores, spending Hit Dice, and the food a long
 // rest's camp is stocked from. Ported from the root rest-effects.js and the solo
-// half of rest.js; the party's rest (the vote, the GM, pledges) is stage 6's.
+// half of rest.js; the party's vote and pledges are party-rest.ts.
 //
 // Every function takes and returns values; the caller makes sure the character
 // is the player's own before writing the result back.

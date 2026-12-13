@@ -11,6 +11,7 @@ import { getCloudStatusText } from '@/core/cloud-sync.ts';
 import { FIREBASE_UNAVAILABLE_MESSAGE } from '@/firebase/firebase-app';
 import { deleteAccount, doesAccountUsePassword, signOutAccount } from '@/state/account-sync';
 import { useAppStore } from '@/state/app-store';
+import { leavePartySession } from '@/state/party-session';
 import { usePalette } from '@/theme/palette';
 import { confirmAction, showNotice } from '@/ui/confirm';
 import { requireAccount } from '@/ui/require-account';
@@ -31,6 +32,8 @@ function DeleteAccountForm({ onCancel }: { onCancel: () => void }) {
     }
     setIsBusy(true);
     setError('');
+    // Off the table first, or the seat's removal would read as being kicked.
+    leavePartySession();
     const result = await deleteAccount(password);
     if (result.error !== null) {
       setError(result.error);
@@ -89,6 +92,8 @@ export default function AccountScreen() {
 
   async function confirmSignOut() {
     if (!(await confirmAction('Sign out? Your inventory stays on this device.', 'Sign Out'))) return;
+    // Off the table first: the seat belongs to the account.
+    leavePartySession();
     const error = await signOutAccount();
     if (error) showNotice('Sign-out failed: ' + error);
   }

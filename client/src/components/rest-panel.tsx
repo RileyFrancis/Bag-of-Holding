@@ -1,14 +1,15 @@
 // ─── rest-panel.tsx ───
-// Short and long rests taken alone, ported from the solo half of the root
-// rest.js: the short rests left, spending Hit Dice after one, and the long
-// rest's camp food when the campaign needs supplies. The party's shared rest
-// (the vote and the GM's call) arrives with stage 6.
+// Short and long rests, ported from the root rest.js: the short rests left (the
+// party's shared count at a table), spending Hit Dice after one, and the solo long
+// rest's camp food. At a table a long rest is asked of the party instead; its
+// vote and the GM's call are party-rest-prompt.tsx.
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { CharacterMeta } from '@/core/character.ts';
 import { getEffectiveHpMax } from '@/core/effects.ts';
 import type { GameData } from '@/core/game-data.ts';
+import { getActiveCampaignSettings } from '@/core/homebrew-access.ts';
 import {
   getCampSuppliesPerCharacter,
   getFoodDraftPicks,
@@ -16,12 +17,19 @@ import {
   getHitDiceStatus,
   getOwnFoodStock,
   isAtFullHp,
+  type FoodStockRow,
 } from '@/core/rest.ts';
-import { getActiveCampaignSettings } from '@/core/roster.ts';
 import { getAbilityModifier } from '@/core/sheet-rules.ts';
 import { useAppStore } from '@/state/app-store';
-import { getShortRestsLeftNow, spendHitDice, takeShortRest, takeSoloLongRest } from '@/state/character-edits';
+import {
+  getShortRestsLeftNow,
+  isPartyRest,
+  spendHitDice,
+  takeShortRest,
+  takeSoloLongRest,
+} from '@/state/character-edits';
 import { getItemTemplates } from '@/state/game-data';
+import { requestPartyLongRest } from '@/state/party-rest-edits';
 import { usePalette } from '@/theme/palette';
 
 import { ModalCard, SheetNote, SheetSection, SmallButton, StatTile, Stepper } from './sheet-controls';
@@ -39,11 +47,13 @@ export function RestPanel({ character, data }: RestPanelProps) {
   const perLongRest = getActiveCampaignSettings(store).shortRest.perLongRest;
   const close = () => setCard(null);
 
-  const confirmShortRest = () => {
-    const outcome = takeShortRest();
-    if (!outcome) return close();
+  const confirmShortRest = async () => {
+    setCard(null);
+    const outcome = await takeShortRest();
+    if (!outcome) return;
     setCard(outcome === 'hitDice' ? { kind: 'hitDice' } : { kind: 'notice', ...outcome });
   };
+  const askLongRest = () => (isPartyRest(store) ? requestPartyLongRest() : setCard({ kind: 'long' }));
 
   return (
     <SheetSection title="Rest">
@@ -54,7 +64,11 @@ export function RestPanel({ character, data }: RestPanelProps) {
           hint={shortRestsLeft <= 0 ? 'No short rests left before a long rest' : undefined}
           onPress={() => setCard({ kind: 'short' })}
         />
-        <SmallButton label="Long rest" onPress={() => setCard({ kind: 'long' })} />
+        <SmallButton
+          label="Long rest"
+          hint={isPartyRest(store) ? 'Ask the party for a long rest' : undefined}
+          onPress={askLongRest}
+        />
         <SheetNote text={getShortRestsText(shortRestsLeft)} />
       </View>
       <ShortRestPips left={shortRestsLeft} total={perLongRest} />
@@ -66,7 +80,7 @@ export function RestPanel({ character, data }: RestPanelProps) {
         footer={
           <>
             <SmallButton label="Not now" onPress={close} />
-            <SmallButton label="Rest" isPrimary onPress={confirmShortRest} />
+            <SmallButton label="Rest" isPrimary onPress={() => void confirmShortRest()} />
           </>
         }
       >
@@ -173,7 +187,6 @@ function HitDiceCard({ character, data, onClose }: RestPanelProps & { onClose: (
 
 // The solo long rest: no vote and no GM, so the food picked is simply eaten.
 function LongRestCard({ onClose, onRested }: { onClose: () => void; onRested: () => void }) {
-  const palette = usePalette();
   const store = useAppStore();
   const [counts, setCounts] = useState<Record<string, number>>({});
   const required = getCampSuppliesPerCharacter(getActiveCampaignSettings(store).longRest);
@@ -202,39 +215,53 @@ function LongRestCard({ onClose, onRested }: { onClose: () => void; onRested: ()
       {required ? (
         <>
           <SuppliesBar total={total} required={required} hasSpoiled={hasSpoiled} />
-          {stock.length ? null : <SheetNote text="You aren’t carrying any food." />}
-          {stock.map(row => {
-            const n = Math.min(row.units, counts[row.templateId] ?? 0);
-            return (
-              <View key={row.templateId} style={[styles.food, { borderColor: palette.border }]}>
-                <View style={styles.foodText}>
-                  <Text style={{ color: row.isSpoiled ? palette.spoiled : palette.text, fontWeight: '600' }}>
-                    {row.name}
-                  </Text>
-                  <Text
-                    style={{ color: palette.textDim, fontSize: 12 }}
-                  >{`${row.value} each · ${row.units} carried`}</Text>
-                </View>
-                <Stepper
-                  label={`How many ${row.name}`}
-                  value={n}
-                  canDown={n > 0}
-                  canUp={n < row.units}
-                  onStep={delta =>
-                    setCounts({ ...counts, [row.templateId]: Math.max(0, Math.min(row.units, n + delta)) })
-                  }
-                />
-              </View>
-            );
-          })}
+          <FoodPicker stock={stock} counts={counts} onChangeCounts={setCounts} />
         </>
       ) : null}
     </ModalCard>
   );
 }
 
+type FoodPickerProps = {
+  stock: FoodStockRow[];
+  counts: Record<string, number>;
+  onChangeCounts: (counts: Record<string, number>) => void;
+};
+
+// The food you carry, each with a stepper for how much goes to the camp.
+export function FoodPicker({ stock, counts, onChangeCounts }: FoodPickerProps) {
+  const palette = usePalette();
+  if (!stock.length) return <SheetNote text="You aren’t carrying any food." />;
+  return (
+    <>
+      {stock.map(row => {
+        const n = Math.min(row.units, counts[row.templateId] ?? 0);
+        return (
+          <View key={row.templateId} style={[styles.food, { borderColor: palette.border }]}>
+            <View style={styles.foodText}>
+              <Text style={{ color: row.isSpoiled ? palette.spoiled : palette.text, fontWeight: '600' }}>
+                {row.name}
+              </Text>
+              <Text style={{ color: palette.textDim, fontSize: 12 }}>{`${row.value} each · ${row.units} carried`}</Text>
+            </View>
+            <Stepper
+              label={`How many ${row.name}`}
+              value={n}
+              canDown={n > 0}
+              canUp={n < row.units}
+              onStep={delta =>
+                onChangeCounts({ ...counts, [row.templateId]: Math.max(0, Math.min(row.units, n + delta)) })
+              }
+            />
+          </View>
+        );
+      })}
+    </>
+  );
+}
+
 // How far the picked food goes toward what the camp needs.
-function SuppliesBar({ total, required, hasSpoiled }: { total: number; required: number; hasSpoiled: boolean }) {
+export function SuppliesBar({ total, required, hasSpoiled }: { total: number; required: number; hasSpoiled: boolean }) {
   const palette = usePalette();
   const ratio = required > 0 ? Math.min(1, total / required) : 1;
   const fill = hasSpoiled ? palette.spoiled : palette.accent;

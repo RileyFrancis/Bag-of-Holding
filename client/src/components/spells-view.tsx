@@ -2,7 +2,7 @@
 // The character's Spells page: slots and the spells they cast (Your Spells), with
 // the list of everything their classes reach sliding out from the right edge to
 // pick from (the spell list). Ported from the root spells.js. A cast spends a
-// slot here; posting it to the party chat arrives with stage 6. Holding a spell
+// slot and, at a table, is said in the chat. Holding a spell
 // opens the cast wheel, one option per slot level it could spend.
 import { useState } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';

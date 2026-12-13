@@ -11,12 +11,19 @@ import {
   createInitialAppState,
   ensureCharacter,
   getSavePayload,
+  syncHomebrewItems,
   type AppState,
 } from '@/core/app-state.ts';
+import type { ChatBubble, ChatMessage } from '@/core/chat.ts';
 import type { CloudConflict, CloudStatus } from '@/core/cloud-sync.ts';
+import type { Roll } from '@/core/dice.ts';
+import { getUsableHomebrew } from '@/core/homebrew-access.ts';
+import type { HomebrewEntry } from '@/core/homebrew.ts';
 import type { GridId } from '@/core/inventory.ts';
 import { normalizeFolderPrefs, parseItemSortPrefs, type FolderPrefs, type ItemSortPrefs } from '@/core/item-browse.ts';
+import type { PartyRest } from '@/core/party-rest.ts';
 import type { SavePayload } from '@/core/save-payload.ts';
+import type { Shop } from '@/core/shop.ts';
 import { createDefaultSpellbookPrefs, type SpellbookPrefs } from '@/core/spellbook.ts';
 import { DEFAULT_ITEM_CATALOGUE } from '@/data/shared-data';
 import { HAS_FIREBASE_CONFIG } from '@/firebase/firebase-app';
@@ -45,7 +52,26 @@ export type SessionState = {
   heldItem: HeldItem | null;
   // The inventory's layout and the Browse list's folders and sort: this device's own (inventory-edits.ts).
   inventoryPrefs: InventoryPrefs;
+  // The live table (party-session.ts): read-through caches of the campaign's nodes, never saved.
+  // `lastSeen` stamps are server time, read against this offset.
+  serverTimeOffset: number;
+  // Server time as of the last roster snapshot or presence sweep: online dots are read
+  // against it, so a claim lapsing with time alone (which no snapshot announces) redraws.
+  presenceClock: number;
+  shops: Record<string, Shop>;
+  chatMessages: ChatMessage[];
+  partyRest: PartyRest;
+  // Lines just said or rolled at the table, shown for a few seconds each (table-talk.ts).
+  chatBubbles: ShownBubble[];
+  // Your own rolls, newest last; session only, never synced.
+  rollHistory: Roll[];
+  // A rest's outcome, shown briefly.
+  restNotice: { title: string; text: string } | null;
+  // A GM opened the decision on this long rest request before everyone answered.
+  restPeekId: string | null;
 };
+
+export type ShownBubble = { id: number; bubble: ChatBubble; until: number };
 
 export type CharacterView = 'inventory' | 'sheet' | 'spells';
 
@@ -55,9 +81,6 @@ export type HeldItem = { templateId: string; instanceId: string | null; rotation
 export type InventoryPrefs = { isListLayout: boolean; folders: FolderPrefs; sort: ItemSortPrefs };
 
 export type AppStore = AppState & SessionState;
-
-// Homebrew items enabled for the active character; filled once homebrew access is ported.
-const USABLE_HOMEBREW_ITEMS = [] as const;
 
 export const useAppStore = create<AppStore>()(() => ({
   ...createInitialAppState(),
@@ -75,7 +98,30 @@ export const useAppStore = create<AppStore>()(() => ({
   inventoryGridId: null,
   heldItem: null,
   inventoryPrefs: { isListLayout: false, folders: normalizeFolderPrefs(null), sort: parseItemSortPrefs(null) },
+  serverTimeOffset: 0,
+  presenceClock: 0,
+  shops: {},
+  chatMessages: [],
+  partyRest: {},
+  chatBubbles: [],
+  rollHistory: [],
+  restNotice: null,
+  restPeekId: null,
 }));
+
+// ─── USABLE HOMEBREW ───
+
+// The homebrew items usable on the sheet on screen (core/homebrew-access.ts).
+export function getUsableHomebrewItems(state: AppStore): HomebrewEntry[] {
+  const uid = state.auth.user?.uid ?? null;
+  return getUsableHomebrew(state, DEFAULT_ITEM_CATALOGUE.ids, uid).filter(entry => entry.kind === 'item');
+}
+
+// The working copy with the usable homebrew items laid into its templates. Run after
+// anything that changes what is usable or whose sheet is on screen.
+export function withUsableHomebrewItems<T extends AppStore>(state: T): T {
+  return { ...state, db: syncHomebrewItems(state.db, state.instances, getUsableHomebrewItems(state)) };
+}
 
 // ─── THE SAVE ───
 
@@ -88,7 +134,7 @@ export function getCurrentSavePayload(): SavePayload {
 export async function loadDeviceSave(): Promise<void> {
   const { exists, payload } = await readLocalSave();
   useAppStore.setState(state => ({
-    ...ensureCharacter(applySavePayload(state, payload, USABLE_HOMEBREW_ITEMS), USABLE_HOMEBREW_ITEMS),
+    ...withUsableHomebrewItems({ ...state, ...ensureCharacter(applySavePayload(state, payload)) }),
     hasLocalSave: exists,
     isLoaded: true,
   }));
@@ -118,6 +164,6 @@ export async function saveOnDevice(): Promise<boolean> {
 
 // Replaces the account with a save pulled from the cloud and stores it on this device.
 export async function applyPulledSave(payload: unknown): Promise<void> {
-  useAppStore.setState(state => applySavePayload(state, payload, USABLE_HOMEBREW_ITEMS));
+  useAppStore.setState(state => withUsableHomebrewItems({ ...state, ...applySavePayload(state, payload) }));
   await writeDeviceSave();
 }

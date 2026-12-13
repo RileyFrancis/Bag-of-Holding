@@ -1,12 +1,13 @@
 // ─── home.tsx ───
-// The home screen: the account line, then the roster as cards, or on a first
-// visit a welcome in place of the roster. Ported from the root characters.js.
-// Campaigns and homebrew join this page in stages 6 and 7.
+// The home screen: the account line, then the roster as cards (or on a first
+// visit a welcome in place of the roster), then the campaigns. Ported from the
+// root characters.js and campaigns.js. Homebrew joins this page in stage 7.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CampaignSection } from '@/components/campaign-list';
 import { CharacterCrest } from '@/components/character-crest';
 import { FormButton, FormMessage } from '@/components/form-controls';
 import { ModalCard, SmallButton } from '@/components/sheet-controls';
@@ -186,6 +187,7 @@ export default function HomeScreen() {
               </View>
             </View>
           ) : null}
+          {state.isLoaded && !isWelcome && state.isFirebaseAvailable ? <CampaignSection /> : null}
         </View>
       </ScrollView>
 

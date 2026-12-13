@@ -189,8 +189,60 @@ another member's inventory read-only.
 
 ## 6. Party
 
-Campaign join and leave, roster and presence, chat, dice and rolls, shops with the stock
-transaction, party homebrew.
+- [x] Home lists the campaign bookmarks, most recently played first, with New Campaign and Join
+      (a code and the character who plays), and each card's menu: Rename and Campaign settings
+      for a GM, Leave (a player) or Delete (a GM). A card enters the campaign; entering another
+      table asks to leave the current one first, and a campaign gone from Firebase offers to drop
+      its bookmark. `/campaign/<code>` shows the table this device sits at, or offers to enter it;
+      the URL alone never joins.
+- [x] The campaign screen: My character (or the member opened) | Party | Chat | Shops, with
+      Dice, Settings (GM) and Leave, which ends the session and keeps the seat. A player opening
+      a member gets their sheet read-only under a banner; a GM opening a player edits their
+      items and sheet, written to that player's roster entry. `/character/<id>` follows a seated
+      session: the seated character opens there, another waits for the session to end.
+- [x] Presence as in the root: a heartbeat, `onDisconnect` re-armed from `.info/connected` on
+      every reconnect, a sweep that redraws only when a claim lapsed, and dots read against the
+      server clock. Edits reach the roster entry 400 ms after they pause; a GM's edit to your own
+      items is taken in and saved here too. Being dropped from the roster is the kick: the
+      session ends, the bookmark goes, and a notice says so.
+- [x] Chat: the last 200 lines as plain text, run-on lines without the name, a roll or a cast
+      drawn as a card. A new line from someone else pops a bubble over any screen; the backlog
+      and your own rolls never do.
+- [x] Dice: ability checks, saves, skills and Initiative roll from the sheet on a tap, a hold
+      opening the Adv / Dis ring; the dice tray rolls a free handful with a modifier, straight
+      or twice, and lists the last three. A roll shows as a card for a few seconds and, at a
+      table, is said in the chat (`kind: 'roll'`, `pool` only for mixed sizes). A cast is said
+      too (`kind: 'cast'`).
+- [x] Shops: the list and a shop's shelf for everyone it is revealed to, buying with a quantity
+      (the stock line is claimed by a transaction before any coin moves, then paid from the
+      purse with change, and the item granted); for the GM, making, editing, deleting, revealing
+      (hidden, everyone, chosen players), a price percentage, adding items and editing a line's
+      stock and price.
+- [x] The party's rest: short rests shared through a transaction on `rest/shortRestsLeft`; a long
+      rest asked of the party, the vote, the GM's call with the tally (or opened early), camp
+      supplies pledged by transaction, and the outcome acted on only by a client that watched it.
+- [x] Campaign settings for the GM, saved as one JSON string, and usable homebrew: the party's
+      shared homebrew and your own, by access targets and the campaign's rules, layered into the
+      sheet's registries and item templates (`state/game-data.ts`).
+
+The party rules are checked against the root: `dice.test.ts` (2000 seeded rolls, every formatter,
+the chat payload's round trip, the bubble feed over random logs), `shop.test.ts` (visibility,
+prices, payment plans and the purse after, the stock claim, granting, adding stock) and
+`party.test.ts` (presence and roster lines, kick detection, bookmarks, the rest transactions and
+tally, and the homebrew usable for 500 random accounts at random tables).
+
+Deliberate differences from the root:
+- The shop's add picker never lists an `abstract` family header.
+- A GM's edit to a player's items is saved on the player's device as it arrives; the root
+  takes it into the working copy only, so a reload before the next edit lost it.
+- A roll's card stays in place instead of flying to a corner chip, and the dice tray lists the
+  history; the roll's breakdown is its detail line, without the hover card of parts.
+- Bubbles float over every screen rather than over the chat tab.
+- A vote, decision or supplies card can't be dismissed, as in the root; the solo rest is
+  unchanged.
+
+The root has no selling to shops or giving items to members, so neither is ported. Initiative
+order on the battle map waits for stage 8.
 
 ## 7. Homebrew editor
 

@@ -270,7 +270,7 @@ describe('app state parity with the root app (seeded random saves)', () => {
 
       // Edit the working copy, possibly while it isn't ours, and commit.
       setRootParty(party);
-      port = { ...port, party };
+      port = { ...port, party: { ...port.party, ...party } };
       assert.equal(isLiveStateOwnCharacter(port), runInRoot<boolean>('isLiveStateOwnCharacter()'), `own, seed ${seed}`);
       rootContext.__edit = edit;
       runInRoot(`${ROOT_EDIT}(__edit)`);
@@ -371,7 +371,7 @@ describe('roster parity with the root app (seeded random saves)', () => {
       runInRoot('applySavePayload(__payload)');
       let port = applySavePayload(createInitialAppState(), removeRootCrashes(structuredClone(payload)), usable);
       setRootParty(party);
-      port = { ...port, party };
+      port = { ...port, party: { ...port.party, ...party } };
       if (random() < 0.4) {
         // A blank roster entry next to the others: the placeholder a delete mints.
         runInRoot(
@@ -431,7 +431,7 @@ describe('the working copy bridge', () => {
     const viewing: AppState = {
       ...state,
       character: { ...state.character, name: 'Their sheet' },
-      party: { active: true, role: 'player', viewingPlayerId: 'uid_x' },
+      party: { ...state.party, active: true, role: 'player', viewingPlayerId: 'uid_x' },
     };
     assert.equal(commitActiveCharacter(viewing, DEFAULT_IDS), viewing);
     assert.equal(getSavePayload(viewing, DEFAULT_IDS).characters.c_a.character.name, 'Ada');

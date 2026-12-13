@@ -77,6 +77,19 @@ export function canEditSheet(): boolean {
   return !isSheetReadOnly(getState());
 }
 
+export type WorkingCopy = Pick<AppState, 'character' | 'instances' | 'equipped' | 'equipLayout' | 'db'>;
+
+// Applies an edit to any part of the working copy (items, equip layout, custom
+// templates), unless the sheet is another member's. Returns whether it changed anything.
+export function applyWorkingCopyEdit(edit: (copy: WorkingCopy) => Partial<WorkingCopy> | null): boolean {
+  const state = getState();
+  if (isSheetReadOnly(state)) return false;
+  const edited = edit(state);
+  if (!edited) return false;
+  setCommitted({ ...state, ...edited });
+  return true;
+}
+
 // Applies an edit to the working copy's character and items, unless the sheet is
 // another member's; a null edit changes nothing.
 function applySlotEdit(edit: (slot: GrantableSlot) => GrantableSlot | null): void {
@@ -177,6 +190,7 @@ export function takeSoloLongRest(food: FoodPick[]): void {
 export function switchActiveCharacter(id: string): void {
   const state = getState();
   if (!canSelectCharacter(state) || state.activeCharacterId === id) return;
+  useAppStore.setState({ inventoryGridId: null, heldItem: null });
   setCommitted(activateCharacter(state, id, DEFAULT_ITEM_CATALOGUE.ids, USABLE_HOMEBREW_ITEMS));
 }
 

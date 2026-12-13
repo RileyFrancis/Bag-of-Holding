@@ -3,6 +3,7 @@
 // comes from here; never write a colour literal in a component.
 import { useColorScheme } from 'react-native';
 
+import type { CoinDenom, Rarity } from '@/core/item-types.ts';
 import type { GlyphSchool } from '@/core/spellbook.ts';
 
 export type Palette = {
@@ -28,6 +29,30 @@ export type Palette = {
   spoiled: string;
   // Each school of magic's tint on its glyph: a school is read by its colour as much as its shape.
   schools: Record<GlyphSchool, string>;
+  // An item's edge and fill, by rarity.
+  rarity: Record<Rarity, string>;
+  // Coin metals: bright gold and silver vanish on parchment, so each theme tunes them.
+  coins: Record<CoinDenom, string>;
+  // The inventory's three carry zones: unencumbered, Encumbered, Heavily Encumbered.
+  zones: {
+    normalBg: string;
+    normalLine: string;
+    encBg: string;
+    encLine: string;
+    heavyBg: string;
+    heavyLine: string;
+    encBoundary: string;
+    heavyBoundary: string;
+  };
+  // The weight readout at each encumbrance level.
+  encumbrance: { ok: string; warn: string; heavy: string };
+  // Text over a placed item, and the seams between its own cells.
+  itemLabel: string;
+  itemInnerBorder: string;
+  // The cells a held or dragged item would land on.
+  ghostValid: string;
+  ghostInvalid: string;
+  ghostOutline: string;
 };
 
 // Luminance-mask values, never painted: opaque keeps what is under the mask, clear hides it.
@@ -65,6 +90,32 @@ export const LIGHT_PALETTE: Palette = {
     necromancy: '#4f9a0c',
     transmutation: '#a8800a',
   },
+  rarity: {
+    common: '#6d6355',
+    uncommon: '#2c7d34',
+    rare: '#1b62b4',
+    very_rare: '#6f2fae',
+    legendary: '#b85f00',
+    artifact: '#a02b1c',
+    special: '#b83a7d',
+  },
+  coins: { pp: '#55688a', gp: '#9a7508', ep: '#3f7e96', sp: '#6f6f6f', cp: '#8a4f1e' },
+  zones: {
+    normalBg: '#e6d8b8',
+    normalLine: '#c9b085',
+    encBg: '#e8d3a0',
+    encLine: '#c4a052',
+    heavyBg: '#e6c3ae',
+    heavyLine: '#c08466',
+    encBoundary: '#a8761e',
+    heavyBoundary: '#9e3b28',
+  },
+  encumbrance: { ok: '#4a7a2c', warn: '#b06a10', heavy: '#a3291f' },
+  itemLabel: '#2a2015',
+  itemInnerBorder: 'rgba(60, 40, 12, 0.14)',
+  ghostValid: 'rgba(58, 140, 40, 0.28)',
+  ghostInvalid: 'rgba(170, 40, 30, 0.28)',
+  ghostOutline: 'rgba(52, 34, 10, 0.75)',
 };
 
 export const DARK_PALETTE: Palette = {
@@ -93,11 +144,49 @@ export const DARK_PALETTE: Palette = {
     necromancy: '#8cff2e',
     transmutation: '#f2c94c',
   },
+  rarity: {
+    common: '#b3a894',
+    uncommon: '#56d95f',
+    rare: '#4a9de8',
+    very_rare: '#a86ff0',
+    legendary: '#ff9a2e',
+    artifact: '#ef5a48',
+    special: '#ff9fd0',
+  },
+  coins: { pp: '#b0c4de', gp: '#ffd700', ep: '#7ec8e3', sp: '#c0c0c0', cp: '#cc8543' },
+  zones: {
+    normalBg: '#201a13',
+    normalLine: '#3b3022',
+    encBg: '#241a0c',
+    encLine: '#4a3512',
+    heavyBg: '#26120d',
+    heavyLine: '#4d2018',
+    encBoundary: '#a8761e',
+    heavyBoundary: '#a8402e',
+  },
+  encumbrance: { ok: '#7ac74f', warn: '#e0a020', heavy: '#e05545' },
+  itemLabel: 'rgba(255, 248, 232, 0.94)',
+  itemInnerBorder: 'rgba(255, 240, 210, 0.1)',
+  ghostValid: 'rgba(60, 220, 60, 0.24)',
+  ghostInvalid: 'rgba(220, 60, 45, 0.28)',
+  ghostOutline: 'rgba(255, 244, 220, 0.72)',
 };
 
 // The palette for the device's current light/dark setting.
 export function usePalette(): Palette {
   return useColorScheme() === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
+}
+
+// A #rrggbb palette colour at `alpha` opacity (0–1), for the tinted fills the
+// root mixes with color-mix().
+export function withAlpha(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+// Whether the palette is the dark one, for the few tints the themes mix differently.
+export function isDarkPalette(palette: Palette): boolean {
+  return palette === DARK_PALETTE;
 }
 
 function getRelativeLuminance(hex: string): number {

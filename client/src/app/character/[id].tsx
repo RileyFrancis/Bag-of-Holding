@@ -2,7 +2,7 @@
 // One character's sheet. Opening the route makes that character the live one;
 // an id not in the roster shows the not-found page, and because the screen
 // follows the store, a cloud save that brings the character in shows the sheet.
-// The Sheet and Spells pages switch under the header; the inventory joins in stage 5.
+// The Inventory, Sheet and Spells pages switch under the header.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -13,6 +13,7 @@ import { FeatPicker } from '@/components/feat-picker';
 import type { FeatPickerScope } from '@/components/feature-card';
 import { ClassFeaturesSection, FeatsSection, SpeciesTraitsSection } from '@/components/feature-sections';
 import { FormButton, FormMessage } from '@/components/form-controls';
+import { InventoryView } from '@/components/inventory-view';
 import { RestPanel } from '@/components/rest-panel';
 import { ChoiceChip, SmallButton } from '@/components/sheet-controls';
 import {
@@ -131,15 +132,15 @@ function CharacterSheet() {
   const shared = { character, data, isReadOnly };
   const featureProps = { ...shared, lookUpRefName, pendingKeys, onPickFeat: setFeatScope };
   const hasSpells = isSpellSheetEnabled(character);
-  const view = hasSpells ? state.characterView : 'sheet';
+  const view = !hasSpells && state.characterView === 'spells' ? 'sheet' : state.characterView;
 
   return (
     <SafeAreaView style={[styles.ground, { backgroundColor: palette.bg }]}>
       <SheetHeader character={character} isReadOnly={isReadOnly} />
-      {hasSpells ? <ViewSwitcher view={view} hasPendingSpells={pending.some(p => p.kind === 'spells')} /> : null}
-      {view === 'spells' ? (
-        <SpellsView {...shared} lookUpRefName={lookUpRefName} />
-      ) : (
+      <ViewSwitcher view={view} hasSpells={hasSpells} hasPendingSpells={pending.some(p => p.kind === 'spells')} />
+      {view === 'inventory' ? <InventoryView {...shared} lookUpRefName={lookUpRefName} /> : null}
+      {view === 'spells' ? <SpellsView {...shared} lookUpRefName={lookUpRefName} /> : null}
+      {view === 'sheet' ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.sheet}>
             <PendingBanner pending={pending} />
@@ -157,7 +158,7 @@ function CharacterSheet() {
             <WritingSection {...shared} title="Appearance" path="appearance" lookUpRefName={lookUpRefName} />
           </View>
         </ScrollView>
-      )}
+      ) : null}
       <FeatPicker
         scope={featScope}
         character={character}
@@ -169,23 +170,26 @@ function CharacterSheet() {
   );
 }
 
-type ViewSwitcherProps = { view: CharacterView; hasPendingSpells: boolean };
+type ViewSwitcherProps = { view: CharacterView; hasSpells: boolean; hasPendingSpells: boolean };
 
-// Sheet | Spells, under the header; the inventory joins in stage 5.
-function ViewSwitcher({ view, hasPendingSpells }: ViewSwitcherProps) {
+// Inventory | Sheet | Spells under the header; Spells only while the spellbook is on.
+function ViewSwitcher({ view, hasSpells, hasPendingSpells }: ViewSwitcherProps) {
   const palette = usePalette();
   return (
     <View
       style={[styles.switcher, { backgroundColor: palette.panel, borderBottomColor: palette.border }]}
       accessibilityRole="tablist"
     >
+      <ChoiceChip label="Inventory" isSelected={view === 'inventory'} onPress={() => setCharacterView('inventory')} />
       <ChoiceChip label="Sheet" isSelected={view === 'sheet'} onPress={() => setCharacterView('sheet')} />
-      <ChoiceChip
-        label={hasPendingSpells ? 'Spells •' : 'Spells'}
-        hint={hasPendingSpells ? 'You have spells to pick' : undefined}
-        isSelected={view === 'spells'}
-        onPress={() => setCharacterView('spells')}
-      />
+      {hasSpells ? (
+        <ChoiceChip
+          label={hasPendingSpells ? 'Spells •' : 'Spells'}
+          hint={hasPendingSpells ? 'You have spells to pick' : undefined}
+          isSelected={view === 'spells'}
+          onPress={() => setCharacterView('spells')}
+        />
+      ) : null}
     </View>
   );
 }

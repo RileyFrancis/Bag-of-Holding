@@ -14,6 +14,8 @@ import {
   type AppState,
 } from '@/core/app-state.ts';
 import type { CloudConflict, CloudStatus } from '@/core/cloud-sync.ts';
+import type { GridId } from '@/core/inventory.ts';
+import { normalizeFolderPrefs, parseItemSortPrefs, type FolderPrefs, type ItemSortPrefs } from '@/core/item-browse.ts';
 import type { SavePayload } from '@/core/save-payload.ts';
 import { createDefaultSpellbookPrefs, type SpellbookPrefs } from '@/core/spellbook.ts';
 import { DEFAULT_ITEM_CATALOGUE } from '@/data/shared-data';
@@ -33,13 +35,24 @@ export type SessionState = {
   cloudConflict: CloudConflict | null;
   // Short rests taken alone since the last long rest; not saved, as in the root app.
   shortRestsSpent: number;
-  // Which page of the character screen is open; the inventory joins in stage 5.
+  // Which page of the character screen is open.
   characterView: CharacterView;
   // The spellbook's filters and sort: this device's own, never in the save (spellbook-edits.ts).
   spellbookPrefs: SpellbookPrefs;
+  // The grid on screen (null the main inventory, else a container's interior) and
+  // the item held to be placed by tapping a spot; session only.
+  inventoryGridId: GridId;
+  heldItem: HeldItem | null;
+  // The inventory's layout and the Browse list's folders and sort: this device's own (inventory-edits.ts).
+  inventoryPrefs: InventoryPrefs;
 };
 
-export type CharacterView = 'sheet' | 'spells';
+export type CharacterView = 'inventory' | 'sheet' | 'spells';
+
+// An item waiting to be put down: a new copy of a template, or an owned instance being moved.
+export type HeldItem = { templateId: string; instanceId: string | null; rotation: number };
+
+export type InventoryPrefs = { isListLayout: boolean; folders: FolderPrefs; sort: ItemSortPrefs };
 
 export type AppStore = AppState & SessionState;
 
@@ -57,8 +70,11 @@ export const useAppStore = create<AppStore>()(() => ({
   cloudDetail: '',
   cloudConflict: null,
   shortRestsSpent: 0,
-  characterView: 'sheet',
+  characterView: 'inventory',
   spellbookPrefs: createDefaultSpellbookPrefs(),
+  inventoryGridId: null,
+  heldItem: null,
+  inventoryPrefs: { isListLayout: false, folders: normalizeFolderPrefs(null), sort: parseItemSortPrefs(null) },
 }));
 
 // ─── THE SAVE ───

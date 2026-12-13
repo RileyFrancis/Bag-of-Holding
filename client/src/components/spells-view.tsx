@@ -4,10 +4,9 @@
 // pick from (the spell list). Ported from the root spells.js. A cast spends a
 // slot here; posting it to the party chat arrives with stage 6. Holding a spell
 // opens the cast wheel, one option per slot level it could spend.
-import { useEffect, useState } from 'react';
-import { BackHandler, Pressable, SectionList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import type { CharacterMeta } from '@/core/character.ts';
 import { getClassEntries } from '@/core/character.ts';
@@ -45,17 +44,11 @@ import { useAppStore } from '@/state/app-store';
 import { castSpell, setSlotsLeft, toggleSpellKnown } from '@/state/spellbook-edits';
 import { usePalette } from '@/theme/palette';
 
+import { EDGE_HANDLE_WIDTH, EdgeDrawer } from './edge-drawer';
 import { getWheelAccessibilityProps, HoldWheel, type WheelOption } from './selection-wheel';
 import { SheetNote, SheetSection, SmallButton, TextBox } from './sheet-controls';
 import { SpellCard, SpellPickRow } from './spell-card';
 import { SpellbookFilters } from './spellbook-filters';
-
-const LIST_DOCK_MIN_WIDTH = 960; // px of screen from which the spell list sits beside Your Spells
-const LIST_MAX_WIDTH = 440; // px
-const LIST_MIN_WIDTH = 280; // px
-const LIST_SCREEN_SHARE = 0.82; // of a narrow screen; the rest keeps Your Spells in view
-const LIST_SLIDE_MS = 220;
-const HANDLE_WIDTH = 30; // px, the edge tab that opens and closes the list
 
 type SpellsViewProps = { character: CharacterMeta; data: GameData; isReadOnly: boolean; lookUpRefName: RefNameLookup };
 
@@ -70,103 +63,19 @@ export function SpellsView(props: SpellsViewProps) {
   return (
     <View style={styles.page}>
       <KnownSpells {...shared} />
-      <SpellListDrawer {...shared} isOpen={isListOpen} onToggle={() => setListOpen(!isListOpen)} />
+      <EdgeDrawer
+        isOpen={isListOpen}
+        onToggle={() => setListOpen(!isListOpen)}
+        name="the spell list"
+        pendingHint={shortfallText ? 'You have spells to pick' : undefined}
+      >
+        <SpellPicker {...shared} />
+      </EdgeDrawer>
     </View>
   );
 }
 
 type PaneProps = SpellsViewProps & { rows: SpellbookClassRow[]; hasCasterClass: boolean; shortfallText: string };
-
-// ─── THE SPELL LIST DRAWER ───
-
-type SpellListDrawerProps = PaneProps & { isOpen: boolean; onToggle: () => void };
-
-// The spell list behind a tab on the right edge. A wide screen docks it beside
-// Your Spells; a narrow one slides it over most of them, leaving a strip in view
-// so a pick can be seen landing.
-function SpellListDrawer({ isOpen, onToggle, ...paneProps }: SpellListDrawerProps) {
-  const palette = usePalette();
-  const screen = useWindowDimensions();
-  const isDocked = screen.width >= LIST_DOCK_MIN_WIDTH;
-  const listWidth = isDocked
-    ? LIST_MAX_WIDTH
-    : Math.round(Math.min(LIST_MAX_WIDTH, Math.max(LIST_MIN_WIDTH, screen.width * LIST_SCREEN_SHARE)));
-  // Mounted on first open and kept, so a long list isn't rebuilt on every slide.
-  const [hasOpened, setHasOpened] = useState(isOpen);
-  if (isOpen && !hasOpened) setHasOpened(true);
-
-  const progress = useSharedValue(isOpen ? 1 : 0);
-  useEffect(() => {
-    progress.set(withTiming(isOpen ? 1 : 0, { duration: LIST_SLIDE_MS }));
-  }, [isOpen, progress]);
-  const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - progress.get()) * listWidth }] }));
-
-  // Android's back button closes the list before it leaves the page.
-  useEffect(() => {
-    if (!isOpen) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      onToggle();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [isOpen, onToggle]);
-
-  const handle = <ListHandle isOpen={isOpen} hasPending={!!paneProps.shortfallText} onPress={onToggle} />;
-  const panel = hasOpened ? (
-    <View
-      style={[styles.listPanel, { width: listWidth, backgroundColor: palette.panel, borderLeftColor: palette.border2 }]}
-      accessibilityElementsHidden={!isOpen}
-      importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
-      pointerEvents={isOpen ? 'auto' : 'none'}
-    >
-      <SpellPicker {...paneProps} />
-    </View>
-  ) : null;
-
-  if (isDocked) {
-    return (
-      <View style={styles.dockedDrawer}>
-        {handle}
-        {isOpen ? panel : null}
-      </View>
-    );
-  }
-  return (
-    <Animated.View
-      style={[styles.slidingDrawer, { width: listWidth + HANDLE_WIDTH, right: 0 }, slideStyle]}
-      pointerEvents="box-none"
-    >
-      {handle}
-      {panel}
-    </Animated.View>
-  );
-}
-
-type ListHandleProps = { isOpen: boolean; hasPending: boolean; onPress: () => void };
-
-// The edge tab: an arrow pointing the way the list will move, and a dot while spells wait to be picked.
-function ListHandle({ isOpen, hasPending, onPress }: ListHandleProps) {
-  const palette = usePalette();
-  return (
-    <View style={styles.handleColumn} pointerEvents="box-none">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={isOpen ? 'Hide the spell list' : 'Show the spell list'}
-        accessibilityHint={hasPending && !isOpen ? 'You have spells to pick' : undefined}
-        accessibilityState={{ expanded: isOpen }}
-        hitSlop={{ top: 12, bottom: 12, left: 12 }}
-        onPress={onPress}
-        style={({ pressed }) => [
-          styles.handle,
-          { backgroundColor: palette.panel, borderColor: palette.border2, opacity: pressed ? 0.7 : 1 },
-        ]}
-      >
-        <Text style={[styles.handleArrow, { color: palette.accent }]}>{isOpen ? '›' : '‹'}</Text>
-        {hasPending ? <View style={[styles.handleDot, { backgroundColor: palette.pending }]} /> : null}
-      </Pressable>
-    </View>
-  );
-}
 
 // ─── YOUR SPELLS ───
 
@@ -504,25 +413,9 @@ const styles = StyleSheet.create({
   page: { flex: 1, flexDirection: 'row' },
   knownPane: { flex: 1 },
   // The right padding keeps the cards clear of the list's edge tab.
-  scroll: { alignItems: 'center', padding: 12, paddingRight: 12 + HANDLE_WIDTH },
+  scroll: { alignItems: 'center', padding: 12, paddingRight: 12 + EDGE_HANDLE_WIDTH },
   listColumn: { flex: 1 },
   castHint: { fontSize: 12, fontStyle: 'italic' },
-  dockedDrawer: { flexDirection: 'row' },
-  slidingDrawer: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row' },
-  listPanel: { borderLeftWidth: 1 },
-  handleColumn: { width: HANDLE_WIDTH, justifyContent: 'center' },
-  handle: {
-    width: HANDLE_WIDTH,
-    height: 64,
-    borderWidth: 1,
-    borderRightWidth: 0,
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  handleArrow: { fontSize: 26, fontWeight: '700', lineHeight: 30 },
-  handleDot: { position: 'absolute', top: 6, right: 6, width: 8, height: 8, borderRadius: 4 },
   pickerTitle: { fontSize: 17, fontWeight: '700' },
   column: { width: '100%', maxWidth: 760, gap: 10 },
   notice: { borderWidth: 1, borderRadius: 6, padding: 10, fontSize: 15, fontWeight: '600' },

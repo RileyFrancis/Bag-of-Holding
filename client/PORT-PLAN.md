@@ -137,8 +137,55 @@ Left for stage 6: posting a cast to the party chat (`kind: 'cast'`).
 
 ## 5. Inventory
 
-The grid with drag, rotate and stack (gesture-handler + Reanimated), browse list, folders,
-equipment, coins. Needs a phone layout designed for it, not a shrunk desktop one.
+- [x] An Inventory | Sheet | Spells switch under the character header; Inventory opens first.
+- [x] The grid: carry zones banded and ruled as in the root, the rows past the lowest item fading
+      out, cells sized to the screen (44 px at most). Items draw in their rarity colour with the
+      stack count and an equipped mark. Tap an item for its card; hold it (220 ms) to drag, the
+      ghost snapping green or red, with the page scrolling when the drag nears its edge. R turns a
+      dragged item on the web.
+- [x] Placing on a phone: Place (or Move) on an item's card picks it up and a bar names it with
+      Rotate and Done; a tap on the grid puts it down where it fits (clamped inside the grid), a
+      refused spot flashing red. A new non-stacking item stays held to drop several; a stack asks
+      how many. On the web a mouse shows the ghost under it and R and Escape work.
+- [x] Container tabs (Inventory, then each placed container), a grid/list switch kept on the
+      device (`dnd_inventory_layout`), Needs Placement with Stash All and Delete All, and the
+      weight readout, whose tap shows the three carry levels in their statuses' own words.
+- [x] The Items list in the right-edge drawer (`components/edge-drawer.tsx`, now shared with the
+      spell list): search, rarity, tag, sort and direction, the device's folders (create, rename,
+      delete, open or close all, restore defaults, file an item), and variant families folding
+      under their card. Folders and sort keep the root's `dnd_inventory_folders` and
+      `dnd_inventory_sort` keys, so a browser shares them with the root app.
+- [x] An item's card: rarity, weight, cost, stack, granted-by, damage, source, attunement, tags,
+      description and abilities; Place, Stash, File, Edit or Copy for a list item; Move, Rotate,
+      Equip or Unequip, Another, Stash, Edit and Remove for a carried one.
+- [x] Equipment: slot cards by section, a picker per slot (attunement-only slots list only items
+      that need it), Equip to Slot from an item's card, and Configure Slots (rename, show, side by
+      side, attunement only, reorder, add, remove, reset) saved on the character. The coin purse
+      counts every coin carried, with + and − that top up or spend the smallest stacks first.
+- [x] The item editor as a modal route (`/item-editor`, `?id=` to edit, `?copy=` to copy), with
+      the root's fields and a shape painter that grows as it is painted into.
+
+The moves (`core/inventory.ts`) are checked against the root's placing, drag, context menu,
+stash, equipment and inventory-list code on 120 random sequences of 70 steps (place, add from the
+list, stash, drag and merge, rotate, stash all, remove, equip, unequip, add and remove coins,
+open a container, a Strength change), comparing instances, equip slots and the grid after each
+step. The Browse list (`core/item-browse.ts`) is checked against the root's folders, sort and
+family filter on random stored preferences, and the painter's growth against `shape-painter.js`.
+
+Deliberate differences from the root:
+- No drag onto an equip slot; an item is equipped from its card or the slot's picker.
+- An item is dragged after a hold on every platform; a quick swipe scrolls the page.
+- Removing an item also clears the equip slots pointing at it and removes a container's
+  contents; deleting a custom item removes the copies carried. The root leaves these behind,
+  equipped or invisible but still weighed.
+- Only the character's own custom items can be edited or deleted; any other item offers Copy,
+  which opens the editor on a new item made from it.
+- Item images are not drawn (the catalogue has none); the editor keeps the field.
+- The equip layout lives only on the character; the root's old per-browser `dnd_slot_config`
+  copy is not read.
+
+Left for stage 6: buying from and selling to shops, giving items to party members, and showing
+another member's inventory read-only.
 
 ## 6. Party
 
@@ -164,5 +211,5 @@ Map view (Skia), tokens, fog ray-fans, elevation, initiative.
 
 ## Open decisions
 
-- Phone layout for the inventory and the three-panel desktop views.
+- The three-panel desktop views.
 - Whether the web build keeps desktop features (hotkeys, hover cards) through platform files.

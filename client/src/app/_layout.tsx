@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { CloudConflictModal } from '@/components/cloud-conflict-modal';
 import { SelectionWheelHost } from '@/components/selection-wheel';
 import { flushPendingSave, startAccountSync } from '@/state/account-sync';
+import { loadInventoryPrefs } from '@/state/inventory-edits';
 import { loadSpellbookPrefs } from '@/state/spellbook-edits';
 import { usePalette } from '@/theme/palette';
 
@@ -21,6 +22,7 @@ export default function RootLayout() {
   // In an effect, so it runs only on the client, never in the web build's static render.
   useEffect(() => {
     void loadSpellbookPrefs();
+    void loadInventoryPrefs();
     let unsubscribe: (() => void) | null = null;
     let isUnmounted = false;
     void startAccountSync().then(stop => {
@@ -47,6 +49,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}>
         <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
         <Stack.Screen name="character-setup" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="item-editor" options={{ presentation: 'modal' }} />
       </Stack>
       <CloudConflictModal />
       <SelectionWheelHost />

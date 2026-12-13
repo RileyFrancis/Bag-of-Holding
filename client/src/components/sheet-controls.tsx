@@ -172,10 +172,12 @@ type ChoiceChipProps = {
   onPress: () => void;
   isDisabled?: boolean;
   hint?: string;
+  // Drawn before the label, such as a school's glyph.
+  icon?: ReactNode;
 };
 
 // A pressable chip that shows whether it is the one chosen.
-export function ChoiceChip({ label, isSelected, onPress, isDisabled = false, hint }: ChoiceChipProps) {
+export function ChoiceChip({ label, isSelected, onPress, isDisabled = false, hint, icon }: ChoiceChipProps) {
   const palette = usePalette();
   return (
     <Pressable
@@ -193,6 +195,7 @@ export function ChoiceChip({ label, isSelected, onPress, isDisabled = false, hin
         (pressed || isDisabled) && styles.dimmed,
       ]}
     >
+      {icon}
       <Text style={[styles.chipText, { color: isSelected ? palette.onAccent : palette.text }]}>{label}</Text>
     </Pressable>
   );
@@ -349,7 +352,15 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 72 },
   optionBlock: { gap: 4 },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   chipText: { fontSize: 14, fontWeight: '600' },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   checkBox: { width: 22, height: 22, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },

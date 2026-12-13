@@ -22,6 +22,7 @@ import {
 import { setSpellbookPrefs } from '@/state/spellbook-edits';
 import { usePalette } from '@/theme/palette';
 
+import { SchoolGlyph } from './school-glyph';
 import { ChoiceChip, ModalCard, SmallButton } from './sheet-controls';
 
 const SORT_LABELS: Record<SpellbookSortMode, string> = { class: 'By class', school: 'By school', all: 'One list' };
@@ -105,6 +106,12 @@ export function SpellbookFilters({ isVisible, prefs, rows, available, onClose }:
                 key={tag}
                 label={tag}
                 hint={facet.titles?.[tag]}
+                // A school's tint would clash with the accent fill, so a checked glyph takes the text's ink.
+                icon={
+                  facet.key === 'schools' ? (
+                    <SchoolGlyph school={tag} size={16} color={checked.includes(tag) ? palette.onAccent : undefined} />
+                  ) : null
+                }
                 isSelected={checked.includes(tag)}
                 onPress={() => setSpellbookPrefs(setFacetChecked(prefs, facet.key, tag, !checked.includes(tag)))}
               />

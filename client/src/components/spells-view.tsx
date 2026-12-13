@@ -1,10 +1,13 @@
 // ─── spells-view.tsx ───
-// The character's Spells page: slots and the spells they cast (Your Spells), and
-// the picker of everything their classes reach (Pick Spells). Ported from the
-// root spells.js. A cast spends a slot here; posting it to the party chat arrives
-// with stage 6. Hold-to-upcast becomes an Upcast button, which a thumb can find.
-import { useState } from 'react';
-import { ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
+// The character's Spells page: slots and the spells they cast (Your Spells), with
+// the list of everything their classes reach sliding out from the right edge to
+// pick from (the spell list). Ported from the root spells.js. A cast spends a
+// slot here; posting it to the party chat arrives with stage 6. Holding a spell
+// opens the cast wheel, one option per slot level it could spend.
+import { useEffect, useState } from 'react';
+import { BackHandler, Pressable, SectionList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import type { CharacterMeta } from '@/core/character.ts';
 import { getClassEntries } from '@/core/character.ts';
@@ -13,7 +16,6 @@ import {
   getCastLevelText,
   getCastOptions,
   getCharacterSpellSlots,
-  getDefaultCastOption,
   getMulticlassCasterLevel,
   getPactMagicSlots,
   getSpellChoiceShortfall,
@@ -43,64 +45,149 @@ import { useAppStore } from '@/state/app-store';
 import { castSpell, setSlotsLeft, toggleSpellKnown } from '@/state/spellbook-edits';
 import { usePalette } from '@/theme/palette';
 
-import { ChoiceChip, ModalCard, SheetNote, SheetSection, SmallButton, TextBox } from './sheet-controls';
+import { getWheelAccessibilityProps, HoldWheel, type WheelOption } from './selection-wheel';
+import { SheetNote, SheetSection, SmallButton, TextBox } from './sheet-controls';
 import { SpellCard, SpellPickRow } from './spell-card';
 import { SpellbookFilters } from './spellbook-filters';
 
+const LIST_DOCK_MIN_WIDTH = 960; // px of screen from which the spell list sits beside Your Spells
+const LIST_MAX_WIDTH = 440; // px
+const LIST_MIN_WIDTH = 280; // px
+const LIST_SCREEN_SHARE = 0.82; // of a narrow screen; the rest keeps Your Spells in view
+const LIST_SLIDE_MS = 220;
+const HANDLE_WIDTH = 30; // px, the edge tab that opens and closes the list
+
 type SpellsViewProps = { character: CharacterMeta; data: GameData; isReadOnly: boolean; lookUpRefName: RefNameLookup };
 
-// The Spells page, with its two tabs.
+// The Spells page: Your Spells, and the spell list behind the tab on its right edge.
 export function SpellsView(props: SpellsViewProps) {
   const { character, data, isReadOnly } = props;
-  const [tab, setTab] = useState<'known' | 'pick'>('known');
+  const [isListOpen, setListOpen] = useState(false);
   const shortfallText = isReadOnly ? '' : getSpellShortfallText(getSpellChoiceShortfall(character, data));
   const rows = getSpellbookClassRows(character, data);
   const hasCasterClass = getSpellcastingEntries(character, data).length > 0;
+  const shared = { ...props, rows, hasCasterClass, shortfallText };
   return (
     <View style={styles.page}>
-      <View style={styles.tabs} accessibilityRole="tablist">
-        <ChoiceChip label="Your spells" isSelected={tab === 'known'} onPress={() => setTab('known')} />
-        <ChoiceChip
-          label={shortfallText ? 'Pick spells •' : 'Pick spells'}
-          hint={shortfallText || undefined}
-          isSelected={tab === 'pick'}
-          onPress={() => setTab('pick')}
-        />
-      </View>
-      {tab === 'known' ? (
-        <KnownSpells {...props} rows={rows} hasCasterClass={hasCasterClass} shortfallText={shortfallText} />
-      ) : (
-        <SpellPicker {...props} rows={rows} hasCasterClass={hasCasterClass} shortfallText={shortfallText} />
-      )}
+      <KnownSpells {...shared} />
+      <SpellListDrawer {...shared} isOpen={isListOpen} onToggle={() => setListOpen(!isListOpen)} />
     </View>
   );
 }
 
-type TabProps = SpellsViewProps & { rows: SpellbookClassRow[]; hasCasterClass: boolean; shortfallText: string };
+type PaneProps = SpellsViewProps & { rows: SpellbookClassRow[]; hasCasterClass: boolean; shortfallText: string };
+
+// ─── THE SPELL LIST DRAWER ───
+
+type SpellListDrawerProps = PaneProps & { isOpen: boolean; onToggle: () => void };
+
+// The spell list behind a tab on the right edge. A wide screen docks it beside
+// Your Spells; a narrow one slides it over most of them, leaving a strip in view
+// so a pick can be seen landing.
+function SpellListDrawer({ isOpen, onToggle, ...paneProps }: SpellListDrawerProps) {
+  const palette = usePalette();
+  const screen = useWindowDimensions();
+  const isDocked = screen.width >= LIST_DOCK_MIN_WIDTH;
+  const listWidth = isDocked
+    ? LIST_MAX_WIDTH
+    : Math.round(Math.min(LIST_MAX_WIDTH, Math.max(LIST_MIN_WIDTH, screen.width * LIST_SCREEN_SHARE)));
+  // Mounted on first open and kept, so a long list isn't rebuilt on every slide.
+  const [hasOpened, setHasOpened] = useState(isOpen);
+  if (isOpen && !hasOpened) setHasOpened(true);
+
+  const progress = useSharedValue(isOpen ? 1 : 0);
+  useEffect(() => {
+    progress.set(withTiming(isOpen ? 1 : 0, { duration: LIST_SLIDE_MS }));
+  }, [isOpen, progress]);
+  const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - progress.get()) * listWidth }] }));
+
+  // Android's back button closes the list before it leaves the page.
+  useEffect(() => {
+    if (!isOpen) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onToggle();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [isOpen, onToggle]);
+
+  const handle = <ListHandle isOpen={isOpen} hasPending={!!paneProps.shortfallText} onPress={onToggle} />;
+  const panel = hasOpened ? (
+    <View
+      style={[styles.listPanel, { width: listWidth, backgroundColor: palette.panel, borderLeftColor: palette.border2 }]}
+      accessibilityElementsHidden={!isOpen}
+      importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
+      pointerEvents={isOpen ? 'auto' : 'none'}
+    >
+      <SpellPicker {...paneProps} />
+    </View>
+  ) : null;
+
+  if (isDocked) {
+    return (
+      <View style={styles.dockedDrawer}>
+        {handle}
+        {isOpen ? panel : null}
+      </View>
+    );
+  }
+  return (
+    <Animated.View
+      style={[styles.slidingDrawer, { width: listWidth + HANDLE_WIDTH, right: 0 }, slideStyle]}
+      pointerEvents="box-none"
+    >
+      {handle}
+      {panel}
+    </Animated.View>
+  );
+}
+
+type ListHandleProps = { isOpen: boolean; hasPending: boolean; onPress: () => void };
+
+// The edge tab: an arrow pointing the way the list will move, and a dot while spells wait to be picked.
+function ListHandle({ isOpen, hasPending, onPress }: ListHandleProps) {
+  const palette = usePalette();
+  return (
+    <View style={styles.handleColumn} pointerEvents="box-none">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={isOpen ? 'Hide the spell list' : 'Show the spell list'}
+        accessibilityHint={hasPending && !isOpen ? 'You have spells to pick' : undefined}
+        accessibilityState={{ expanded: isOpen }}
+        hitSlop={{ top: 12, bottom: 12, left: 12 }}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.handle,
+          { backgroundColor: palette.panel, borderColor: palette.border2, opacity: pressed ? 0.7 : 1 },
+        ]}
+      >
+        <Text style={[styles.handleArrow, { color: palette.accent }]}>{isOpen ? '›' : '‹'}</Text>
+        {hasPending ? <View style={[styles.handleDot, { backgroundColor: palette.pending }]} /> : null}
+      </Pressable>
+    </View>
+  );
+}
 
 // ─── YOUR SPELLS ───
 
-function KnownSpells(props: TabProps) {
+function KnownSpells(props: PaneProps) {
   const { character, data, isReadOnly, lookUpRefName, rows, hasCasterClass, shortfallText } = props;
   const palette = usePalette();
   const [notice, setNotice] = useState<{ text: string; isCast: boolean } | null>(null);
-  const [upcastSpell, setUpcastSpell] = useState<SpellDef | null>(null);
   const granted = getGrantedSpells(character, data);
   const available = hasCasterClass ? getAvailableSpells(data, rows) : [];
   const chosen = getChosenSpells(character, available, granted);
-  const cast = (spell: SpellDef, option: CastOption | null) => {
-    setNotice(castSpell(spell, option));
-    setUpcastSpell(null);
-  };
-  const castProps = { character, data, isReadOnly, onCast: cast, onUpcast: setUpcastSpell };
+  const cast = (spell: SpellDef, option: CastOption | null) => setNotice(castSpell(spell, option));
+  const castProps = { character, data, isReadOnly, lookUpRefName, onCast: cast };
 
   let emptyNote = '';
   if (!hasCasterClass) emptyNote = granted.length ? '' : getNoCasterNote(getClassEntries(character).map(e => e.name));
   else if (!available.length) emptyNote = granted.length ? '' : 'No spells known at this level yet.';
-  else if (!chosen.length && !granted.length) emptyNote = 'Nothing picked yet. Choose some under Pick spells.';
+  else if (!chosen.length && !granted.length) emptyNote = 'Nothing picked yet. Open the spell list at the right edge.';
 
   return (
-    <ScrollView contentContainerStyle={styles.scroll}>
+    // Gesture handler's scroll view, so a held spell's cast wheel stops it scrolling.
+    <ScrollView style={styles.knownPane} contentContainerStyle={styles.scroll}>
       <View style={styles.column}>
         {notice ? (
           <Text
@@ -114,18 +201,14 @@ function KnownSpells(props: TabProps) {
           </Text>
         ) : null}
         <SlotsSection character={character} data={data} isReadOnly={isReadOnly} hasCasterClass={hasCasterClass} />
-        {shortfallText ? <SheetNote text={`${shortfallText} Pick them under Pick spells.`} /> : null}
+        {shortfallText ? (
+          <SheetNote text={`${shortfallText} Pick them from the spell list at the right edge.`} />
+        ) : null}
         {emptyNote ? <SheetNote text={emptyNote} /> : null}
         {granted.length ? (
           <SheetSection title="Granted">
             {granted.map(({ spell, label }) => (
-              <CastableSpell
-                key={spell.id}
-                {...castProps}
-                spell={spell}
-                note={`From ${label}`}
-                lookUpRefName={lookUpRefName}
-              />
+              <CastableSpell key={spell.id} {...castProps} spell={spell} note={`From ${label}`} />
             ))}
           </SheetSection>
         ) : null}
@@ -134,21 +217,36 @@ function KnownSpells(props: TabProps) {
             {chosen.map((spell, i) => (
               <View key={spell.id} style={styles.column}>
                 {i === 0 || chosen[i - 1].level !== spell.level ? <LevelHeading level={spell.level} /> : null}
-                <CastableSpell {...castProps} spell={spell} lookUpRefName={lookUpRefName} />
+                <CastableSpell {...castProps} spell={spell} />
               </View>
             ))}
           </SheetSection>
         ) : null}
       </View>
-      <UpcastPicker
-        spell={upcastSpell}
-        character={character}
-        data={data}
-        onCast={cast}
-        onClose={() => setUpcastSpell(null)}
-      />
     </ScrollView>
   );
+}
+
+type CastWheelOption = WheelOption & { cast: CastOption | null };
+
+// The cast wheel's options: one per slot the spell could spend, spent ones greyed;
+// a cantrip's lone option spends nothing.
+function getCastWheelOptions(spell: SpellDef, options: CastOption[]): CastWheelOption[] {
+  if (spell.level === 0) {
+    return [{ key: 'cantrip', label: 'Cast', sublabel: 'Cantrip', caption: `Cast ${spell.name}`, cast: null }];
+  }
+  return options.map(option => {
+    const levelText = getCastLevelText(option.level, spell.level, option.pool === 'pact');
+    return {
+      key: `${option.pool}-${option.level}`,
+      label: getSpellLevelLabel(option.level).replace(' Level', ''),
+      sublabel: option.pool === 'pact' ? `Pact · ${option.left}` : `${option.left} left`,
+      caption: option.left > 0 ? `Cast at ${levelText}` : `${levelText}: none left`,
+      isDisabled: option.left <= 0,
+      isDashed: option.pool === 'pact',
+      cast: option,
+    };
+  });
 }
 
 type CastableSpellProps = {
@@ -159,69 +257,35 @@ type CastableSpellProps = {
   isReadOnly: boolean;
   lookUpRefName: RefNameLookup;
   onCast: (spell: SpellDef, option: CastOption | null) => void;
-  onUpcast: (spell: SpellDef) => void;
 };
 
-// A spell card with Cast, which spends the cheapest slot left, and Upcast when there's a choice.
-function CastableSpell({
-  spell,
-  note,
-  character,
-  data,
-  isReadOnly,
-  lookUpRefName,
-  onCast,
-  onUpcast,
-}: CastableSpellProps) {
-  const options = getCastOptions(character, data, spell);
-  const pick = getDefaultCastOption(options);
-  const isOutOfSlots = spell.level > 0 && !pick;
-  const actions = isReadOnly ? null : (
-    <>
-      <SmallButton
-        label={isOutOfSlots ? 'No slots left' : 'Cast'}
-        isPrimary
-        isDisabled={isOutOfSlots}
-        hint={pick ? `Spends a ${getCastLevelText(pick.level, spell.level, pick.pool === 'pact')} slot` : undefined}
-        onPress={() => onCast(spell, pick)}
-      />
-      {options.length > 1 ? (
-        <SmallButton label="Upcast…" hint="Choose which slot to spend" onPress={() => onUpcast(spell)} />
-      ) : null}
-    </>
+// A spell card that casts: hold it for the wheel of slot levels, drag to one and let go.
+function CastableSpell({ spell, note, character, data, isReadOnly, lookUpRefName, onCast }: CastableSpellProps) {
+  const palette = usePalette();
+  const wheelOptions = getCastWheelOptions(spell, getCastOptions(character, data, spell));
+  const isOutOfSlots = wheelOptions.every(option => option.isDisabled);
+  const select = (option: CastWheelOption) => onCast(spell, option.cast);
+  const card = (
+    <SpellCard
+      spell={spell}
+      note={note}
+      lookUpRefName={lookUpRefName}
+      isDimmed={!isReadOnly && isOutOfSlots}
+      actions={
+        isReadOnly ? null : (
+          <Text style={[styles.castHint, { color: isOutOfSlots ? palette.danger : palette.textDim }]}>
+            {isOutOfSlots ? 'No slots left' : 'Hold to cast'}
+          </Text>
+        )
+      }
+      {...(isReadOnly ? null : getWheelAccessibilityProps(wheelOptions, select))}
+    />
   );
-  return <SpellCard spell={spell} note={note} lookUpRefName={lookUpRefName} actions={actions} />;
-}
-
-type UpcastPickerProps = {
-  spell: SpellDef | null;
-  character: CharacterMeta;
-  data: GameData;
-  onCast: (spell: SpellDef, option: CastOption) => void;
-  onClose: () => void;
-};
-
-// Every slot the spell could be cast with, spent ones greyed.
-function UpcastPicker({ spell, character, data, onCast, onClose }: UpcastPickerProps) {
-  const options = spell ? getCastOptions(character, data, spell) : [];
+  if (isReadOnly) return card;
   return (
-    <ModalCard
-      isVisible={spell !== null}
-      title={spell ? `Cast ${spell.name}` : ''}
-      onClose={onClose}
-      footer={<SmallButton label="Cancel" onPress={onClose} />}
-    >
-      {spell
-        ? options.map(option => (
-            <SmallButton
-              key={`${option.pool}-${option.level}`}
-              label={`${getCastLevelText(option.level, spell.level, option.pool === 'pact')} · ${option.left} of ${option.total} left`}
-              isDisabled={option.left <= 0}
-              onPress={() => onCast(spell, option)}
-            />
-          ))
-        : null}
-    </ModalCard>
+    <HoldWheel options={wheelOptions} onSelect={select} cancelCaption="Let go here to cancel">
+      {card}
+    </HoldWheel>
   );
 }
 
@@ -329,12 +393,12 @@ function SmallPip({ isFull, isDisabled, label, onPress }: SmallPipProps) {
   );
 }
 
-// ─── PICK SPELLS ───
+// ─── THE SPELL LIST ───
 
 type PickItem = { spell: SpellDef; meta: string; isOutside: boolean; isNewLevel: boolean };
 
 // The pool in sections, then (while searching) matches outside the filters, greyed but pickable.
-function SpellPicker({ character, data, isReadOnly, lookUpRefName, rows, hasCasterClass, shortfallText }: TabProps) {
+function SpellPicker({ character, data, isReadOnly, lookUpRefName, rows, hasCasterClass, shortfallText }: PaneProps) {
   const palette = usePalette();
   const prefs = useAppStore(state => state.spellbookPrefs);
   const [query, setQuery] = useState('');
@@ -373,8 +437,11 @@ function SpellPicker({ character, data, isReadOnly, lookUpRefName, rows, hasCast
 
   const isFiltered = !areSpellbookFiltersDefault(prefs);
   return (
-    <View style={styles.page}>
+    <View style={styles.listColumn}>
       <View style={[styles.pickerHead, { borderBottomColor: palette.border }]}>
+        <Text style={[styles.pickerTitle, { color: palette.accent }]} accessibilityRole="header">
+          Spell list
+        </Text>
         <View style={styles.searchRow}>
           <View style={styles.search}>
             <TextBox
@@ -434,9 +501,29 @@ function SpellPicker({ character, data, isReadOnly, lookUpRefName, rows, hasCast
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1 },
-  tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 10, justifyContent: 'center' },
-  scroll: { alignItems: 'center', padding: 12 },
+  page: { flex: 1, flexDirection: 'row' },
+  knownPane: { flex: 1 },
+  // The right padding keeps the cards clear of the list's edge tab.
+  scroll: { alignItems: 'center', padding: 12, paddingRight: 12 + HANDLE_WIDTH },
+  listColumn: { flex: 1 },
+  castHint: { fontSize: 12, fontStyle: 'italic' },
+  dockedDrawer: { flexDirection: 'row' },
+  slidingDrawer: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row' },
+  listPanel: { borderLeftWidth: 1 },
+  handleColumn: { width: HANDLE_WIDTH, justifyContent: 'center' },
+  handle: {
+    width: HANDLE_WIDTH,
+    height: 64,
+    borderWidth: 1,
+    borderRightWidth: 0,
+    borderTopLeftRadius: 10,
+    borderBottomLeftRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  handleArrow: { fontSize: 26, fontWeight: '700', lineHeight: 30 },
+  handleDot: { position: 'absolute', top: 6, right: 6, width: 8, height: 8, borderRadius: 4 },
+  pickerTitle: { fontSize: 17, fontWeight: '700' },
   column: { width: '100%', maxWidth: 760, gap: 10 },
   notice: { borderWidth: 1, borderRadius: 6, padding: 10, fontSize: 15, fontWeight: '600' },
   levelHeading: { fontSize: 14, fontWeight: '700', marginTop: 4 },

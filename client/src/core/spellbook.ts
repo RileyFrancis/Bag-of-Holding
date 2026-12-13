@@ -15,6 +15,19 @@ const ACTION_TAGS = ['Action', 'Bonus Action', 'Reaction'];
 export const SPELLBOOK_SORT_MODES = ['class', 'school', 'all'] as const;
 export type SpellbookSortMode = (typeof SPELLBOOK_SORT_MODES)[number];
 
+// Schools with a glyph (components/school-glyph.tsx) and a tint (palette.ts), lower-cased.
+export const SPELL_SCHOOLS_WITH_GLYPHS = [
+  'abjuration',
+  'conjuration',
+  'divination',
+  'enchantment',
+  'evocation',
+  'illusion',
+  'necromancy',
+  'transmutation',
+] as const;
+export type GlyphSchool = (typeof SPELL_SCHOOLS_WITH_GLYPHS)[number];
+
 export type FacetKey = 'schools' | 'castingTimes' | 'components' | 'ranges' | 'durations';
 
 export type SpellbookFacet = {
@@ -309,10 +322,18 @@ export function getSpellbookSections(
     .map(([heading, spells]) => ({ heading, spells: spells.sort(byLevelThenName) }));
 }
 
-// A picker row's meta line: whichever axis isn't the group heading.
+// The school's glyph name, or null for a school with none.
+export function getSchoolGlyphName(school: string): GlyphSchool | null {
+  const key = school.trim().toLowerCase();
+  return (SPELL_SCHOOLS_WITH_GLYPHS as readonly string[]).includes(key) ? (key as GlyphSchool) : null;
+}
+
+// A picker row's meta line: whichever axis isn't the group heading. A school with
+// a glyph shows as the glyph, so only an unrecognised one is written out.
 export function getSpellPickerMeta(spell: SpellDef, rows: SpellbookClassRow[], prefs: SpellbookPrefs): string {
-  if (prefs.sortMode === 'class') return spell.school || '';
-  return [spell.school, getSpellGrantingClasses(spell, rows).join(', ')].filter(Boolean).join(' · ');
+  const schoolText = getSchoolGlyphName(spell.school) ? '' : spell.school;
+  if (prefs.sortMode === 'class') return schoolText;
+  return [schoolText, getSpellGrantingClasses(spell, rows).join(', ')].filter(Boolean).join(' · ');
 }
 
 // A row outside the filters: its level and the classes that grant it.

@@ -1,16 +1,25 @@
 // ─── spell-card.tsx ───
 // A spell drawn as a card (name, school, casting details, description) and the
 // compact row the spell picker lists. Ported from the root spells.js
-// buildSpellCard() and its picker card.
+// buildSpellCard() and its picker card. A school with a glyph shows as the glyph.
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
+} from 'react-native';
 
 import type { SpellDef } from '@/core/game-data.ts';
 import { getSpellLevelLabel } from '@/core/spell-slots.ts';
+import { getSchoolGlyphName } from '@/core/spellbook.ts';
 import type { RefNameLookup } from '@/core/tag-chips.ts';
 import { usePalette } from '@/theme/palette';
 
 import { MarkdownView } from './markdown-view';
+import { hasSpellCardArt, SchoolGlyph, SPELL_CARD_ART_INSET, SpellCardArt } from './school-glyph';
 
 type SpellCardProps = {
   spell: SpellDef;
@@ -18,14 +27,27 @@ type SpellCardProps = {
   note?: string;
   actions?: ReactNode;
   isDimmed?: boolean;
+  // Extra screen-reader actions on the card's name, such as each way to cast it.
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
 };
 
 // A full spell card: tap the name to fold its description; `actions` sit under the details.
-export function SpellCard({ spell, lookUpRefName, note, actions, isDimmed = false }: SpellCardProps) {
+export function SpellCard({
+  spell,
+  lookUpRefName,
+  note,
+  actions,
+  isDimmed = false,
+  accessibilityActions,
+  onAccessibilityAction,
+}: SpellCardProps) {
   const palette = usePalette();
   const [isExpanded, setExpanded] = useState(false);
   const details = [spell.castingTime, spell.range, spell.components, spell.duration].filter(Boolean);
-  const school = [spell.school, spell.source].filter(Boolean).join(' · ');
+  const hasArt = hasSpellCardArt(spell.school);
+  const school = [hasArt ? '' : spell.school, spell.source].filter(Boolean).join(' · ');
+  const besideArt = hasArt ? styles.besideArt : null;
   return (
     <View
       style={[
@@ -33,19 +55,23 @@ export function SpellCard({ spell, lookUpRefName, note, actions, isDimmed = fals
         { backgroundColor: palette.surface, borderColor: palette.border, opacity: isDimmed ? 0.6 : 1 },
       ]}
     >
+      <SpellCardArt school={spell.school} />
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: isExpanded }}
+        accessibilityLabel={[spell.name, spell.school, spell.source, note].filter(Boolean).join(', ')}
         accessibilityHint={isExpanded ? 'Hides the description' : 'Shows the description'}
+        accessibilityActions={accessibilityActions}
+        onAccessibilityAction={onAccessibilityAction}
         onPress={() => setExpanded(!isExpanded)}
-        style={styles.head}
+        style={[styles.head, besideArt]}
       >
         <Text style={[styles.name, { color: palette.text }]}>{spell.name}</Text>
         {school ? <Text style={[styles.school, { color: palette.textDim }]}>{school}</Text> : null}
         {note ? <Text style={[styles.note, { color: palette.accent }]}>{note}</Text> : null}
       </Pressable>
       {details.length ? (
-        <View style={styles.details}>
+        <View style={[styles.details, besideArt]}>
           {details.map((text, i) => (
             <Text key={i} style={[styles.detail, { color: palette.text, borderColor: palette.border }]}>
               {text}
@@ -96,7 +122,9 @@ export function SpellPickRow({
         <Pressable
           accessibilityRole="checkbox"
           accessibilityState={{ checked: isKnown, disabled: isReadOnly }}
-          accessibilityLabel={`${spell.name}${meta ? `, ${meta}` : ''}`}
+          accessibilityLabel={[spell.name, getSchoolGlyphName(spell.school) ? spell.school : '', meta]
+            .filter(Boolean)
+            .join(', ')}
           disabled={isReadOnly}
           onPress={onToggle}
           style={({ pressed }) => [styles.pickMain, pressed && styles.pressed]}
@@ -106,6 +134,7 @@ export function SpellPickRow({
             <Text style={[styles.pickName, { color: palette.text }]}>{spell.name}</Text>
             {meta ? <Text style={[styles.school, { color: palette.textDim }]}>{meta}</Text> : null}
           </View>
+          <SchoolGlyph school={spell.school} size={18} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -135,8 +164,10 @@ export function SpellPickRow({
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 6, padding: 10, gap: 8 },
+  // Clips the corner art's grime to the card.
+  card: { borderWidth: 1, borderRadius: 6, padding: 10, gap: 8, overflow: 'hidden' },
   head: { gap: 2 },
+  besideArt: { paddingRight: SPELL_CARD_ART_INSET },
   name: { fontSize: 16, fontWeight: '700' },
   school: { fontSize: 12 },
   note: { fontSize: 12, fontWeight: '600' },

@@ -3,6 +3,8 @@
 // comes from here; never write a colour literal in a component.
 import { useColorScheme } from 'react-native';
 
+import type { GlyphSchool } from '@/core/spellbook.ts';
+
 export type Palette = {
   bg: string;
   surface: string;
@@ -24,7 +26,13 @@ export type Palette = {
   pending: string;
   // Food gone off.
   spoiled: string;
+  // Each school of magic's tint on its glyph: a school is read by its colour as much as its shape.
+  schools: Record<GlyphSchool, string>;
 };
+
+// Luminance-mask values, never painted: opaque keeps what is under the mask, clear hides it.
+export const MASK_OPAQUE = '#ffffff';
+export const MASK_CLEAR = '#000000';
 
 // The two inks text is set in on a colour the player chose (tokens.css --ink, --paper).
 const DARK_INK = '#1a1206';
@@ -47,6 +55,16 @@ export const LIGHT_PALETTE: Palette = {
   scrim: 'rgba(12, 8, 3, 0.72)',
   pending: '#d0241b',
   spoiled: '#5e8c2e',
+  schools: {
+    abjuration: '#2f8fc4',
+    conjuration: '#c8640e',
+    divination: '#5a4fc8',
+    enchantment: '#c93f8a',
+    evocation: '#c62f24',
+    illusion: '#6b7683',
+    necromancy: '#4f9a0c',
+    transmutation: '#a8800a',
+  },
 };
 
 export const DARK_PALETTE: Palette = {
@@ -65,6 +83,16 @@ export const DARK_PALETTE: Palette = {
   scrim: 'rgba(12, 8, 3, 0.72)',
   pending: '#ff4b3e',
   spoiled: '#8cc152',
+  schools: {
+    abjuration: '#6cc8f5',
+    conjuration: '#ff9a3c',
+    divination: '#8f86ff',
+    enchantment: '#ff8fca',
+    evocation: '#ff5a4a',
+    illusion: '#c9d2dc',
+    necromancy: '#8cff2e',
+    transmutation: '#f2c94c',
+  },
 };
 
 // The palette for the device's current light/dark setting.

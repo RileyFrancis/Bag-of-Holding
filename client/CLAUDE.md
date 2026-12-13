@@ -29,6 +29,9 @@ stages. The root CLAUDE.md invariants still describe the behavior to reproduce.
   renders every route statically in Node. Platform differences go in `.native.ts` files.
 - `npm test` runs `src/**/*.test.ts`; also run `npm run typecheck` and `npx expo lint`.
 - Every colour comes from `src/theme/palette.ts`; never write a colour literal in a component.
+- A scroll view around a `HoldWheel` must be gesture handler's `ScrollView`, or a held drag both
+  aims the wheel and scrolls. The ring draws in `SelectionWheelHost` at the root, so it sits under
+  native modal routes.
 
 ## Style
 

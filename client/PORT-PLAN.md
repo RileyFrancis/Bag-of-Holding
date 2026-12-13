@@ -107,11 +107,17 @@ members (stage 6); usable homebrew in the sheet's registries (stages 6 and 7); s
 
 - [x] A Sheet | Spells switch under the character header, shown while the spellbook is on.
 - [x] Your Spells: slot tiles for the blended pool and Pact Magic (tap a pip to spend or refill),
-      spells granted by homebrew tags, then the picked spells by level, each castable. Cast spends
-      the cheapest slot left; Upcast picks the slot.
-- [x] Pick Spells: everything the character's classes reach (and other classes, for feats),
+      spells granted by homebrew tags, then the picked spells by level, each castable. Holding a
+      spell opens the cast wheel (`HoldWheel`, reusable): one option per slot level, spent ones
+      greyed; drag to one and let go to cast, let go in the middle to cancel. Screen readers get
+      one action per option instead.
+- [x] The spell list: everything the character's classes reach (and other classes, for feats),
       grouped by class, by school or as one list, with search; matches outside the filters are
-      listed greyed and still pickable. The shortfall ("Choose 2 more cantrips") shows on the tab.
+      listed greyed and still pickable. It slides out from a tab on the right edge, leaving a strip
+      of Your Spells in view (docked beside them from 960 px). The tab carries a dot while spells
+      wait to be picked.
+- [x] School glyphs in each school's tint, large in a spell card's corner under the grime patch,
+      and small on list rows and the school filter chips.
 - [x] Filters: class boxes (own classes opt-out, others opt-in), school, casting time, components,
       range and duration chips, Clear per group and Reset. Kept on the device under the root's
       `dnd_inventory_spellbook` key, never in the save.
@@ -121,8 +127,11 @@ characters with random homebrew: class rows, the pool, every facet tag and optio
 grouping, granted spells, class and chip edits, and reading stored preferences.
 
 Deliberate differences from the root:
-- Hold-to-upcast (the cast wheel) is an Upcast button, and the hover card is a Details fold.
-- School glyphs are not ported; the school is written out.
+- Letting go in the middle of the cast wheel cancels; the root casts the cheapest slot. A tap
+  folds the card's description instead of casting, and a cantrip's wheel has one option.
+- The hover card is a Details fold.
+- The grime patch is not warmed with the root's `sepia()`; on its near-black stain the shift is
+  invisible.
 
 Left for stage 6: posting a cast to the party chat (`kind: 'cast'`).
 

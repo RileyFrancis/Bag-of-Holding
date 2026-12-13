@@ -105,7 +105,26 @@ members (stage 6); usable homebrew in the sheet's registries (stages 6 and 7); s
 
 ## 4. Spells
 
-Spellbook, slots, casting, class/school filters.
+- [x] A Sheet | Spells switch under the character header, shown while the spellbook is on.
+- [x] Your Spells: slot tiles for the blended pool and Pact Magic (tap a pip to spend or refill),
+      spells granted by homebrew tags, then the picked spells by level, each castable. Cast spends
+      the cheapest slot left; Upcast picks the slot.
+- [x] Pick Spells: everything the character's classes reach (and other classes, for feats),
+      grouped by class, by school or as one list, with search; matches outside the filters are
+      listed greyed and still pickable. The shortfall ("Choose 2 more cantrips") shows on the tab.
+- [x] Filters: class boxes (own classes opt-out, others opt-in), school, casting time, components,
+      range and duration chips, Clear per group and Reset. Kept on the device under the root's
+      `dnd_inventory_spellbook` key, never in the save.
+
+The spellbook rules (`core/spellbook.ts`) are checked against the root `spells.js` on random
+characters with random homebrew: class rows, the pool, every facet tag and option, filters,
+grouping, granted spells, class and chip edits, and reading stored preferences.
+
+Deliberate differences from the root:
+- Hold-to-upcast (the cast wheel) is an Upcast button, and the hover card is a Details fold.
+- School glyphs are not ported; the school is written out.
+
+Left for stage 6: posting a cast to the party chat (`kind: 'cast'`).
 
 ## 5. Inventory
 

@@ -8,6 +8,7 @@ import { AppState } from 'react-native';
 
 import { CloudConflictModal } from '@/components/cloud-conflict-modal';
 import { flushPendingSave, startAccountSync } from '@/state/account-sync';
+import { loadSpellbookPrefs } from '@/state/spellbook-edits';
 import { usePalette } from '@/theme/palette';
 
 // Wraps every route in the stack, on the palette's ground colour.
@@ -16,6 +17,7 @@ export default function RootLayout() {
 
   // In an effect, so it runs only on the client, never in the web build's static render.
   useEffect(() => {
+    void loadSpellbookPrefs();
     let unsubscribe: (() => void) | null = null;
     let isUnmounted = false;
     void startAccountSync().then(stop => {

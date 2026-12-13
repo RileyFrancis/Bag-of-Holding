@@ -2,7 +2,7 @@
 // One character's sheet. Opening the route makes that character the live one;
 // an id not in the roster shows the not-found page, and because the screen
 // follows the store, a cloud save that brings the character in shows the sheet.
-// The inventory and spellbook join this screen in stages 4 and 5.
+// The Sheet and Spells pages switch under the header; the inventory joins in stage 5.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -14,7 +14,7 @@ import type { FeatPickerScope } from '@/components/feature-card';
 import { ClassFeaturesSection, FeatsSection, SpeciesTraitsSection } from '@/components/feature-sections';
 import { FormButton, FormMessage } from '@/components/form-controls';
 import { RestPanel } from '@/components/rest-panel';
-import { SmallButton } from '@/components/sheet-controls';
+import { ChoiceChip, SmallButton } from '@/components/sheet-controls';
 import {
   AbilitiesSection,
   CombatSection,
@@ -23,6 +23,7 @@ import {
   ProficienciesSection,
   WritingSection,
 } from '@/components/sheet-sections';
+import { SpellsView } from '@/components/spells-view';
 import { StatusSection } from '@/components/status-section';
 import { isSheetReadOnly } from '@/core/app-state.ts';
 import type { CharacterMeta } from '@/core/character.ts';
@@ -30,10 +31,12 @@ import { getEffectiveAbilityScore } from '@/core/effects.ts';
 import { getPendingChoices, type PendingChoice } from '@/core/feature-choices.ts';
 import { getEncumbranceLevel } from '@/core/inventory-grid.ts';
 import { canSelectCharacter } from '@/core/roster.ts';
+import { isSpellSheetEnabled } from '@/core/spell-slots.ts';
 import type { RefNameLookup } from '@/core/tag-chips.ts';
-import { useAppStore } from '@/state/app-store';
+import { useAppStore, type CharacterView } from '@/state/app-store';
 import { switchActiveCharacter } from '@/state/character-edits';
 import { getGameData, getItemTemplates, getRefIndex } from '@/state/game-data';
+import { setCharacterView } from '@/state/spellbook-edits';
 import { usePalette } from '@/theme/palette';
 
 // Back to the roster, replacing this entry when the sheet was opened straight from an address.
@@ -127,27 +130,34 @@ function CharacterSheet() {
   );
   const shared = { character, data, isReadOnly };
   const featureProps = { ...shared, lookUpRefName, pendingKeys, onPickFeat: setFeatScope };
+  const hasSpells = isSpellSheetEnabled(character);
+  const view = hasSpells ? state.characterView : 'sheet';
 
   return (
     <SafeAreaView style={[styles.ground, { backgroundColor: palette.bg }]}>
       <SheetHeader character={character} isReadOnly={isReadOnly} />
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <View style={styles.sheet}>
-          <PendingBanner pending={pending} />
-          <IdentitySection character={character} isReadOnly={isReadOnly} />
-          <AbilitiesSection {...shared} />
-          <CombatSection {...shared} />
-          <DeathSavesSection character={character} isReadOnly={isReadOnly} />
-          <StatusSection {...shared} encumbranceLevel={encumbranceLevel} lookUpRefName={lookUpRefName} />
-          {isReadOnly ? null : <RestPanel character={character} data={data} />}
-          <ClassFeaturesSection {...featureProps} />
-          <SpeciesTraitsSection {...featureProps} />
-          <FeatsSection {...featureProps} />
-          <ProficienciesSection {...shared} lookUpRefName={lookUpRefName} />
-          <WritingSection {...shared} title="Backstory" path="backstory" lookUpRefName={lookUpRefName} />
-          <WritingSection {...shared} title="Appearance" path="appearance" lookUpRefName={lookUpRefName} />
-        </View>
-      </ScrollView>
+      {hasSpells ? <ViewSwitcher view={view} hasPendingSpells={pending.some(p => p.kind === 'spells')} /> : null}
+      {view === 'spells' ? (
+        <SpellsView {...shared} lookUpRefName={lookUpRefName} />
+      ) : (
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={styles.sheet}>
+            <PendingBanner pending={pending} />
+            <IdentitySection character={character} isReadOnly={isReadOnly} />
+            <AbilitiesSection {...shared} />
+            <CombatSection {...shared} />
+            <DeathSavesSection character={character} isReadOnly={isReadOnly} />
+            <StatusSection {...shared} encumbranceLevel={encumbranceLevel} lookUpRefName={lookUpRefName} />
+            {isReadOnly ? null : <RestPanel character={character} data={data} />}
+            <ClassFeaturesSection {...featureProps} />
+            <SpeciesTraitsSection {...featureProps} />
+            <FeatsSection {...featureProps} />
+            <ProficienciesSection {...shared} lookUpRefName={lookUpRefName} />
+            <WritingSection {...shared} title="Backstory" path="backstory" lookUpRefName={lookUpRefName} />
+            <WritingSection {...shared} title="Appearance" path="appearance" lookUpRefName={lookUpRefName} />
+          </View>
+        </ScrollView>
+      )}
       <FeatPicker
         scope={featScope}
         character={character}
@@ -156,6 +166,27 @@ function CharacterSheet() {
         onClose={() => setFeatScope(null)}
       />
     </SafeAreaView>
+  );
+}
+
+type ViewSwitcherProps = { view: CharacterView; hasPendingSpells: boolean };
+
+// Sheet | Spells, under the header; the inventory joins in stage 5.
+function ViewSwitcher({ view, hasPendingSpells }: ViewSwitcherProps) {
+  const palette = usePalette();
+  return (
+    <View
+      style={[styles.switcher, { backgroundColor: palette.panel, borderBottomColor: palette.border }]}
+      accessibilityRole="tablist"
+    >
+      <ChoiceChip label="Sheet" isSelected={view === 'sheet'} onPress={() => setCharacterView('sheet')} />
+      <ChoiceChip
+        label={hasPendingSpells ? 'Spells •' : 'Spells'}
+        hint={hasPendingSpells ? 'You have spells to pick' : undefined}
+        isSelected={view === 'spells'}
+        onPress={() => setCharacterView('spells')}
+      />
+    </View>
   );
 }
 
@@ -187,8 +218,7 @@ function getPendingLines(pending: PendingChoice[]): string[] {
   const features = pending.filter(p => p.kind === 'feature').length;
   if (pending.some(p => p.kind === 'subclass')) lines.push('Choose a subclass in Character Setup.');
   if (features) lines.push(features === 1 ? '1 feature needs a choice.' : `${features} features need a choice.`);
-  if (pending.some(p => p.kind === 'spells'))
-    lines.push('You have spells to pick (the spellbook arrives in a later update).');
+  if (pending.some(p => p.kind === 'spells')) lines.push('You have spells to pick under Spells.');
   return lines;
 }
 
@@ -227,5 +257,12 @@ const styles = StyleSheet.create({
   name: { flex: 1, fontSize: 19, fontWeight: '700' },
   scroll: { alignItems: 'center', padding: 12 },
   sheet: { width: '100%', maxWidth: 760, gap: 12 },
+  switcher: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+  },
   banner: { borderWidth: 2, borderRadius: 6, padding: 10, gap: 4 },
 });

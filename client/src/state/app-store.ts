@@ -15,6 +15,7 @@ import {
 } from '@/core/app-state.ts';
 import type { CloudConflict, CloudStatus } from '@/core/cloud-sync.ts';
 import type { SavePayload } from '@/core/save-payload.ts';
+import { createDefaultSpellbookPrefs, type SpellbookPrefs } from '@/core/spellbook.ts';
 import { DEFAULT_ITEM_CATALOGUE } from '@/data/shared-data';
 import { HAS_FIREBASE_CONFIG } from '@/firebase/firebase-app';
 
@@ -32,7 +33,13 @@ export type SessionState = {
   cloudConflict: CloudConflict | null;
   // Short rests taken alone since the last long rest; not saved, as in the root app.
   shortRestsSpent: number;
+  // Which page of the character screen is open; the inventory joins in stage 5.
+  characterView: CharacterView;
+  // The spellbook's filters and sort: this device's own, never in the save (spellbook-edits.ts).
+  spellbookPrefs: SpellbookPrefs;
 };
+
+export type CharacterView = 'sheet' | 'spells';
 
 export type AppStore = AppState & SessionState;
 
@@ -50,6 +57,8 @@ export const useAppStore = create<AppStore>()(() => ({
   cloudDetail: '',
   cloudConflict: null,
   shortRestsSpent: 0,
+  characterView: 'sheet',
+  spellbookPrefs: createDefaultSpellbookPrefs(),
 }));
 
 // ─── THE SAVE ───

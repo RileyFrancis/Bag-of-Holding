@@ -1,8 +1,8 @@
 // ─── sheet-controls.tsx ───
 // The pieces the character sheet and its dialogs are built from: titled sections,
-// boxes for numbers and text, option rows, check rows, steppers, small buttons and
-// a modal card. Coloured from the palette; sized for a thumb.
-import { useState, type ReactNode } from 'react';
+// tile grids, boxes for numbers and text, option rows, check rows, steppers, small
+// buttons and a modal card. Coloured from the palette; sized for a thumb.
+import { Children, useState, type ReactNode } from 'react';
 import {
   Modal,
   Pressable,
@@ -13,18 +13,43 @@ import {
   View,
   type StyleProp,
   type TextInputProps,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 
 import { usePalette } from '@/theme/palette';
 
+const TILE_GAP = 8; // px between the tiles of a TileGrid
+
+// Sections folded shut this session, by collapse key.
+const collapsedSectionKeys = new Set<string>();
+
 // ─── LAYOUT ───
 
-type SheetSectionProps = { title: string; action?: ReactNode; isPending?: boolean; children: ReactNode };
+type SheetSectionProps = {
+  title: string;
+  action?: ReactNode;
+  isPending?: boolean;
+  // Given, a tap on the title folds the section; the key remembers it for the session.
+  collapseKey?: string;
+  children: ReactNode;
+};
 
 // A titled block of the sheet; `action` sits at the right of the title.
-export function SheetSection({ title, action, isPending = false, children }: SheetSectionProps) {
+export function SheetSection({ title, action, isPending = false, collapseKey, children }: SheetSectionProps) {
   const palette = usePalette();
+  const [isCollapsed, setCollapsed] = useState(!!collapseKey && collapsedSectionKeys.has(collapseKey));
+  const toggle = () => {
+    if (!collapseKey) return;
+    if (isCollapsed) collapsedSectionKeys.delete(collapseKey);
+    else collapsedSectionKeys.add(collapseKey);
+    setCollapsed(!isCollapsed);
+  };
+  const heading = (
+    <Text style={[styles.sectionTitle, { color: palette.accent }]} accessibilityRole="header" numberOfLines={1}>
+      {title}
+    </Text>
+  );
   return (
     <View
       style={[
@@ -32,13 +57,50 @@ export function SheetSection({ title, action, isPending = false, children }: She
         { backgroundColor: palette.panel, borderColor: isPending ? palette.pending : palette.border },
       ]}
     >
-      <View style={[styles.sectionHead, { borderBottomColor: palette.border }]}>
-        <Text style={[styles.sectionTitle, { color: palette.accent }]} accessibilityRole="header">
-          {title}
-        </Text>
-        {action}
+      <View style={[styles.sectionHead, !isCollapsed && [styles.openHead, { borderBottomColor: palette.border }]]}>
+        {collapseKey ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: !isCollapsed }}
+            accessibilityHint={isCollapsed ? `Shows ${title}` : `Folds ${title} away`}
+            hitSlop={6}
+            onPress={toggle}
+            style={({ pressed }) => [styles.sectionToggle, pressed && styles.dimmed]}
+          >
+            <Text style={[styles.chevron, { color: palette.textDim }]}>{isCollapsed ? '▸' : '▾'}</Text>
+            {heading}
+          </Pressable>
+        ) : (
+          heading
+        )}
+        {isCollapsed ? null : action}
       </View>
-      {children}
+      {isCollapsed ? null : children}
+    </View>
+  );
+}
+
+type TileGridProps = {
+  // The column counts to choose from, widest first; the first whose tiles fit is used.
+  columnChoices: readonly number[];
+  minTileWidth: number;
+  children: ReactNode;
+};
+
+// Tiles in equal columns sized from the grid's own width, so six abilities sit
+// 6, 3 or 2 across and never 5 + 1. Each row's tiles share the tallest's height.
+export function TileGrid({ columnChoices, minTileWidth, children }: TileGridProps) {
+  const [width, setWidth] = useState(0);
+  const fits = (n: number) => n * minTileWidth + (n - 1) * TILE_GAP <= width;
+  const columns = columnChoices.find(fits) ?? columnChoices[columnChoices.length - 1];
+  const tileWidth = width ? (width - (columns - 1) * TILE_GAP) / columns : undefined;
+  return (
+    <View style={styles.tileGrid} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+      {Children.toArray(children).map((child, index) => (
+        <View key={index} style={tileWidth ? { width: tileWidth } : styles.unmeasuredTile}>
+          {child}
+        </View>
+      ))}
     </View>
   );
 }
@@ -49,16 +111,20 @@ export function SheetNote({ text }: { text: string }) {
   return <Text style={[styles.note, { color: palette.textDim }]}>{text}</Text>;
 }
 
+type StatTileProps = { label: string; value: string; detail?: string; style?: StyleProp<ViewStyle> };
+
 // A label over a value, for the derived numbers the rules work out.
-export function StatTile({ label, value, detail }: { label: string; value: string; detail?: string }) {
+export function StatTile({ label, value, detail, style }: StatTileProps) {
   const palette = usePalette();
   return (
     <View
-      style={[styles.tile, { backgroundColor: palette.surface, borderColor: palette.border }]}
+      style={[styles.tile, { backgroundColor: palette.surface, borderColor: palette.border }, style]}
       accessible
       accessibilityLabel={`${label} ${value}`}
     >
-      <Text style={[styles.tileLabel, { color: palette.textDim }]}>{label}</Text>
+      <Text style={[styles.tileLabel, { color: palette.textDim }]} numberOfLines={1}>
+        {label}
+      </Text>
       <Text style={[styles.tileValue, { color: palette.text }]}>{value}</Text>
       {detail ? <Text style={[styles.tileDetail, { color: palette.accent }]}>{detail}</Text> : null}
     </View>
@@ -66,6 +132,38 @@ export function StatTile({ label, value, detail }: { label: string; value: strin
 }
 
 // ─── INPUTS ───
+
+type NumberInputProps = {
+  label: string;
+  value: number;
+  onChangeValue: (text: string) => void;
+  isDisabled?: boolean;
+  style?: StyleProp<TextStyle>;
+};
+
+// A bare number field. What is typed stays on screen until the field loses focus,
+// so clearing it to type a new number doesn't snap it to 0 mid-edit.
+export function NumberInput({ label, value, onChangeValue, isDisabled = false, style }: NumberInputProps) {
+  const palette = usePalette();
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <TextInput
+      accessibilityLabel={label}
+      editable={!isDisabled}
+      keyboardType="numbers-and-punctuation"
+      inputMode="numeric"
+      selectTextOnFocus
+      value={draft ?? String(value)}
+      onFocus={() => setDraft(String(value))}
+      onBlur={() => setDraft(null)}
+      onChangeText={text => {
+        setDraft(text);
+        onChangeValue(text);
+      }}
+      style={[styles.numberInput, { color: palette.text, backgroundColor: palette.field }, style]}
+    />
+  );
+}
 
 type NumberBoxProps = {
   label: string;
@@ -76,31 +174,83 @@ type NumberBoxProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-// A labelled number box. What is typed stays on screen until the box loses focus,
-// so clearing it to type a new number doesn't snap it to 0 mid-edit.
+// A labelled number box: a tile around a NumberInput.
 export function NumberBox({ label, value, onChangeValue, isDisabled = false, detail, style }: NumberBoxProps) {
   const palette = usePalette();
-  const [draft, setDraft] = useState<string | null>(null);
   return (
     <View style={[styles.tile, { backgroundColor: palette.surface, borderColor: palette.border }, style]}>
-      <Text style={[styles.tileLabel, { color: palette.textDim }]}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        editable={!isDisabled}
-        keyboardType="numbers-and-punctuation"
-        inputMode="numeric"
-        selectTextOnFocus
-        value={draft ?? String(value)}
-        onFocus={() => setDraft(String(value))}
-        onBlur={() => setDraft(null)}
-        onChangeText={text => {
-          setDraft(text);
-          onChangeValue(text);
-        }}
-        style={[styles.numberInput, { color: palette.text, backgroundColor: palette.field }]}
-      />
+      <Text style={[styles.tileLabel, { color: palette.textDim }]} numberOfLines={1}>
+        {label}
+      </Text>
+      <NumberInput label={label} value={value} isDisabled={isDisabled} onChangeValue={onChangeValue} />
       {detail ? <Text style={[styles.tileDetail, { color: palette.accent }]}>{detail}</Text> : null}
     </View>
+  );
+}
+
+type SelectTileProps<T extends string> = {
+  label: string;
+  options: readonly T[];
+  value: T;
+  onSelect: (value: T) => void;
+  isDisabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
+// A tile showing one choice of a short fixed list; tapping it opens the list.
+// Takes a tile's room where an OptionRow would take a row of chips.
+export function SelectTile<T extends string>({
+  label,
+  options,
+  value,
+  onSelect,
+  isDisabled = false,
+  style,
+}: SelectTileProps<T>) {
+  const palette = usePalette();
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${value}`}
+        accessibilityHint={isDisabled ? undefined : `Changes ${label}`}
+        accessibilityState={{ disabled: isDisabled }}
+        disabled={isDisabled}
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => [
+          styles.tile,
+          { backgroundColor: palette.surface, borderColor: palette.border },
+          style,
+          pressed && styles.dimmed,
+        ]}
+      >
+        <Text style={[styles.tileLabel, { color: palette.textDim }]} numberOfLines={1}>
+          {label}
+        </Text>
+        <View style={[styles.selectValue, { backgroundColor: palette.field }]}>
+          <Text style={[styles.selectText, { color: palette.text }]} numberOfLines={1}>
+            {value}
+          </Text>
+          {isDisabled ? null : <Text style={[styles.selectCaret, { color: palette.textDim }]}>▾</Text>}
+        </View>
+      </Pressable>
+      <ModalCard
+        isVisible={isOpen}
+        title={label}
+        onClose={() => setOpen(false)}
+        footer={<SmallButton label="Done" isPrimary onPress={() => setOpen(false)} />}
+      >
+        <OptionRow
+          options={options}
+          value={value}
+          onSelect={option => {
+            onSelect(option);
+            setOpen(false);
+          }}
+        />
+      </ModalCard>
+    </>
   );
 }
 
@@ -323,20 +473,36 @@ export function ModalCard({ isVisible, title, onClose, children, footer }: Modal
 }
 
 const styles = StyleSheet.create({
-  section: { borderWidth: 1, borderRadius: 6, padding: 12, gap: 10 },
+  section: { borderWidth: 1, borderRadius: 8, padding: 10, gap: 8 },
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    borderBottomWidth: 1,
-    paddingBottom: 6,
+    minHeight: 28,
   },
-  sectionTitle: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  openHead: { borderBottomWidth: 1, paddingBottom: 6 },
+  sectionToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
+  chevron: { fontSize: 13, width: 12 },
+  sectionTitle: { fontSize: 14, fontWeight: '800', flexShrink: 1, textTransform: 'uppercase', letterSpacing: 1.2 },
+  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP },
+  unmeasuredTile: { flexGrow: 1, flexBasis: '30%' },
   note: { fontSize: 13, lineHeight: 18 },
   tile: { borderWidth: 1, borderRadius: 6, padding: 8, alignItems: 'center', gap: 2, minWidth: 92, flexGrow: 1 },
-  tileLabel: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
+  tileLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   tileValue: { fontSize: 20, fontWeight: '700' },
+  selectValue: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    alignSelf: 'stretch',
+    borderRadius: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+  },
+  selectText: { fontSize: 16, fontWeight: '700', flexShrink: 1 },
+  selectCaret: { fontSize: 12 },
   tileDetail: { fontSize: 12, fontWeight: '600' },
   numberInput: {
     fontSize: 18,

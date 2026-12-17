@@ -37,6 +37,7 @@ import {
 } from './rest.ts';
 import {
   getArmorTrainingView,
+  getHpBarView,
   getIdentityFacts,
   getNextDeathSaveCount,
   getNextProfValue,
@@ -483,6 +484,19 @@ describe('sheet edits', () => {
     assert.equal(getXpAfterDelta(c, '100', -1), 500);
     assert.equal(getXpAfterDelta(c, '-900', 1), 0);
     assert.equal(getXpAfterDelta(c, 'x', 1), null);
+  });
+
+  it('fills the hit point bar against the maximum, temporary hit points after it', () => {
+    assert.deepEqual(getHpBarView(15, 20, 0), { fill: 0.75, tempFill: 0, band: 'high', label: 'Hit points 15 of 20' });
+    assert.deepEqual(getHpBarView(5, 20, 10), {
+      fill: 0.25,
+      tempFill: 0.5,
+      band: 'low',
+      label: 'Hit points 5 of 20, 10 temporary',
+    });
+    assert.equal(getHpBarView(8, 20, 0).band, 'mid');
+    assert.equal(getHpBarView(3, 4, 2).tempFill, 0.25);
+    assert.deepEqual(getHpBarView(-4, 0, 0), { fill: 0, tempFill: 0, band: 'low', label: 'Hit points -4 of 0' });
   });
 
   it('lists identity facts, naming each class level only when multiclassed', () => {

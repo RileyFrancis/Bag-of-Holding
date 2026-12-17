@@ -75,6 +75,7 @@ export function ClassFeaturesSection(props: FeatureSectionProps) {
   return (
     <SheetSection
       title="Class Features"
+      collapseKey="sheet:class-features"
       isPending={hasPendingCard(rows, 'class', pendingKeys)}
       action={
         <LockToggle
@@ -114,6 +115,7 @@ export function SpeciesTraitsSection(props: FeatureSectionProps) {
   return (
     <SheetSection
       title="Species Traits"
+      collapseKey="sheet:species-traits"
       isPending={hasPendingCard(rows, 'species', pendingKeys)}
       action={
         <LockToggle
@@ -139,6 +141,7 @@ export function FeatsSection(props: FeatureSectionProps) {
   return (
     <SheetSection
       title="Feats"
+      collapseKey="sheet:feats"
       isPending={hasPendingCard(rows, 'feat', pendingKeys)}
       action={isReadOnly ? null : <SmallButton label="+ Add" onPress={addFeat} />}
     >

@@ -207,6 +207,21 @@ export function getXpBarView(character: unknown): XpBarView {
   };
 }
 
+export type HpBarView = { fill: number; tempFill: number; band: 'high' | 'mid' | 'low'; label: string };
+
+// The hit point bar against the effective maximum: how full, the temporary
+// hit points past it, and the band that colours it (above half, down to a quarter, below).
+export function getHpBarView(current: number, max: number, temp: number): HpBarView {
+  const ratio = max > 0 ? Math.max(0, Math.min(1, current / max)) : 0;
+  const tempText = temp > 0 ? `, ${temp} temporary` : '';
+  return {
+    fill: ratio,
+    tempFill: max > 0 ? Math.max(0, Math.min(1 - ratio, temp / max)) : 0,
+    band: ratio > 0.5 ? 'high' : ratio > 0.25 ? 'mid' : 'low',
+    label: `Hit points ${current} of ${max}${tempText}`,
+  };
+}
+
 // The line under the XP editor saying how far the next level is.
 export function getXpNextLevelNote(character: unknown): string {
   const xp = getXp(character);

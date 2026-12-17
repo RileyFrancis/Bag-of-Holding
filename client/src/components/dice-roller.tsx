@@ -42,6 +42,7 @@ type RollTargetProps = {
   data: GameData;
   // What the roll is, for screen readers ("Stealth +5").
   label: string;
+  // Sizes the target where it sits; what it wraps grows to fill it.
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 };
@@ -55,7 +56,7 @@ export function RollTarget({ rollKey, character, data, label, style, children }:
   };
   const choose = (option: ModeOption) => roll(option.mode);
   return (
-    <HoldWheel options={MODE_OPTIONS} onSelect={choose} cancelCaption="Don’t roll">
+    <HoldWheel options={MODE_OPTIONS} onSelect={choose} cancelCaption="Don’t roll" style={style}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Roll ${label}`}
@@ -63,7 +64,7 @@ export function RollTarget({ rollKey, character, data, label, style, children }:
         {...getWheelAccessibilityProps(MODE_OPTIONS, choose)}
         onPress={() => roll('normal')}
         hitSlop={4}
-        style={({ pressed }) => [style, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.rollFill, pressed && styles.pressed]}
       >
         {children}
       </Pressable>
@@ -213,6 +214,7 @@ export function RollCard() {
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
+  rollFill: { flexGrow: 1 },
   dice: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   handfulRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   formula: { fontSize: 18, fontWeight: '700', flexShrink: 1 },

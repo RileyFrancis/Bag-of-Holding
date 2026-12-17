@@ -4,7 +4,7 @@
 // campaign screen, which may show another member's sheet (read-only for a player).
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,7 +12,8 @@ import { isSheetReadOnly } from '@/core/app-state.ts';
 import type { CharacterMeta } from '@/core/character.ts';
 import { getEffectiveAbilityScore } from '@/core/effects.ts';
 import { getPendingChoices, type PendingChoice } from '@/core/feature-choices.ts';
-import { getEncumbranceLevel } from '@/core/inventory-grid.ts';
+import type { GameData } from '@/core/game-data.ts';
+import { getEncumbranceLevel, type EncumbranceLevel } from '@/core/inventory-grid.ts';
 import { isSpellSheetEnabled } from '@/core/spell-slots.ts';
 import type { RefNameLookup } from '@/core/tag-chips.ts';
 import { useAppStore, type CharacterView } from '@/state/app-store';
@@ -31,13 +32,15 @@ import { ChoiceChip, SmallButton } from './sheet-controls';
 import {
   AbilitiesSection,
   CombatSection,
-  DeathSavesSection,
+  HitPointsSection,
   IdentitySection,
   ProficienciesSection,
   WritingSection,
 } from './sheet-sections';
 import { SpellsView } from './spells-view';
 import { StatusSection } from './status-section';
+
+const SPLIT_MIN_WIDTH = 900; // px of sheet width from which the sections sit in two columns
 
 type CharacterSheetProps = {
   onBack: () => void;
@@ -57,14 +60,12 @@ export function CharacterSheet({ onBack, backLabel, banner }: CharacterSheetProp
   const lookUpRefName: RefNameLookup = (kind, refId) => refIndex.resolveRef(kind, refId)?.name ?? null;
   const isReadOnly = isSheetReadOnly(state);
   const pending = getPendingChoices(character, data);
-  const pendingKeys = new Set(pending.flatMap(p => (p.kind === 'feature' ? [p.key] : [])));
   const encumbranceLevel = getEncumbranceLevel(
     state.instances,
     getItemTemplates(state.db),
     getEffectiveAbilityScore(character, data, 'str'),
   );
   const shared = { character, data, isReadOnly };
-  const featureProps = { ...shared, lookUpRefName, pendingKeys, onPickFeat: setFeatScope };
   const hasSpells = isSpellSheetEnabled(character);
   const view = !hasSpells && state.characterView === 'spells' ? 'sheet' : state.characterView;
 
@@ -76,23 +77,13 @@ export function CharacterSheet({ onBack, backLabel, banner }: CharacterSheetProp
       {view === 'inventory' ? <InventoryView {...shared} lookUpRefName={lookUpRefName} /> : null}
       {view === 'spells' ? <SpellsView {...shared} lookUpRefName={lookUpRefName} /> : null}
       {view === 'sheet' ? (
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.sheet}>
-            <PendingBanner pending={pending} />
-            <IdentitySection character={character} isReadOnly={isReadOnly} />
-            <AbilitiesSection {...shared} />
-            <CombatSection {...shared} />
-            <DeathSavesSection character={character} isReadOnly={isReadOnly} />
-            <StatusSection {...shared} encumbranceLevel={encumbranceLevel} lookUpRefName={lookUpRefName} />
-            {isReadOnly ? null : <RestPanel character={character} data={data} />}
-            <ClassFeaturesSection {...featureProps} />
-            <SpeciesTraitsSection {...featureProps} />
-            <FeatsSection {...featureProps} />
-            <ProficienciesSection {...shared} lookUpRefName={lookUpRefName} />
-            <WritingSection {...shared} title="Backstory" path="backstory" lookUpRefName={lookUpRefName} />
-            <WritingSection {...shared} title="Appearance" path="appearance" lookUpRefName={lookUpRefName} />
-          </View>
-        </ScrollView>
+        <SheetPage
+          {...shared}
+          pending={pending}
+          encumbranceLevel={encumbranceLevel}
+          lookUpRefName={lookUpRefName}
+          onPickFeat={setFeatScope}
+        />
       ) : null}
       <FeatPicker
         scope={featScope}
@@ -102,6 +93,108 @@ export function CharacterSheet({ onBack, backLabel, banner }: CharacterSheetProp
         onClose={() => setFeatScope(null)}
       />
     </SafeAreaView>
+  );
+}
+
+type SheetPageProps = {
+  character: CharacterMeta;
+  data: GameData;
+  isReadOnly: boolean;
+  pending: PendingChoice[];
+  encumbranceLevel: EncumbranceLevel;
+  lookUpRefName: RefNameLookup;
+  onPickFeat: (scope: FeatPickerScope) => void;
+};
+
+// The Sheet page. Wide, the abilities sit beside the combat numbers, the class
+// features beside the species and feats, and the two written sections side by
+// side; narrow, one column ordered for play: what a fight reads first comes first.
+function SheetPage({ pending, encumbranceLevel, lookUpRefName, onPickFeat, ...shared }: SheetPageProps) {
+  const { character, data, isReadOnly } = shared;
+  const windowSize = useWindowDimensions();
+  const [measuredWidth, setMeasuredWidth] = useState(0);
+  const isSplit = (measuredWidth || windowSize.width) >= SPLIT_MIN_WIDTH;
+  const pendingKeys = new Set(pending.flatMap(p => (p.kind === 'feature' ? [p.key] : [])));
+  const featureProps = { ...shared, lookUpRefName, pendingKeys, onPickFeat };
+
+  const identity = <IdentitySection character={character} isReadOnly={isReadOnly} />;
+  const abilities = <AbilitiesSection {...shared} />;
+  const combat = <CombatSection {...shared} />;
+  const hitPoints = <HitPointsSection {...shared} />;
+  const statuses = <StatusSection {...shared} encumbranceLevel={encumbranceLevel} lookUpRefName={lookUpRefName} />;
+  const rest = isReadOnly ? null : <RestPanel character={character} data={data} />;
+  const classFeatures = <ClassFeaturesSection {...featureProps} />;
+  const speciesTraits = <SpeciesTraitsSection {...featureProps} />;
+  const feats = <FeatsSection {...featureProps} />;
+  const proficiencies = <ProficienciesSection {...shared} lookUpRefName={lookUpRefName} />;
+  const backstory = <WritingSection {...shared} title="Backstory" path="backstory" lookUpRefName={lookUpRefName} />;
+  const appearance = <WritingSection {...shared} title="Appearance" path="appearance" lookUpRefName={lookUpRefName} />;
+
+  return (
+    <ScrollView
+      contentContainerStyle={[styles.scroll, isSplit && styles.wideScroll]}
+      keyboardShouldPersistTaps="handled"
+      onLayout={event => setMeasuredWidth(event.nativeEvent.layout.width)}
+    >
+      <View style={[styles.sheet, isSplit && styles.wideSheet]}>
+        <PendingBanner pending={pending} />
+        {identity}
+        {isSplit ? (
+          <>
+            <SheetColumns
+              left={
+                <>
+                  {abilities}
+                  {proficiencies}
+                </>
+              }
+              right={
+                <>
+                  {combat}
+                  {hitPoints}
+                  {statuses}
+                  {rest}
+                </>
+              }
+            />
+            <SheetColumns
+              left={classFeatures}
+              right={
+                <>
+                  {speciesTraits}
+                  {feats}
+                </>
+              }
+            />
+            <SheetColumns left={backstory} right={appearance} />
+          </>
+        ) : (
+          <>
+            {combat}
+            {hitPoints}
+            {statuses}
+            {abilities}
+            {rest}
+            {classFeatures}
+            {speciesTraits}
+            {feats}
+            {proficiencies}
+            {backstory}
+            {appearance}
+          </>
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+// Two columns of sections, each as tall as its own content.
+function SheetColumns({ left, right }: { left: ReactNode; right: ReactNode }) {
+  return (
+    <View style={styles.columns}>
+      <View style={styles.leftColumn}>{left}</View>
+      <View style={styles.rightColumn}>{right}</View>
+    </View>
   );
 }
 
@@ -194,8 +287,14 @@ const styles = StyleSheet.create({
   },
   back: { fontSize: 30, fontWeight: '700', paddingHorizontal: 4 },
   name: { flex: 1, fontSize: 19, fontWeight: '700' },
-  scroll: { alignItems: 'center', padding: 12 },
-  sheet: { width: '100%', maxWidth: 760, gap: 12 },
+  scroll: { alignItems: 'center', padding: 8, paddingBottom: 24 },
+  wideScroll: { padding: 16 },
+  sheet: { width: '100%', maxWidth: 760, gap: 10 },
+  wideSheet: { maxWidth: 1320, gap: 12 },
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  // min-width 0 lets a column shrink below its content's natural width instead of pushing the page wider.
+  leftColumn: { flex: 3, minWidth: 0, gap: 12 },
+  rightColumn: { flex: 2, minWidth: 0, gap: 12 },
   switcher: {
     flexDirection: 'row',
     justifyContent: 'center',

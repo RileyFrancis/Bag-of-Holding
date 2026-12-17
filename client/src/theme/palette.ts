@@ -46,6 +46,8 @@ export type Palette = {
   };
   // The weight readout at each encumbrance level.
   encumbrance: { ok: string; warn: string; heavy: string };
+  // The hit point bar: above half, down to a quarter, below that.
+  health: { high: string; mid: string; low: string };
   // Text over a placed item, and the seams between its own cells.
   itemLabel: string;
   itemInnerBorder: string;
@@ -111,6 +113,7 @@ export const LIGHT_PALETTE: Palette = {
     heavyBoundary: '#9e3b28',
   },
   encumbrance: { ok: '#4a7a2c', warn: '#b06a10', heavy: '#a3291f' },
+  health: { high: '#4a7a2c', mid: '#b06a10', low: '#a3291f' },
   itemLabel: '#2a2015',
   itemInnerBorder: 'rgba(60, 40, 12, 0.14)',
   ghostValid: 'rgba(58, 140, 40, 0.28)',
@@ -165,6 +168,7 @@ export const DARK_PALETTE: Palette = {
     heavyBoundary: '#a8402e',
   },
   encumbrance: { ok: '#7ac74f', warn: '#e0a020', heavy: '#e05545' },
+  health: { high: '#7ac74f', mid: '#e0a020', low: '#e05545' },
   itemLabel: 'rgba(255, 248, 232, 0.94)',
   itemInnerBorder: 'rgba(255, 240, 210, 0.1)',
   ghostValid: 'rgba(60, 220, 60, 0.24)',

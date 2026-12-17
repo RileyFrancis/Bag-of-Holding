@@ -1,12 +1,13 @@
 // ─── home.tsx ───
-// The home screen: the account line, then the roster as cards (or on a first
-// visit a welcome in place of the roster), then the campaigns. Ported from the
-// root characters.js and campaigns.js. Homebrew joins this page in stage 7.
+// The home screen: the account line, the campaigns, then the roster as cards
+// (on a first visit a welcome takes the roster's place). Ported from the root
+// characters.js and campaigns.js. Homebrew joins this page in stage 7.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CreateCampaignCard } from '@/components/campaign-forms';
 import { CampaignSection } from '@/components/campaign-list';
 import { CharacterCrest } from '@/components/character-crest';
 import { FormButton, FormMessage } from '@/components/form-controls';
@@ -27,6 +28,7 @@ import { useAppStore } from '@/state/app-store';
 import { deleteRosterCharacter, switchActiveCharacter } from '@/state/character-edits';
 import { usePalette } from '@/theme/palette';
 import { confirmAction } from '@/ui/confirm';
+import { requireAccount } from '@/ui/require-account';
 
 // Opens Character Setup for a roster slot, or for a new character when `id` is null.
 function openCharacterSetup(id: string | null): void {
@@ -114,8 +116,8 @@ function CardFact({ label, value }: { label: string; value: string }) {
   );
 }
 
-// A first visit: a greeting and one way in, where the roster's only card would be the placeholder.
-function Welcome() {
+// A first visit: a greeting and a way in for a player or a GM, where the roster's only card would be the placeholder.
+function Welcome({ onStartCampaign }: { onStartCampaign: () => void }) {
   const palette = usePalette();
   return (
     <View style={styles.block}>
@@ -126,9 +128,14 @@ function Welcome() {
         Woah there traveler! Welcome to your very own Bag of Holding for all things TTRPG-related! This is a place for
         game masters and players to keep their character’s inventory, character sheet, and spells in one place. It is
         designed with D&D 5.5e in mind, but is completely customizable to whatever your use case might be. Let’s get you
-        started with a character.
+        started… are you a player or a game master?
       </Text>
-      <FormButton label="Create a character" variant="primary" onPress={() => openCharacterSetup(null)} />
+      <FormButton
+        label="I’m a player (create a character)"
+        variant="primary"
+        onPress={() => openCharacterSetup(null)}
+      />
+      <FormButton label="I’m a game master (create a campaign)" variant="primary" onPress={onStartCampaign} />
     </View>
   );
 }
@@ -138,6 +145,7 @@ export default function HomeScreen() {
   const palette = usePalette();
   const state = useAppStore();
   const [menuSlot, setMenuSlot] = useState<CharacterSlot | null>(null);
+  const [isCreatingCampaign, setIsCreatingCampaign] = useState(false);
   const ids = DEFAULT_ITEM_CATALOGUE.ids;
   const isWelcome = state.isLoaded && isWelcomeVisit(state, ids);
   const slots = state.isLoaded ? getRosterCardSlots(state, ids) : [];
@@ -161,7 +169,15 @@ export default function HomeScreen() {
           </Text>
           <AccountSummary />
           {state.isLoaded ? null : <FormMessage text="Loading your characters…" />}
-          {isWelcome ? <Welcome /> : null}
+          {isWelcome ? (
+            <Welcome
+              onStartCampaign={() =>
+                requireAccount('Running a campaign needs an account.', () => setIsCreatingCampaign(true))
+              }
+            />
+          ) : null}
+          {/* Shown offline too: its buttons say what is missing instead of vanishing. */}
+          {state.isLoaded ? <CampaignSection /> : null}
           {state.isLoaded && !isWelcome ? (
             <View style={styles.block}>
               <View style={styles.rosterHead}>
@@ -187,10 +203,10 @@ export default function HomeScreen() {
               </View>
             </View>
           ) : null}
-          {state.isLoaded && !isWelcome && state.isFirebaseAvailable ? <CampaignSection /> : null}
         </View>
       </ScrollView>
 
+      {isCreatingCampaign ? <CreateCampaignCard onClose={() => setIsCreatingCampaign(false)} /> : null}
       <ModalCard
         isVisible={menuSlot !== null}
         title={menuSlot?.character.name ?? ''}

@@ -148,7 +148,7 @@ const REF_ID_RE = /[A-Za-z0-9_-]+/y;
 const WHITESPACE_RE = /\s*/y;
 const NUMBER_RE = /^-?\d{1,9}$/; // longer digit runs stay words, so they round-trip
 const BARE_WORD_RE = /^[A-Za-z0-9_.+-]+$/;
-const BARE_REF_ID_RE = /^[A-Za-z0-9_-]+$/;
+export const BARE_REF_ID_RE = /^[A-Za-z0-9_-]+$/;
 
 // Thrown inside the parser only; the top level turns it into an `invalid` node.
 class TagSyntaxError extends Error {}

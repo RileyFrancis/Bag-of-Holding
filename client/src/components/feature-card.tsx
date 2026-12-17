@@ -56,11 +56,23 @@ type FeatureCardProps = {
   pendingKeys: ReadonlySet<string>;
   onPickFeat: (scope: FeatPickerScope) => void;
   onRemove?: () => void;
+  // The homebrew editor's preview: tag choices read and write this instead of the sheet,
+  // and the picks a description asks for in prose are not offered.
+  preview?: TagChoicePreview;
 };
 
-// One card; `scope` keys its fold state and its pick ('class', 'species', 'feat', 'grant').
+export type TagChoicePreview = {
+  getChoice: (key: string) => TagChoiceState | null;
+  onPick: (key: string, index: number) => void;
+};
+
+function getChoiceState({ preview, character, data }: FeatureCardProps, key: string): TagChoiceState | null {
+  return preview ? preview.getChoice(key) : getTagChoiceState(character, data, key);
+}
+
+// One card; `scope` keys its fold state and its pick ('class', 'species', 'feat', 'grant', 'preview').
 export function FeatureCard(props: FeatureCardProps) {
-  const { row, scope, hasBadge, character, data, lookUpRefName, isReadOnly, pendingKeys, onRemove } = props;
+  const { row, scope, hasBadge, lookUpRefName, isReadOnly, pendingKeys, onRemove, preview } = props;
   const palette = usePalette();
   const key = getFeatureCardKey(row, scope);
   const [isExpanded, setExpanded] = useState(!collapsedCardKeys.has(key));
@@ -82,11 +94,11 @@ export function FeatureCard(props: FeatureCardProps) {
         ? row.className
         : '');
   // A tag-granted feature's prose picks aren't tracked, so it offers none; its tag choices still work.
-  const choice = row.owned && !row.isTagGranted ? getFeatureChoice(row) : null;
+  const choice = row.owned && !row.isTagGranted && !preview ? getFeatureChoice(row) : null;
   const isPending = pendingKeys.has(key);
   const renderChipBlock: ChipBlockRenderer = chip => {
     if (!row.owned || chip.node.type !== 'tag' || chip.node.name !== 'choice') return null;
-    const state = getTagChoiceState(character, data, `${key}:${chip.path}`);
+    const state = getChoiceState(props, `${key}:${chip.path}`);
     if (!state) return null;
     return <TagChoicePicker {...props} node={chip.node} choice={state} />;
   };
@@ -295,10 +307,14 @@ type TagChoicePickerProps = FeatureCardProps & { node: TagNode; choice: TagChoic
 // A homebrew `/choice` on an owned card: one button per option, and beneath a
 // picked option that is itself a choice, its own picker.
 function TagChoicePicker(props: TagChoicePickerProps) {
-  const { node, choice, character, data, isReadOnly, lookUpRefName } = props;
+  const { node, choice, data, isReadOnly, lookUpRefName, preview } = props;
   const palette = usePalette();
   const optionsField = node.fields.options;
   const options = optionsField?.type === 'list' ? optionsField.items : [];
+  const pick = (index: number) => {
+    if (preview) preview.onPick(choice.key, index);
+    else applyChoiceEdit(slot => applyTagChoicePick(slot, data, choice.key, index));
+  };
   return (
     <View style={[styles.tagChoice, { borderColor: palette.border2 }]}>
       <Text style={[styles.choiceLabel, { color: palette.accent }]}>{getTagChoiceHeadText(choice)}</Text>
@@ -318,7 +334,7 @@ function TagChoicePicker(props: TagChoicePickerProps) {
               }}
               accessibilityHint={isPicked ? 'Undoes this pick' : undefined}
               disabled={isReadOnly || !canPickTagChoiceOption(choice, index)}
-              onPress={() => applyChoiceEdit(slot => applyTagChoicePick(slot, data, choice.key, index))}
+              onPress={() => pick(index)}
               style={({ pressed }) => [
                 styles.tagOption,
                 {
@@ -336,7 +352,7 @@ function TagChoicePicker(props: TagChoicePickerProps) {
       {choice.picks.map(index => {
         const option = options[index];
         if (option?.type !== 'tag' || option.name !== 'choice') return null;
-        const nested = getTagChoiceState(character, data, `${choice.key}.${index}`);
+        const nested = getChoiceState(props, `${choice.key}.${index}`);
         if (!nested) return null;
         return <TagChoicePicker key={index} {...props} node={option} choice={nested} />;
       })}

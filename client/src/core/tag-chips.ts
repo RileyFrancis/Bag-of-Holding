@@ -17,7 +17,7 @@ import {
 } from './tags.ts';
 
 // What one thing of each ref kind is called, for a missing ref's explanation.
-const REF_KIND_SINGULAR: Record<string, string> = {
+export const REF_KIND_SINGULAR: Record<string, string> = {
   spell: 'Spell',
   feat: 'Feat',
   item: 'Item',

@@ -15,6 +15,7 @@ import { RollCard } from '@/components/dice-roller';
 import { PartyRestPrompt } from '@/components/party-rest-prompt';
 import { SelectionWheelHost } from '@/components/selection-wheel';
 import { flushPendingSave, startAccountSync } from '@/state/account-sync';
+import { loadHomebrewPrefs } from '@/state/homebrew-edits';
 import { loadInventoryPrefs } from '@/state/inventory-edits';
 import { setRemovedFromPartyListener } from '@/state/party-session';
 import { loadSpellbookPrefs } from '@/state/spellbook-edits';
@@ -35,6 +36,7 @@ export default function RootLayout() {
   useEffect(() => {
     void loadSpellbookPrefs();
     void loadInventoryPrefs();
+    void loadHomebrewPrefs();
     let unsubscribe: (() => void) | null = null;
     let isUnmounted = false;
     void startAccountSync().then(stop => {
@@ -67,6 +69,7 @@ export default function RootLayout() {
         <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
         <Stack.Screen name="character-setup" options={{ presentation: 'modal' }} />
         <Stack.Screen name="item-editor" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="homebrew-editor" options={{ presentation: 'modal' }} />
       </Stack>
       <CloudConflictModal />
       <PartyRestPrompt />

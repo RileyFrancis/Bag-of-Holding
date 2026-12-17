@@ -1,7 +1,7 @@
 // ─── home.tsx ───
 // The home screen: the account line, the campaigns, then the roster as cards
-// (on a first visit a welcome takes the roster's place). Ported from the root
-// characters.js and campaigns.js. Homebrew joins this page in stage 7.
+// (on a first visit a welcome takes the roster's place) and the homebrew. Ported
+// from the root characters.js, campaigns.js and homebrew.js.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -11,6 +11,7 @@ import { CreateCampaignCard } from '@/components/campaign-forms';
 import { CampaignSection } from '@/components/campaign-list';
 import { CharacterCrest } from '@/components/character-crest';
 import { FormButton, FormMessage } from '@/components/form-controls';
+import { HomebrewSection } from '@/components/homebrew-section';
 import { ModalCard, SmallButton } from '@/components/sheet-controls';
 import { getAccountDisplayName } from '@/core/account.ts';
 import { getCloudStatusText } from '@/core/cloud-sync.ts';
@@ -203,6 +204,7 @@ export default function HomeScreen() {
               </View>
             </View>
           ) : null}
+          {state.isLoaded ? <HomebrewSection /> : null}
         </View>
       </ScrollView>
 

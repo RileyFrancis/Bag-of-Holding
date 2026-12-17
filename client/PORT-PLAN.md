@@ -246,7 +246,29 @@ order on the battle map waits for stage 8.
 
 ## 7. Homebrew editor
 
-Tag editor with `/` and `@` completion, preview.
+- [x] The homebrew tree on the home screen: folders, every kind, characters' own custom items,
+      renaming, moving, deleting, and "Enable for" (campaigns and characters, inherited from the
+      folders above). Open folders stay on the device, outside the save.
+- [x] The editor for all seven kinds (`app/homebrew-editor.tsx`): the form from field specs, a
+      class's features level by level, a species' traits, the shape painter, and a guard on
+      leaving with edits.
+- [x] The tag editor: tags and links as labels in the text, `/` and `@` completion, each tag's
+      fields (nested tags included), its own undo, and the source view.
+- [x] The preview: the entry as the app draws it, at any level, its choices pickable, what its
+      tags do to a sample character ("Try it"), and its problems, each leading to its tag.
+
+Checked against the root: `homebrew-tree.test.ts` (random trees, moves and access),
+`homebrew-forms.test.ts` (fields, defaults and the saved entry for random values) and
+`tag-editor.test.ts` (menus, labels, and random edits that must read back as they were shown).
+
+Deliberate differences from the root:
+- The editor is one plain text box, so it works on phones: a tag is a `‹label›` in the text,
+  edited in a panel under the box instead of inside it. Copying on the web takes the tag syntax;
+  on a phone it takes the labels, and Show source copies the syntax.
+- A link with letters typed straight after it is saved with its id quoted
+  (`@spell:"mending"s`), which both apps read. The root saves `@spell:mendings`, a broken link.
+- Homebrew is refiled from a row's menu (Move to…) rather than by dragging.
+- The preview's level is a stepper with stops rather than a slider.
 
 ## 8. Battle maps
 

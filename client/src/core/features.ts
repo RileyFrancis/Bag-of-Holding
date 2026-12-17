@@ -17,8 +17,9 @@ import {
 } from './game-data.ts';
 import { asRecord } from './untyped.ts';
 
-// A card scope: what kind of thing a card is, and the first part of its key.
-export type CardScope = 'class' | 'species' | 'feat' | 'grant';
+// A card scope: what kind of thing a card is, and the first part of its key. 'preview'
+// is the homebrew editor's, so its folds and picks never touch a sheet's.
+export type CardScope = 'class' | 'species' | 'feat' | 'grant' | 'preview';
 
 // One feature card. `owned` is the level gate; the list is always complete and
 // the section chooses what to draw. Class rows carry their class, species rows

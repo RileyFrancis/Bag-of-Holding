@@ -18,6 +18,7 @@ import type { ChatBubble, ChatMessage } from '@/core/chat.ts';
 import type { CloudConflict, CloudStatus } from '@/core/cloud-sync.ts';
 import type { Roll } from '@/core/dice.ts';
 import { getUsableHomebrew } from '@/core/homebrew-access.ts';
+import type { OpenFolders } from '@/core/homebrew-tree.ts';
 import type { HomebrewEntry } from '@/core/homebrew.ts';
 import type { GridId } from '@/core/inventory.ts';
 import { normalizeFolderPrefs, parseItemSortPrefs, type FolderPrefs, type ItemSortPrefs } from '@/core/item-browse.ts';
@@ -52,6 +53,8 @@ export type SessionState = {
   heldItem: HeldItem | null;
   // The inventory's layout and the Browse list's folders and sort: this device's own (inventory-edits.ts).
   inventoryPrefs: InventoryPrefs;
+  // The homebrew folders open in the home screen's tree: this device's own (homebrew-edits.ts).
+  homebrewOpenFolders: OpenFolders;
   // The live table (party-session.ts): read-through caches of the campaign's nodes, never saved.
   // `lastSeen` stamps are server time, read against this offset.
   serverTimeOffset: number;
@@ -98,6 +101,7 @@ export const useAppStore = create<AppStore>()(() => ({
   inventoryGridId: null,
   heldItem: null,
   inventoryPrefs: { isListLayout: false, folders: normalizeFolderPrefs(null), sort: parseItemSortPrefs(null) },
+  homebrewOpenFolders: {},
   serverTimeOffset: 0,
   presenceClock: 0,
   shops: {},

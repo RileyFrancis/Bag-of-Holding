@@ -34,6 +34,9 @@ stages. The root CLAUDE.md invariants still describe the behavior to reproduce.
 - Party writes go through `state/party-session.ts` and friends; saved edits reach the party via
   `addSavedChangeListener()`, so `account-sync.ts` never imports the party. Online dots read
   `presenceClock` from the store, never `Date.now()` in a render.
+- On the web the tag editor's chips are a styled copy under a see-through textarea
+  (`chip-text-box.tsx`): a chip style may change colour and decoration, never font, weight, size,
+  spacing or padding, or the caret drifts off the glyphs.
 - A scroll view around a `HoldWheel` or an `InventoryBoard` must be gesture handler's
   `ScrollView`, or a held drag both aims the wheel (or moves the item) and scrolls. The ring
   draws in `SelectionWheelHost` at the root, so it sits under native modal routes.

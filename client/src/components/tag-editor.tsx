@@ -1,9 +1,9 @@
 // ─── tag-editor.tsx ───
 // A homebrew description's editor: one text box where each tag or link shows as a
-// ‹label›, with `/` and `@` listing what can go in, and the open chip's fields below.
-// Ported from the root tag-editor.js; the editing itself is core/tag-editor.ts. The
-// same box runs on phones and the web, so a chip's fields open under the text rather
-// than inside it.
+// chip in the prose, with `/` and `@` listing what can go in, and the open chip's
+// fields below. Ported from the root tag-editor.js; the editing itself is
+// core/tag-editor.ts. The same box runs on phones and the web, so a chip's fields
+// open under the text rather than inside it.
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import {
   Platform,
@@ -24,6 +24,7 @@ import {
   createMenuNode,
   getCaretOutsideSpan,
   getEditorDisplay,
+  getEditorRuns,
   getEditorValue,
   getSelectedDoc,
   getSpanAtCaret,
@@ -44,15 +45,13 @@ import {
 import { parseTagString, type TagDoc } from '@/core/tags.ts';
 import { usePalette } from '@/theme/palette';
 
+import { ChipTextBox } from './chip-text-box';
+import { CHIP_BOX_LINE_HEIGHT, CHIP_BOX_PADDING, getChipBoxMinHeight } from './chip-text-runs';
 import { ChoiceChip, SmallButton } from './sheet-controls';
 import { RefName, TagFields, TagProblems } from './tag-fields';
 import { TagMenuRows, TagPicker, type TagPickerRequest } from './tag-picker';
 import { useTagClipboard } from './use-tag-clipboard';
 
-const LINE_HEIGHT = 22; // px
-const BOX_PADDING = 10; // px, each side
-const CHARACTER_WIDTH = 7.6; // px, an average character at the box's font size
-const MAX_LINES = 14; // then the box scrolls
 const NARROW_WIDTH = 700; // px, below which a keyboard is likely to cover what is under the box
 
 // Asks the editor to show one of its chips: `ordinal` counts the chips before it, and
@@ -119,6 +118,7 @@ function useTagEditorModel(initialValue: string, refs: RefIndex, onChange: (valu
   }, [forcedSelection]);
 
   const display = getEditorDisplay(model.doc, lookUpName);
+  const runs = getEditorRuns(model.doc, display, lookUpName);
   const query = model.trigger === null ? null : getTriggerQuery(display, model.trigger, model.selection.end);
   const menuItems = query === null ? null : getTagMenuItems(query, PROSE_ACCEPTS, refs.searchRefs);
 
@@ -149,6 +149,7 @@ function useTagEditorModel(initialValue: string, refs: RefIndex, onChange: (valu
   return {
     model,
     display,
+    runs,
     query,
     menuItems,
     forcedSelection,
@@ -272,7 +273,7 @@ type EditorControls = ReturnType<typeof useTagEditorModel>;
 export function TagEditor({ label, value, placeholder, rows, refs, onChange, jump, onReveal }: TagEditorProps) {
   const palette = usePalette();
   const editor = useTagEditorModel(value, refs, onChange);
-  const { model, display } = editor;
+  const { model } = editor;
   const [source, setSource] = useState<string | null>(null); // the raw text, while it is shown
   const [request, setRequest] = useState<TagPickerRequest | null>(null);
   const rootRef = useRef<ViewInstance>(null);
@@ -344,7 +345,7 @@ export function TagEditor({ label, value, placeholder, rows, refs, onChange, jum
       </View>
       {source === null ? (
         <>
-          <ChipTextBox editor={editor} label={label} placeholder={placeholder} rows={rows} inputRef={inputRef} />
+          <EditorTextBox editor={editor} label={label} placeholder={placeholder} rows={rows} inputRef={inputRef} />
           {editor.menuItems ? (
             <View style={[styles.menu, { backgroundColor: palette.panel, borderColor: palette.border2 }]}>
               <TagMenuRows
@@ -376,7 +377,7 @@ export function TagEditor({ label, value, placeholder, rows, refs, onChange, jum
           style={[
             styles.box,
             styles.source,
-            { minHeight: getBoxHeight(display.text, rows, 0) * 1.5 },
+            { minHeight: getChipBoxMinHeight(rows) * 1.5 },
             { color: palette.text, backgroundColor: palette.field, borderColor: palette.border },
           ]}
         />
@@ -388,17 +389,7 @@ export function TagEditor({ label, value, placeholder, rows, refs, onChange, jum
 
 // ─── THE TEXT BOX ───
 
-// A height that fits the text, from a rough count of its wrapped lines: a web textarea
-// doesn't grow on its own. `width` 0 is not measured yet.
-function getBoxHeight(text: string, rows: number, width: number): number {
-  const perLine = Math.max(10, Math.floor((width - 2 * BOX_PADDING) / CHARACTER_WIDTH));
-  const lines = width
-    ? text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / perLine)), 0)
-    : 0;
-  return Math.min(MAX_LINES, Math.max(rows, lines)) * LINE_HEIGHT + 2 * BOX_PADDING;
-}
-
-type ChipTextBoxProps = {
+type EditorTextBoxProps = {
   editor: EditorControls;
   label: string;
   placeholder?: string;
@@ -406,11 +397,9 @@ type ChipTextBoxProps = {
   inputRef: RefObject<TextInputInstance | null>;
 };
 
-// The prose with its labels. On the web the menu and undo answer to the keyboard too.
-function ChipTextBox({ editor, label, placeholder, rows, inputRef }: ChipTextBoxProps) {
-  const palette = usePalette();
-  const [width, setWidth] = useState(0);
-  const { display, menuItems } = editor;
+// The prose with its chips. On the web the menu and undo answer to the keyboard too.
+function EditorTextBox({ editor, label, placeholder, rows, inputRef }: EditorTextBoxProps) {
+  const { model, display, menuItems } = editor;
   useTagClipboard(inputRef, editor.getSelectedSource, editor.removeSelection);
 
   const handleKey = (event: TextInputKeyPressEvent) => {
@@ -432,30 +421,23 @@ function ChipTextBox({ editor, label, placeholder, rows, inputRef }: ChipTextBox
       editor.moveMenu(key === 'arrowdown' ? 1 : -1);
     } else if ((key === 'enter' || key === 'tab') && menuItems.length) {
       event.preventDefault();
-      editor.pickMenuItem(menuItems[editor.model.menuIndex]);
+      editor.pickMenuItem(menuItems[model.menuIndex]);
     }
   };
 
   return (
-    <TextInput
-      ref={inputRef}
-      accessibilityLabel={label}
-      accessibilityHint="Type / for a tag or @ for a link"
-      multiline
-      value={display.text}
-      selection={editor.forcedSelection}
+    <ChipTextBox
+      inputRef={inputRef}
+      label={label}
       placeholder={placeholder}
-      placeholderTextColor={palette.textDim}
-      textAlignVertical="top"
-      onLayout={event => setWidth(event.nativeEvent.layout.width)}
+      rows={rows}
+      text={display.text}
+      runs={editor.runs}
+      openIndex={model.openIndex}
+      selection={editor.forcedSelection}
       onChangeText={editor.changeText}
-      onSelectionChange={event => editor.moveSelection(event.nativeEvent.selection)}
+      onSelectionChange={editor.moveSelection}
       onKeyPress={handleKey}
-      style={[
-        styles.box,
-        { height: getBoxHeight(display.text, rows, width) },
-        { color: palette.text, backgroundColor: palette.field, borderColor: palette.border },
-      ]}
     />
   );
 }
@@ -539,7 +521,13 @@ const styles = StyleSheet.create({
   root: { gap: 6 },
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   label: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, flexGrow: 1 },
-  box: { borderWidth: 1, borderRadius: 4, padding: BOX_PADDING, fontSize: 15, lineHeight: LINE_HEIGHT },
+  box: {
+    borderWidth: 1,
+    borderRadius: 4,
+    padding: CHIP_BOX_PADDING,
+    fontSize: 15,
+    lineHeight: CHIP_BOX_LINE_HEIGHT,
+  },
   source: { fontFamily: 'monospace', fontSize: 13 },
   menu: { borderWidth: 1, borderRadius: 6, padding: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

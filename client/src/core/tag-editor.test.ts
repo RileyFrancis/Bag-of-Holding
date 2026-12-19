@@ -14,6 +14,7 @@ import {
   createMenuNode,
   getCaretOutsideSpan,
   getEditorDisplay,
+  getEditorRuns,
   getEditorValue,
   getFieldAccepts,
   getSelectedDoc,
@@ -146,6 +147,29 @@ describe('the tag editor text box', () => {
     assert.equal(getCaretOutsideSpan(span, 0), span.end);
   });
 
+  it('cuts the text into prose and chips, each with its look', () => {
+    const looks = (source: string) => {
+      const parsed = parseTagString(source);
+      return getEditorRuns(parsed, show(parsed), lookUpName).map(run => (run.type === 'chip' ? run.look : run.text));
+    };
+    assert.deepEqual(looks('Gain /stat{op: add, stat: str, value: 1} and @spell:mending.'), [
+      'Gain ',
+      'effect',
+      ' and ',
+      'ref',
+      '.',
+    ]);
+    assert.deepEqual(looks('A /stat{bad and @spell:nothing-by-this-id, /prof{} x'), [
+      'A ',
+      'invalid',
+      'bad and ',
+      'missing-ref',
+      ', ',
+      'problem',
+      ' x',
+    ]);
+  });
+
   it('merges the text a removed chip leaves', () => {
     assert.deepEqual(replaceEditorChip(doc, 1, null).children[0], { type: 'text', text: 'Gain  and ' });
   });
@@ -190,6 +214,9 @@ describe('tag editor fuzz', () => {
       const after = show(change.doc);
       assert.ok(change.selection.end <= after.text.length, label);
       assert.equal(getSpanAtCaret(after, change.selection.start), null, `${label}: the caret is never in a chip`);
+      const runs = getEditorRuns(change.doc, after, lookUpName);
+      const drawn = runs.map(run => (run.type === 'chip' ? run.open + run.name + run.close : run.text)).join('');
+      assert.equal(drawn, after.text, `${label}: the runs draw the box's text exactly`);
 
       // Prose outside the edit is untouched, and chips either stay whole or go whole.
       const start = display.spans.reduce(

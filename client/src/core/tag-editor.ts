@@ -77,6 +77,45 @@ export function getEditorDisplay(doc: TagDoc, lookUpRefName: RefNameLookup): Edi
   return { text, spans };
 }
 
+// How a chip is drawn in the box: a link, a link to nothing enabled, a working tag, a
+// tag with problems, or tag syntax the parser couldn't read.
+export type ChipLook = 'ref' | 'missing-ref' | 'effect' | 'problem' | 'invalid';
+
+// One stretch of the box's text. A chip's `open` and `close` are its label's brackets,
+// drawn as padding, and `name` the words between them.
+export type EditorRun =
+  | { type: 'text'; text: string }
+  | { type: 'chip'; index: number; look: ChipLook; open: string; name: string; close: string };
+
+function getChipLook(node: ChipNode, lookUpRefName: RefNameLookup): ChipLook {
+  const chip = getTagChip(node, lookUpRefName);
+  if (chip.kind === 'ref') return chip.isMissing ? 'missing-ref' : 'ref';
+  if (chip.kind === 'invalid') return 'invalid';
+  return chip.hasProblems ? 'problem' : 'effect';
+}
+
+// The box's text cut into prose and chips, for drawing; the runs' text joined is
+// exactly `display.text`, so every character stays where the box counts it.
+export function getEditorRuns(doc: TagDoc, display: EditorDisplay, lookUpRefName: RefNameLookup): EditorRun[] {
+  const runs: EditorRun[] = [];
+  let at = 0;
+  display.spans.forEach(span => {
+    if (span.start > at) runs.push({ type: 'text', text: display.text.slice(at, span.start) });
+    const node = doc.children[span.index] as ChipNode;
+    runs.push({
+      type: 'chip',
+      index: span.index,
+      look: getChipLook(node, lookUpRefName),
+      open: display.text[span.start],
+      name: display.text.slice(span.start + 1, span.end - 1),
+      close: display.text[span.end - 1],
+    });
+    at = span.end;
+  });
+  if (at < display.text.length) runs.push({ type: 'text', text: display.text.slice(at) });
+  return runs;
+}
+
 // The chip whose label a collapsed caret stands inside, or null.
 export function getSpanAtCaret(display: EditorDisplay, caret: number): ChipSpan | null {
   return display.spans.find(span => caret > span.start && caret < span.end) ?? null;

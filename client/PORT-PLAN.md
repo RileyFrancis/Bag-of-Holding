@@ -252,8 +252,8 @@ order on the battle map waits for stage 8.
 - [x] The editor for all seven kinds (`app/homebrew-editor.tsx`): the form from field specs, a
       class's features level by level, a species' traits, the shape painter, and a guard on
       leaving with edits.
-- [x] The tag editor: tags and links as labels in the text, `/` and `@` completion, each tag's
-      fields (nested tags included), its own undo, and the source view.
+- [x] The tag editor: tags and links drawn as chips in the text, `/` and `@` completion, each
+      tag's fields (nested tags included), its own undo, and the source view.
 - [x] The preview: the entry as the app draws it, at any level, its choices pickable, what its
       tags do to a sample character ("Try it"), and its problems, each leading to its tag.
 
@@ -262,9 +262,11 @@ Checked against the root: `homebrew-tree.test.ts` (random trees, moves and acces
 `tag-editor.test.ts` (menus, labels, and random edits that must read back as they were shown).
 
 Deliberate differences from the root:
-- The editor is one plain text box, so it works on phones: a tag is a `‹label›` in the text,
-  edited in a panel under the box instead of inside it. Copying on the web takes the tag syntax;
-  on a phone it takes the labels, and Show source copies the syntax.
+- The editor is one text box, so it works on phones: a tag is a `‹label›` in the text, drawn as
+  a tinted chip with its brackets hidden, and edited in a panel under the box instead of inside
+  it. A phone's box draws the chips itself; on the web a styled copy of the text sits under a
+  see-through textarea, which grows to fit rather than scrolling. Copying on the web takes the
+  tag syntax; on a phone it takes the labels, and Show source copies the syntax.
 - A link with letters typed straight after it is saved with its id quoted
   (`@spell:"mending"s`), which both apps read. The root saves `@spell:mendings`, a broken link.
 - Homebrew is refiled from a row's menu (Move to…) rather than by dragging.
